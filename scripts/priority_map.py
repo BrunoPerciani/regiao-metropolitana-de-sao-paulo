@@ -7,7 +7,7 @@ priority level with the matrix adapted from the Urban Neighborhood Green Index
 (Gupta et al., 2012), as in Table 4 of the GEOINFO 2026 paper.
 
 Usage (from the repository root):
-    python scripts/priority_map.py NDVI_2022.tif PD_2022.tif --out results/priority
+    python scripts/priority_map.py ndvi_2022_landsat9.tif pd_2022_inhab_ha.tif --out results/priority
 
 Inputs : NDVI raster (continuous, -1..1) and PD raster (inhab/ha), any CRS.
          The NDVI raster is resampled (nearest neighbour) onto the PD grid.

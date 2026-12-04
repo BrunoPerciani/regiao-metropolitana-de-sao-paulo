@@ -168,7 +168,7 @@ python scripts/lulc.py             # LULC in five classes and area per class
 The priority map needs the full 2022 rasters from the release:
 
 ```bash
-python scripts/priority_map.py NDVI_2022.tif PD_2022.tif
+python scripts/priority_map.py ndvi_2022_landsat9.tif pd_2022_inhab_ha.tif
 ```
 
 With the 2022 rasters, the script matches the QGIS result used in the papers for 96.9% of the
