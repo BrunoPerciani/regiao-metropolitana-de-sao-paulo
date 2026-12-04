@@ -1,15 +1,17 @@
 # Population Density and Vegetation in the São Paulo Metropolitan Region
 
-Code, data samples and results of the paper **"Analysis of Population Density and Vegetation in
-the São Paulo Metropolitan Region"**, presented at the
-**XXVI Brazilian Symposium on Geoinformatics (GEOINFO 2026)**, INPE, São José dos Campos, Brazil.
+Research project on how **vegetation (NDVI)** relates to **population density** in the
+São Paulo Metropolitan Region (SPMR), Brazil, in **2000, 2010 and 2022**, and on where green
+urban infrastructure is most needed. This repository gathers the code, data, results and
+figures behind all the papers and presentations of the project.
 
 Bruno Zomignani Perciani · Victor Fernandez Nascimento · Angela Terumi Fushita
 Laboratório de Gestão de Riscos (LABGRIs), Universidade Federal do ABC (UFABC)
 
 [🇧🇷 Resumo em português](#resumo-em-português) ·
 [Key findings](#key-findings) ·
-[Reproduce the results](#reproduce-the-results) ·
+[Publications](#publications-and-presentations) ·
+[Reproduce](#reproduce-the-results) ·
 [How to cite](#how-to-cite)
 
 ---
@@ -18,7 +20,7 @@ Laboratório de Gestão de Riscos (LABGRIs), Universidade Federal do ABC (UFABC)
 
 Green areas make cities cooler, cleaner and healthier. As a city grows, does it lose vegetation
 at the same pace everywhere? We looked at the **São Paulo Metropolitan Region** (39 municipalities,
-about 21 million people) using satellite images and census data for **2000, 2010 and 2022**.
+about 21 million people) using satellite images and census data.
 
 - **Vegetation** was measured with **NDVI**, a satellite index that goes from −1 to 1:
   the higher the value, the more (and greener) vegetation.
@@ -26,7 +28,7 @@ about 21 million people) using satellite images and census data for **2000, 2010
 
 **Main message:** vegetation falls sharply where a neighbourhood *starts* to densify
 (below about 47 inhabitants per hectare). In already dense areas there is little green left to
-lose, so the relationship flattens out. The paper also maps the places where adding green
+lose, so the relationship flattens out. We also mapped the places where adding green
 infrastructure (parks, street trees, green roofs) is most urgent.
 
 ![High-priority zones for green urban infrastructure in 2022](figures/fig06_priority_zones_2022.jpg)
@@ -44,7 +46,7 @@ density with little vegetation). Source: the authors (2026).*
    Itaquaquecetuba and Embu das Artes.
 
 Correlation between NDVI and population density (PD), by density class
-(Table 5 of the paper, reproduced by [`scripts/correlation.py`](scripts/correlation.py)):
+(reproduced by [`scripts/correlation.py`](scripts/correlation.py)):
 
 | Year | PD class (inhab/ha) | N points | Pearson *r* | Spearman *ρ* |
 |---|---|---:|---:|---:|
@@ -57,12 +59,12 @@ Correlation between NDVI and population density (PD), by density class
 
 All coefficients are significant at α = 0.05 except those marked *n.s.*
 (high class in 2022: *p* = 0.372 for Pearson and *p* = 0.963 for Spearman).
-Exact values and *p*-values are in [`results/correlation/correlation_summary.csv`](results/correlation/correlation_summary.csv).
+Exact values and *p*-values: [`results/correlation/correlation_summary.csv`](results/correlation/correlation_summary.csv).
 
 ![NDVI versus population density by density class](results/correlation/ndvi_pd_scatter.png)
 
 <details>
-<summary><b>More figures: study area, NDVI and land use maps</b></summary>
+<summary><b>More figures: study area, NDVI, land use and bivariate maps</b></summary>
 
 ![Study area](figures/fig01_study_area.jpg)
 *Location of the São Paulo Metropolitan Region (SPMR).*
@@ -73,8 +75,31 @@ Exact values and *p*-values are in [`results/correlation/correlation_summary.csv
 ![Land use and land cover 2000, 2010, 2022](figures/fig04_lulc_2000_2010_2022.jpg)
 *Land use and land cover (MapBiomas Collection 9) in 2000, 2010 and 2022.*
 
+![Bivariate NDVI x PD 2010 and 2022](results/bivariate/bivariate_ndvi_pd_2010_2022.png)
+*Bivariate classification of NDVI and PD (tertiles) in 2010 and 2022.*
+
+![Bivariate change 2010-2022](results/bivariate/bivariate_delta_ndvi_pd.png)
+*Change in NDVI and PD between 2010 and 2022 (percentile ranks).*
+
 Source of all figures: the authors (2026).
 </details>
+
+## Publications and presentations
+
+| Year | Output | Status |
+|---|---|---|
+| 2026 | Perciani, Nascimento & Fushita. *Analysis of Population Density and Vegetation in the São Paulo Metropolitan Region*. XXVI Brazilian Symposium on Geoinformatics (GEOINFO 2026), INPE. Full paper and oral presentation | Accepted |
+| 2026 | Perciani, Nascimento & Fushita. *Relationship Between Population Density and Vegetation Cover in the São Paulo Metropolitan Region*. XXII Brazilian Symposium on Remote Sensing (SBSR 2027). Adds the bivariate analysis | Submitted |
+| 2025 | Perciani & Nascimento. Undergraduate research final report (CNPq, UFABC Call 01/2024) and poster at the XV Encontro de Iniciação Científica da UFABC | Completed |
+
+Which part of the repository supports each paper:
+
+| Analysis | Script | GEOINFO 2026 | SBSR 2027 |
+|---|---|:---:|:---:|
+| NDVI × PD correlation by density class | `scripts/correlation.py` | ✓ | ✓ |
+| Priority map for green infrastructure | `scripts/priority_map.py` | ✓ | ✓ |
+| LULC in five classes | `scripts/lulc.py` | ✓ | ✓ |
+| Bivariate maps and 2010–2022 change | `scripts/bivariate_maps.py` | | ✓ |
 
 ## Data
 
@@ -89,9 +114,16 @@ Source of all figures: the authors (2026).
 There is no correlation analysis for 2000 because tract-level population for that year was not
 used; 2000 appears only in the NDVI and LULC maps.
 
-This repository includes the **point samples** used in the correlation (2010 and 2022).
-The full rasters and shapefiles are not included because of their size; see
-[`data/README.md`](data/README.md) for the column descriptions and where to get the original data.
+What is in this repository ([`data/README.md`](data/README.md) describes every column):
+
+- **Point samples** of NDVI and PD on a 250 m grid, 2010 and 2022 (127,135 points each).
+- **MapBiomas Collection 9** rasters clipped to the SPMR and the area of each class.
+
+### Full rasters
+
+The full-resolution rasters (NDVI 2000/2010/2022, population density 2010/2022, priority map 2022)
+are larger than GitHub allows in a repository. They are published as files attached to the
+repository's [Releases](https://github.com/BrunoPerciani/regiao-metropolitana-de-sao-paulo/releases).
 
 ## Method
 
@@ -110,9 +142,14 @@ The full rasters and shapefiles are not included because of their size; see
 5. **LULC**: MapBiomas classes regrouped into native vegetation, agriculture and pasture,
    urban areas, water bodies and others.
 6. **Priority map (2022)**: NDVI (low < 0.3, medium 0.3–0.6, high ≥ 0.6) and PD classes are
-   combined in a matrix adapted from the Urban Neighborhood Green Index (Gupta et al., 2012).
-   Low vegetation with medium/high density, or medium vegetation with high density,
-   is **high priority**. Code = NDVI class × 10 + PD class.
+   combined (Code = 10 × NDVI class + PD class) in a matrix adapted from the Urban Neighborhood
+   Green Index (Gupta et al., 2012). Low vegetation with medium/high density, or medium
+   vegetation with high density, is **high priority**.
+7. **Bivariate maps**: NDVI and PD split into tertiles of each year, combined in a 3 × 3 legend,
+   plus a map of change in percentile rank between 2010 and 2022.
+
+The full step-by-step description, including QGIS tools and the priority matrix, is in
+[`docs/methodology.md`](docs/methodology.md).
 
 ## Reproduce the results
 
@@ -123,42 +160,39 @@ git clone https://github.com/BrunoPerciani/regiao-metropolitana-de-sao-paulo.git
 cd regiao-metropolitana-de-sao-paulo
 pip install -r requirements.txt
 
-# Table 5 and the scatterplots (about 10 seconds)
-python scripts/correlation.py
+python scripts/correlation.py      # correlation table and scatterplots (a few seconds)
+python scripts/bivariate_maps.py   # bivariate maps and class shares
+python scripts/lulc.py             # LULC in five classes and area per class
 ```
 
-This writes `results/correlation/correlation_summary.csv` and
-`results/correlation/ndvi_pd_scatter.png`, and prints the table above.
-
-The maps (NDVI, LULC, PD and priority zones) were produced in QGIS from the full rasters and
-are not regenerated by the scripts.
-
-### Exploratory extension: bivariate maps
-
-[`scripts/bivariate_maps.py`](scripts/bivariate_maps.py) builds bivariate maps of NDVI × PD for
-2010 and 2022 and of their change between the two years. It is **not part of the GEOINFO 2026
-paper** and uses tertiles of the sampled values instead of the fixed 47/95 limits.
+The priority map needs the full 2022 rasters from the release:
 
 ```bash
-python scripts/bivariate_maps.py
+python scripts/priority_map.py NDVI_2022.tif PD_2022.tif
 ```
 
-Outputs are in [`results/bivariate/`](results/bivariate/).
+With the 2022 rasters, the script matches the QGIS result used in the papers for 96.9% of the
+pixels, and the high-priority zones overlap at 97.9%; see [`docs/methodology.md`](docs/methodology.md).
+The final map layouts (legends, scale bars, insets) were made in QGIS.
 
 ## Repository structure
 
 ```
-├── data/                     Point samples (2010, 2022) and data dictionary
+├── data/
+│   ├── sample_2010.csv, sample_2022.csv   NDVI and PD point samples (250 m grid)
+│   ├── lulc/                              MapBiomas C9 rasters and class areas
+│   └── README.md                          Data dictionary
 ├── scripts/
-│   ├── correlation.py        NDVI × PD correlation by density class (paper, Table 5)
-│   └── bivariate_maps.py     Exploratory bivariate maps (not in the paper)
-├── results/
-│   ├── correlation/          Correlation table and scatterplots
-│   └── bivariate/            Bivariate maps and class shares
-├── figures/                  Paper figures (maps and workflow)
-├── CITATION.cff              Citation metadata
-├── LICENSE                   MIT (code)
-└── LICENSE-DATA.md           CC BY 4.0 (data, results and figures)
+│   ├── correlation.py                     NDVI × PD correlation by density class
+│   ├── bivariate_maps.py                  Bivariate maps and 2010–2022 change
+│   ├── lulc.py                            LULC regrouped into five classes
+│   └── priority_map.py                    Priority map for green infrastructure
+├── results/                               Outputs of the scripts (tables, plots, rasters)
+├── figures/                               Paper figures (maps and workflow)
+├── docs/methodology.md                    Step-by-step method
+├── CITATION.cff                           Citation metadata
+├── LICENSE                                MIT (code)
+└── LICENSE-DATA.md                        CC BY 4.0 (samples, results, figures)
 ```
 
 ## Limitations
@@ -170,6 +204,8 @@ Outputs are in [`results/bivariate/`](results/bivariate/).
   independent; *p*-values should be read with this in mind.
 
 ## How to cite
+
+Please cite the GEOINFO 2026 paper:
 
 > Perciani, B. Z., Nascimento, V. F., & Fushita, A. T. (2026). Analysis of Population Density
 > and Vegetation in the São Paulo Metropolitan Region. In *Proceedings of the XXVI Brazilian
@@ -186,11 +222,13 @@ Outputs are in [`results/bivariate/`](results/bivariate/).
 ```
 
 GitHub also offers a ready citation through the **"Cite this repository"** button (from `CITATION.cff`).
+When reusing the land use data, also cite the MapBiomas Project (Collection 9).
 
 ## License
 
 - Code (`scripts/`): [MIT](LICENSE)
-- Data samples, results and figures: [CC BY 4.0](LICENSE-DATA.md)
+- Point samples, results and figures: [CC BY 4.0](LICENSE-DATA.md)
+- MapBiomas data in `data/lulc/`: MapBiomas' own terms (see [LICENSE-DATA.md](LICENSE-DATA.md))
 
 ## Authors and contact
 
@@ -202,19 +240,20 @@ GitHub also offers a ready citation through the **"Cite this repository"** butto
 - **Angela Terumi Fushita**, UFABC ·
   [ORCID 0000-0001-6595-708X](https://orcid.org/0000-0001-6595-708X)
 
-**Funding:** CNPq (grant nº 139650/2024-5). The authors thank UFABC for institutional support.
+**Funding:** CNPq (undergraduate research grant nº 139650/2024-5). The authors thank UFABC for
+institutional support.
 
 ---
 
 ## Resumo em português
 
-Este repositório reúne o código, as amostras de dados e os resultados do artigo
-**"Analysis of Population Density and Vegetation in the São Paulo Metropolitan Region"**,
-apresentado no **XXVI Simpósio Brasileiro de Geoinformática (GEOINFO 2026)**, no INPE.
+Este repositório reúne o código, os dados, os resultados e as figuras do projeto sobre
+**vegetação (NDVI) e densidade populacional (DP) na Região Metropolitana de São Paulo (RMSP)**
+em 2000, 2010 e 2022. Ele serve de base para todos os trabalhos do projeto: o artigo completo
+do **GEOINFO 2026** (aceito), o manuscrito submetido ao **SBSR 2027** e o relatório e o pôster
+da Iniciação Científica (CNPq/UFABC).
 
-O estudo usa imagens Landsat (NDVI médio anual) e dados do Censo do IBGE para analisar a
-vegetação e a densidade populacional (DP) na Região Metropolitana de São Paulo (RMSP) em 2000,
-2010 e 2022. Os principais resultados são:
+Principais resultados:
 
 - a vegetação diminuiu com a expansão urbana entre 2000 e 2022;
 - a relação entre NDVI e DP não é linear: é negativa e forte só nas áreas de baixa densidade
@@ -222,6 +261,7 @@ vegetação e a densidade populacional (DP) na Região Metropolitana de São Pau
 - as zonas de alta prioridade para infraestrutura verde se concentram no centro da metrópole
   e em núcleos urbanos periféricos, como Itaquaquecetuba e Embu das Artes.
 
-Para reproduzir a Tabela 5 do artigo: `pip install -r requirements.txt` e
-`python scripts/correlation.py`. A descrição das colunas das amostras está em
+Para reproduzir: `pip install -r requirements.txt` e depois `python scripts/correlation.py`,
+`python scripts/bivariate_maps.py` e `python scripts/lulc.py`. O passo a passo completo do
+método está em [`docs/methodology.md`](docs/methodology.md) e a descrição dos dados em
 [`data/README.md`](data/README.md).

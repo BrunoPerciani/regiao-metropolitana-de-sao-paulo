@@ -1,0 +1,16 @@
+year,class_value,lulc_class,area_km2,share_pct
+2000,1,Native vegetation,3623.51,45.60
+2000,2,Agriculture and pasture,2302.45,28.97
+2000,3,Urban areas,1716.17,21.60
+2000,4,Water bodies,252.57,3.18
+2000,5,Others,52.21,0.66
+2010,1,Native vegetation,3706.54,46.64
+2010,2,Agriculture and pasture,2091.65,26.32
+2010,3,Urban areas,1837.32,23.12
+2010,4,Water bodies,258.36,3.25
+2010,5,Others,53.04,0.67
+2022,1,Native vegetation,3738.74,47.05
+2022,2,Agriculture and pasture,1953.16,24.58
+2022,3,Urban areas,1948.01,24.51
+2022,4,Water bodies,244.79,3.08
+2022,5,Others,62.20,0.78
