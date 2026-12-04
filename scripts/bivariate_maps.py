@@ -2,21 +2,33 @@
 Bivariate choropleth maps: NDVI x Population Density (PD), 2010 and 2022,
 plus a bivariate delta map (dNDVI x dPD).
 
+Exploratory extension: NOT part of the GEOINFO 2026 paper. It uses tertiles of
+the sampled values (not the fixed 47/95 PD limits used in the paper).
+
+Usage (from the repository root):
+    python scripts/bivariate_maps.py
+    python scripts/bivariate_maps.py data/sample_2010.csv data/sample_2022.csv results/bivariate
+
 Input : two CSV grids (250 m cells) with columns
         left, top, right, bottom, row_index, col_index, NDVI, DP
-Output: Fig_bivariate_NDVI_PD_2010_2022.(png|pdf)
-        Fig_bivariate_delta_NDVI_PD.(png|pdf)
+Output: bivariate_ndvi_pd_2010_2022.(png|pdf)
+        bivariate_delta_ndvi_pd.(png|pdf)
         bivariate_class_shares.csv
 """
+import os
 import sys
 import numpy as np
 import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import to_rgb
 from matplotlib.patches import Rectangle, Patch
 
-F2010, F2022 = sys.argv[1], sys.argv[2]
-OUT = sys.argv[3] if len(sys.argv) > 3 else "."
+F2010 = sys.argv[1] if len(sys.argv) > 1 else "data/sample_2010.csv"
+F2022 = sys.argv[2] if len(sys.argv) > 2 else "data/sample_2022.csv"
+OUT = sys.argv[3] if len(sys.argv) > 3 else "results/bivariate"
+os.makedirs(OUT, exist_ok=True)
 
 # ---------------------------------------------------------------- palette
 # rows = PD (0 low -> 2 high), cols = NDVI (0 low -> 2 high)
@@ -133,7 +145,7 @@ legend(lax, "NDVI", "Population density")
 fig.legend(handles=[Patch(fc=NODATA, ec="#999", label="No data")],
            loc="upper left", bbox_to_anchor=(0.775, 0.26), frameon=False, fontsize=8)
 for ext in ("png", "pdf"):
-    fig.savefig(f"{OUT}/Fig_bivariate_NDVI_PD_2010_2022.{ext}", dpi=600, bbox_inches="tight")
+    fig.savefig(f"{OUT}/bivariate_ndvi_pd_2010_2022.{ext}", dpi=600, bbox_inches="tight")
 plt.close(fig)
 
 # ---------------------------------------------------------------- Figure 2: delta
@@ -152,7 +164,7 @@ legend(lax, "\u0394NDVI", "\u0394Population density",
 fig.legend(handles=[Patch(fc=NODATA, ec="#999", label="No data")],
            loc="upper left", bbox_to_anchor=(0.72, 0.28), frameon=False, fontsize=8)
 for ext in ("png", "pdf"):
-    fig.savefig(f"{OUT}/Fig_bivariate_delta_NDVI_PD.{ext}", dpi=600, bbox_inches="tight")
+    fig.savefig(f"{OUT}/bivariate_delta_ndvi_pd.{ext}", dpi=600, bbox_inches="tight")
 plt.close(fig)
 
 t = pd.crosstab(cy[ok], cx[ok], normalize=True) * 100
