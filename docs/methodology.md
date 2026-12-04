@@ -17,14 +17,15 @@ rasters, which are kept in their original WGS 84 (EPSG:4326) grid.
 
 ## 2. NDVI (2000, 2010, 2022)
 
-1. Annual average surface reflectance composites were obtained from
+1. Annual average NDVI composites were obtained from
    [Climate Engine](https://climateengine.org/), which runs on Google Earth Engine:
-   Landsat-7 ETM+ for 2000 and 2010, Landsat-9 OLI-2 for 2022 (30 m).
-2. NDVI was computed per pixel:
+   Landsat-7 ETM+ for 2000 and 2010, Landsat-9 OLI-2 for 2022 (30 m). NDVI is computed per pixel
+   from the near-infrared and red bands:
 
    NDVI = (NIR − RED) / (NIR + RED)
 
-3. The rasters were reprojected to EPSG:31983 and clipped to the SPMR.
+2. The NDVI tiles downloaded from Climate Engine were mosaicked, reprojected to EPSG:31983 and
+   clipped to the SPMR in QGIS.
 
 Using annual averages reduces seasonal effects (phenology, cloud gaps) in the comparison between years.
 

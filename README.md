@@ -32,14 +32,16 @@ lose, so the relationship flattens out. We also mapped the places where adding g
 infrastructure (parks, street trees, green roofs) is most urgent.
 
 ![High-priority zones for green urban infrastructure in 2022](figures/fig06_priority_zones_2022.jpg)
-*High-priority zones for green urban infrastructure in the SPMR, 2022 (purple: high population
-density with little vegetation). Source: the authors (2026).*
+*High-priority zones for green urban infrastructure in the SPMR, 2022 (purple: scarce vegetation
+combined with medium or high population density). Source: the authors (2026).*
 
 ## Key findings
 
-1. **Vegetation declined as the urban area expanded** between 2000 and 2022. The urban core
-   (São Paulo, Guarulhos, Osasco, Santo André, São Bernardo do Campo, Diadema) has low NDVI,
-   while peripheral and protected areas (e.g. Cajamar, Mairiporã, Cotia, Juquitiba) keep their cover.
+1. **The urban area expanded and low-NDVI areas spread outwards** between 2000 and 2022.
+   The urban core (São Paulo, Guarulhos, Osasco, Santo André, São Bernardo do Campo, Diadema)
+   has low NDVI, while peripheral and protected areas (e.g. Cajamar, Mairiporã, Cotia, Juquitiba)
+   keep their cover. In MapBiomas, urban areas grew from 1,716 to 1,948 km², mostly over
+   agriculture and pasture ([`results/lulc/lulc_area_5classes.csv`](results/lulc/lulc_area_5classes.csv)).
 2. **The NDVI–density relationship is non-linear.** It is clearly negative only in low-density
    areas and close to zero in medium- and high-density areas (saturation).
 3. **High-priority zones** concentrate in the central core and in peripheral urban centres such as
@@ -89,7 +91,7 @@ Source of all figures: the authors (2026).
 | Year | Output | Status |
 |---|---|---|
 | 2026 | Perciani, Nascimento & Fushita. *Analysis of Population Density and Vegetation in the São Paulo Metropolitan Region*. XXVI Brazilian Symposium on Geoinformatics (GEOINFO 2026), INPE. Full paper and oral presentation | Accepted |
-| 2026 | Perciani, Nascimento & Fushita. *Relationship Between Population Density and Vegetation Cover in the São Paulo Metropolitan Region*. XXII Brazilian Symposium on Remote Sensing (SBSR 2027). Adds the bivariate analysis | Submitted |
+| 2027 | Perciani, Nascimento & Fushita. *Relationship Between Population Density and Vegetation Cover in the São Paulo Metropolitan Region*. XXII Brazilian Symposium on Remote Sensing (SBSR 2027). Adds the bivariate analysis | Submitted |
 | 2025 | Perciani & Nascimento. Undergraduate research final report (CNPq, UFABC Call 01/2024) and poster at the XV Encontro de Iniciação Científica da UFABC | Completed |
 
 Which part of the repository supports each paper:
@@ -130,8 +132,8 @@ are larger than GitHub allows in a repository. They are published as files attac
 
 ![Methodological workflow](figures/fig02_methodology.png)
 
-1. **NDVI**: annual average composites from Landsat (Climate Engine), processed in QGIS.
-   NDVI = (NIR − RED) / (NIR + RED).
+1. **NDVI**: annual average NDVI composites from Landsat, NDVI = (NIR − RED) / (NIR + RED),
+   obtained from Climate Engine and mosaicked, reprojected and clipped in QGIS.
 2. **Population density (PD)**: census population divided by tract area (hectares), then rasterized.
 3. **Sampling**: a 250 m point grid over the SPMR; NDVI and PD values extracted at each point.
 4. **Correlation**: points with missing values, NDVI outside [−1, 1] or PD = 0 are removed. PD is
@@ -189,7 +191,7 @@ The final map layouts (legends, scale bars, insets) were made in QGIS.
 │   ├── lulc.py                            LULC regrouped into five classes
 │   └── priority_map.py                    Priority map for green infrastructure
 ├── results/                               Outputs of the scripts (tables, plots, rasters)
-├── figures/                               Paper figures (maps and workflow)
+├── figures/                               GEOINFO 2026 paper figures 1–6
 ├── docs/methodology.md                    Step-by-step method
 ├── CITATION.cff                           Citation metadata
 ├── LICENSE                                MIT (code)
@@ -256,7 +258,8 @@ da Iniciação Científica (CNPq/UFABC).
 
 Principais resultados:
 
-- a vegetação diminuiu com a expansão urbana entre 2000 e 2022;
+- a área urbana cresceu entre 2000 e 2022 (de 1.716 para 1.948 km² no MapBiomas), sobretudo
+  sobre agricultura e pastagem, e as áreas de NDVI baixo avançaram do centro para a periferia;
 - a relação entre NDVI e DP não é linear: é negativa e forte só nas áreas de baixa densidade
   (DP < 47 hab/ha) e fica próxima de zero nas faixas média e alta;
 - as zonas de alta prioridade para infraestrutura verde se concentram no centro da metrópole
