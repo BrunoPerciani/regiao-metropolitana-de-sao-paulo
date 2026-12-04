@@ -10,6 +10,9 @@ provide a link to the license and indicate if changes were made.
 
 Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode
 
+The LULC rasters and areas in `results/lulc/` are derived from MapBiomas data; when reusing them,
+also cite the MapBiomas Project (see below).
+
 The code in `scripts/` is licensed separately under the MIT License (see `LICENSE`).
 
 ## Third-party sources
