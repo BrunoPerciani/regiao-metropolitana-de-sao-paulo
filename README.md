@@ -122,8 +122,9 @@ What is in this repository ([`data/README.md`](data/README.md) describes every c
 ### Full rasters
 
 The full-resolution rasters (NDVI 2000/2010/2022, population density 2010/2022, priority map 2022)
-are larger than GitHub allows in a repository. They are published as files attached to the
-repository's [Releases](https://github.com/BrunoPerciani/regiao-metropolitana-de-sao-paulo/releases).
+are larger than GitHub allows in a repository. They are published as files attached to the release
+[**data-v1.0**](https://github.com/BrunoPerciani/regiao-metropolitana-de-sao-paulo/releases/tag/data-v1.0)
+(GeoTIFF, EPSG:31983, ~92 MB in total), with a description of each file and SHA-256 checksums.
 
 ## Method
 
