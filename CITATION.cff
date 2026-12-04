@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper below."
+title: "Analysis of Population Density and Vegetation in the São Paulo Metropolitan Region: code and data samples"
+type: software
+license: MIT
+repository-code: "https://github.com/BrunoPerciani/regiao-metropolitana-de-sao-paulo"
+authors:
+  - family-names: Perciani
+    given-names: Bruno Zomignani
+    orcid: "https://orcid.org/0009-0009-4558-6301"
+    affiliation: "Universidade Federal do ABC (UFABC)"
+  - family-names: Nascimento
+    given-names: Victor Fernandez
+    orcid: "https://orcid.org/0000-0002-3311-8190"
+    affiliation: "Universidade Federal do ABC (UFABC)"
+  - family-names: Fushita
+    given-names: Angela Terumi
+    orcid: "https://orcid.org/0000-0001-6595-708X"
+    affiliation: "Universidade Federal do ABC (UFABC)"
+preferred-citation:
+  type: conference-paper
+  title: "Analysis of Population Density and Vegetation in the São Paulo Metropolitan Region"
+  authors:
+    - family-names: Perciani
+      given-names: Bruno Zomignani
+      orcid: "https://orcid.org/0009-0009-4558-6301"
+    - family-names: Nascimento
+      given-names: Victor Fernandez
+      orcid: "https://orcid.org/0000-0002-3311-8190"
+    - family-names: Fushita
+      given-names: Angela Terumi
+      orcid: "https://orcid.org/0000-0001-6595-708X"
+  collection-title: "Proceedings of the XXVI Brazilian Symposium on Geoinformatics (GEOINFO 2026)"
+  conference:
+    name: "XXVI Brazilian Symposium on Geoinformatics (GEOINFO 2026)"
+    city: "São José dos Campos"
+    region: "SP"
+    country: BR
+    date-start: 2026-12-07
+    date-end: 2026-12-09
+  year: 2026
