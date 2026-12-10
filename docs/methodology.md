@@ -29,15 +29,20 @@ rasters, which are kept in their original WGS 84 (EPSG:4326) grid.
 
 Using annual averages reduces seasonal effects (phenology, cloud gaps) in the comparison between years.
 
-## 3. Population density (2010, 2022)
+## 3. Population density (2010, 2022) → [`scripts/population_density.py`](../scripts/population_density.py)
 
 1. The census tables (resident population per census tract, IBGE Demographic Census 2010 and 2022)
-   were joined to the census-tract polygons by the tract ID.
+   were joined to the census-tract polygons by the tract ID. For 2022 the population is variable
+   **V0001** (residents) of the IBGE file *Agregados por setores censitários – básico*;
+   V0002 is the number of households and must not be used (see [`CHANGELOG.md`](../CHANGELOG.md)).
+   The 2022 tract table is in [`data/census/`](../data/census).
 2. Population density (PD) was computed for each tract in **inhabitants per hectare**:
 
    PD = Population / Area (ha)
 
-3. The tract layer was rasterized (attribute PD) for cell-based operations.
+3. The tract layer was rasterized (attribute PD) for cell-based operations: 30 m for 2022.
+   The 2010 layer was rasterized with cells of about 154 × 98 m.
+4. Check: the 2022 tracts of the SPMR add up to 20,731,920 residents.
 
 ## 4. Point sampling (250 m grid)
 
@@ -52,8 +57,11 @@ Using annual averages reduces seasonal effects (phenology, cloud gaps) in the co
 
 1. Cleaning: remove missing or infinite values, keep NDVI in [−1, 1], drop PD = 0.
 2. PD is split into three classes: **low (< 47)**, **medium (47–95)**, **high (≥ 95 inhab/ha)**.
-   47 and 95 are the tertiles (equal-count classes) of census-tract PD in 2022
-   (47.3 and 94.7, rounded). They were kept fixed for 2010 so that both years use the same classes.
+   The same limits are used for both years. They are consistent with the densities reported for
+   suburban (up to about 100 inhab/ha) and urban fabrics (Pozzi & Small, 2002).
+   Origin: they were first computed as the tertiles of census-tract PD in 2022 (47.3 and 94.7)
+   when that layer still used households; with residents, the tertiles would be 110.8 and 227.0.
+   The limits were kept to preserve comparability with the earlier results.
 3. Within each class: Pearson's *r* (linear association) and Spearman's *ρ* (monotonic,
    rank-based association), two-tailed, α = 0.05.
 4. An ordinary least squares line is drawn in each scatterplot only as a descriptive trend.
@@ -97,12 +105,13 @@ Using annual averages reduces seasonal effects (phenology, cloud gaps) in the co
 | **Medium (2)** | Low | Medium | **High** |
 | **High (3)** | Low | Low | Medium |
 
-The published map (Figure 6 of the GEOINFO paper) shows the **high-priority** zones
-(codes 12, 13 and 23).
+The published maps show the **high-priority** zones (codes 12, 13 and 23):
+about **1,067 km²** in 2022 with the updated population density (SBSR 2027, Figure 5).
 
-The script reproduces the QGIS result closely: with the 2022 rasters, 96.9% of the pixels get
-the same code, and the high-priority zones overlap at 97.9% (intersection over union).
-The small differences come from resampling the 28.6 m NDVI grid onto the 30 m PD grid.
+With the data-v1.1 rasters, the script reproduces the priority raster of the SBSR 2027 paper:
+every pixel that has a code in both gets the same code; the script assigns a code to 3,680 more
+pixels (0.05%) at the edge of the NDVI data, 13 of them high priority. The GEOINFO 2026 map (Figure 6) was made with the earlier
+2022 population density layer (data-v1.0).
 
 ## Software
 

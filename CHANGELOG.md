@@ -1,0 +1,35 @@
+# Changelog
+
+Updates to the data and results of this repository.
+
+## 2026-12-10: 2022 population density recomputed
+
+- The 2022 population density (PD) is now computed from the **resident population** of each census
+  tract (IBGE 2022 Census, variable V0001, *Agregados por setores censitários – básico*) divided by the
+  tract area in hectares. The 2022 tracts of the SPMR add up to 20,731,920 residents.
+- Updated: `data/sample_2022.csv`, the correlation table and scatterplots, the bivariate maps,
+  the 2022 priority map, and the full rasters (release **data-v1.1**).
+- New: `scripts/population_density.py` and `data/census/tracts_2022_population.csv`, so the PD layer
+  can be rebuilt and checked.
+- 2010 data are unchanged.
+- The PD class limits (47 and 95 inhab/ha) are unchanged and are used for both years.
+
+Effect on the 2022 results:
+
+| 2022, PD class | N points | Pearson *r* | Spearman *ρ* |
+|---|---:|---:|---:|
+| Low (< 47) | 93,245 | −0.470 | −0.397 |
+| Medium (47–95) | 6,071 | −0.142 | −0.131 |
+| High (≥ 95) | 13,015 | −0.040 | −0.058 |
+
+High-priority zones for green urban infrastructure in 2022: about 1,067 km².
+
+These values differ from Table 5 and Figure 6 of the GEOINFO 2026 paper, which used the earlier
+2022 PD layer (available in release data-v1.0 and in the Git history). The SBSR 2027 paper uses the
+updated data. The main conclusion is unchanged: the NDVI–PD relationship is moderately negative only
+in low-density areas and weak or close to zero above that.
+
+## 2026-12-04: repository reorganized
+
+- New structure (`data/`, `scripts/`, `results/`, `figures/`, `docs/`), README, licenses and
+  citation file. Full rasters published in release data-v1.0.

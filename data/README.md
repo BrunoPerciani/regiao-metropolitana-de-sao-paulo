@@ -30,7 +30,26 @@ Empty cells mean no value at that point (for example, outside populated census t
 2. `NDVI` between −1 and 1;
 3. `DP` greater than 0.
 
-After cleaning, 116,640 points remain for 2010 and 112,471 for 2022.
+After cleaning, 116,640 points remain for 2010 and 112,331 for 2022.
+
+`sample_2022.csv` was updated on 10/12/2026: its `DP` column now uses the resident population
+of each census tract (see [`../CHANGELOG.md`](../CHANGELOG.md)). In this file, `DP = 0` means
+no population data at that point. The earlier version is kept in the Git history and in the
+release data-v1.0.
+
+## 2022 census tracts (`census/`)
+
+`tracts_2022_population.csv`: one row per census tract of the SPMR (47,293 tracts), from the
+IBGE 2022 Demographic Census (*Agregados por setores censitários – básico*).
+
+| Column | Description |
+|---|---|
+| `CD_SETOR`, `CD_MUN` | IBGE codes of the census tract and municipality |
+| `AREA_HEC` | Tract area in hectares |
+| `v0001` | Resident population (used for PD) |
+| `v0002` | Number of households (not used) |
+
+PD = `v0001` / `AREA_HEC`. Total residents: 20,731,920.
 
 ## Land use and land cover (`lulc/`)
 
