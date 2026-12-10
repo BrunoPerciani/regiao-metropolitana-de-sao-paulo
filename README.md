@@ -8,6 +8,11 @@ figures behind all the papers and presentations of the project.
 Bruno Zomignani Perciani · Victor Fernandez Nascimento · Angela Terumi Fushita
 Laboratório de Gestão de Riscos (LABGRIs), Universidade Federal do ABC (UFABC)
 
+> **Update (10 December 2026):** the 2022 population density was recomputed from the resident
+> population of each census tract (IBGE variable V0001). The 2022 results below therefore differ
+> from Table 5 of the GEOINFO 2026 paper. The SBSR 2027 paper uses the updated data.
+> Details in [`CHANGELOG.md`](CHANGELOG.md).
+
 [🇧🇷 Resumo em português](#resumo-em-português) ·
 [Key findings](#key-findings) ·
 [Publications](#publications-and-presentations) ·
@@ -44,7 +49,8 @@ combined with medium or high population density). Source: the authors (2026).*
    agriculture and pasture ([`results/lulc/lulc_area_5classes.csv`](results/lulc/lulc_area_5classes.csv)).
 2. **The NDVI–density relationship is non-linear.** It is clearly negative only in low-density
    areas and close to zero in medium- and high-density areas (saturation).
-3. **High-priority zones** concentrate in the central core and in peripheral urban centres such as
+3. **High-priority zones** cover about 1,067 km² in 2022 and concentrate in the central core
+   (São Paulo, Guarulhos, Osasco and the ABC region) and in peripheral urban centres such as
    Itaquaquecetuba and Embu das Artes.
 
 Correlation between NDVI and population density (PD), by density class
@@ -55,12 +61,13 @@ Correlation between NDVI and population density (PD), by density class
 | 2010 | Low (< 47) | 98,550 | −0.422 | −0.470 |
 | 2010 | Medium (47–95) | 5,983 | −0.171 | −0.162 |
 | 2010 | High (≥ 95) | 12,107 | −0.027 | −0.073 |
-| 2022 | Low (< 47) | 101,460 | −0.605 | −0.470 |
-| 2022 | Medium (47–95) | 8,123 | −0.056 | −0.052 |
-| 2022 | High (≥ 95) | 2,888 | −0.017 (n.s.) | 0.001 (n.s.) |
+| 2022 | Low (< 47) | 93,245 | −0.470 | −0.397 |
+| 2022 | Medium (47–95) | 6,071 | −0.142 | −0.131 |
+| 2022 | High (≥ 95) | 13,015 | −0.040 | −0.058 |
 
-All coefficients are significant at α = 0.05 except those marked *n.s.*
-(high class in 2022: *p* = 0.372 for Pearson and *p* = 0.963 for Spearman).
+All coefficients are statistically significant (*p* < 0.01), but outside the low-density class
+they are weak or close to zero. With samples this large, significance alone says little about
+the strength of the relationship. These values match Table 2 of the SBSR 2027 paper.
 Exact values and *p*-values: [`results/correlation/correlation_summary.csv`](results/correlation/correlation_summary.csv).
 
 ![NDVI versus population density by density class](results/correlation/ndvi_pd_scatter.png)
@@ -90,14 +97,15 @@ Source of all figures: the authors (2026).
 
 | Year | Output | Status |
 |---|---|---|
-| 2026 | Perciani, Nascimento & Fushita. *Analysis of Population Density and Vegetation in the São Paulo Metropolitan Region*. XXVI Brazilian Symposium on Geoinformatics (GEOINFO 2026), INPE. Full paper and oral presentation | Accepted |
-| 2027 | Perciani, Nascimento & Fushita. *Relationship Between Population Density and Vegetation Cover in the São Paulo Metropolitan Region*. XXII Brazilian Symposium on Remote Sensing (SBSR 2027). Adds the bivariate analysis | Submitted |
+| 2026 | Perciani, Nascimento & Fushita. *Analysis of Population Density and Vegetation in the São Paulo Metropolitan Region*. XXVI Brazilian Symposium on Geoinformatics (GEOINFO 2026), INPE. Full paper and oral presentation | Presented |
+| 2027 | Perciani, Nascimento & Fushita. *Relationship between population density and vegetation cover in the São Paulo Metropolitan Region*. XXII Brazilian Symposium on Remote Sensing (SBSR 2027), Fortaleza. Adds the bivariate analysis; uses the updated 2022 population density | Accepted (poster) |
 | 2025 | Perciani & Nascimento. Undergraduate research final report (CNPq, UFABC Call 01/2024) and poster at the XV Encontro de Iniciação Científica da UFABC | Completed |
 
 Which part of the repository supports each paper:
 
 | Analysis | Script | GEOINFO 2026 | SBSR 2027 |
 |---|---|:---:|:---:|
+| Population density per census tract | `scripts/population_density.py` | ✓ | ✓ |
 | NDVI × PD correlation by density class | `scripts/correlation.py` | ✓ | ✓ |
 | Priority map for green infrastructure | `scripts/priority_map.py` | ✓ | ✓ |
 | LULC in five classes | `scripts/lulc.py` | ✓ | ✓ |
@@ -119,14 +127,18 @@ used; 2000 appears only in the NDVI and LULC maps.
 What is in this repository ([`data/README.md`](data/README.md) describes every column):
 
 - **Point samples** of NDVI and PD on a 250 m grid, 2010 and 2022 (127,135 points each).
+- **2022 census tracts** with area, residents (V0001) and households (V0002), used to compute PD.
 - **MapBiomas Collection 9** rasters clipped to the SPMR and the area of each class.
 
 ### Full rasters
 
 The full-resolution rasters (NDVI 2000/2010/2022, population density 2010/2022, priority map 2022)
-are larger than GitHub allows in a repository. They are published as files attached to the release
-[**data-v1.0**](https://github.com/BrunoPerciani/regiao-metropolitana-de-sao-paulo/releases/tag/data-v1.0)
-(GeoTIFF, EPSG:31983, ~92 MB in total), with a description of each file and SHA-256 checksums.
+are larger than GitHub allows in a repository. They are published as files attached to the
+repository's [Releases](https://github.com/BrunoPerciani/regiao-metropolitana-de-sao-paulo/releases)
+(GeoTIFF, EPSG:31983), with a description of each file and SHA-256 checksums:
+
+- **data-v1.1** (current): updated 2022 population density and priority map.
+- **data-v1.0**: rasters as used in the GEOINFO 2026 paper.
 
 ## Method
 
@@ -134,12 +146,15 @@ are larger than GitHub allows in a repository. They are published as files attac
 
 1. **NDVI**: annual average NDVI composites from Landsat, NDVI = (NIR − RED) / (NIR + RED),
    obtained from Climate Engine and mosaicked, reprojected and clipped in QGIS.
-2. **Population density (PD)**: census population divided by tract area (hectares), then rasterized.
+2. **Population density (PD)**: resident population of each census tract (IBGE; V0001 in 2022)
+   divided by tract area (hectares), then rasterized at 30 m
+   ([`scripts/population_density.py`](scripts/population_density.py)).
 3. **Sampling**: a 250 m point grid over the SPMR; NDVI and PD values extracted at each point.
 4. **Correlation**: points with missing values, NDVI outside [−1, 1] or PD = 0 are removed. PD is
    split into three classes: **low (< 47)**, **medium (47–95)** and **high (≥ 95 inhab/ha)**.
-   The limits 47 and 95 are the tertiles (equal-count classes) of census-tract PD in 2022
-   (47.3 and 94.7, rounded) and were kept fixed for 2010 so the years can be compared.
+   The same limits are used for both years so they can be compared; they are consistent with
+   the densities reported for suburban (up to about 100 inhab/ha) and urban fabrics
+   (Pozzi & Small, 2002). See [`CHANGELOG.md`](CHANGELOG.md) for their origin.
    Within each class, Pearson's *r* and Spearman's *ρ* are computed (α = 0.05). The straight
    line in the scatterplots is a descriptive trend, not a causal model.
 5. **LULC**: MapBiomas classes regrouped into native vegetation, agriculture and pasture,
@@ -168,14 +183,21 @@ python scripts/bivariate_maps.py   # bivariate maps and class shares
 python scripts/lulc.py             # LULC in five classes and area per class
 ```
 
-The priority map needs the full 2022 rasters from the release:
+The priority map needs the full 2022 rasters from the latest release:
 
 ```bash
 python scripts/priority_map.py ndvi_2022_landsat9.tif pd_2022_inhab_ha.tif
 ```
 
-With the 2022 rasters, the script matches the QGIS result used in the papers for 96.9% of the
-pixels, and the high-priority zones overlap at 97.9%; see [`docs/methodology.md`](docs/methodology.md).
+With the data-v1.1 rasters, the script reproduces the priority raster of the SBSR 2027 paper
+exactly (same code in every pixel; 1,067 km² of high-priority zones).
+
+The population density layer can be rebuilt from the IBGE census-tract polygons
+(not included, available from IBGE) and the table in `data/census/`:
+
+```bash
+python scripts/population_density.py TRACTS_2022.shp --reference ndvi_2022_landsat9.tif
+```
 The final map layouts (legends, scale bars, insets) were made in QGIS.
 
 ## Repository structure
@@ -183,16 +205,19 @@ The final map layouts (legends, scale bars, insets) were made in QGIS.
 ```
 ├── data/
 │   ├── sample_2010.csv, sample_2022.csv   NDVI and PD point samples (250 m grid)
+│   ├── census/                            2022 census tracts: area, residents, households
 │   ├── lulc/                              MapBiomas C9 rasters and class areas
 │   └── README.md                          Data dictionary
 ├── scripts/
+│   ├── population_density.py              PD per census tract, rasterized and sampled
 │   ├── correlation.py                     NDVI × PD correlation by density class
 │   ├── bivariate_maps.py                  Bivariate maps and 2010–2022 change
 │   ├── lulc.py                            LULC regrouped into five classes
 │   └── priority_map.py                    Priority map for green infrastructure
 ├── results/                               Outputs of the scripts (tables, plots, rasters)
-├── figures/                               GEOINFO 2026 paper figures 1–6
+├── figures/                               Maps and workflow (priority map with updated data)
 ├── docs/methodology.md                    Step-by-step method
+├── CHANGELOG.md                           Data and results updates
 ├── CITATION.cff                           Citation metadata
 ├── LICENSE                                MIT (code)
 └── LICENSE-DATA.md                        CC BY 4.0 (samples, results, figures)
@@ -208,7 +233,11 @@ The final map layouts (legends, scale bars, insets) were made in QGIS.
 
 ## How to cite
 
-Please cite the GEOINFO 2026 paper:
+Please cite the SBSR 2027 paper, which uses the updated data, or the GEOINFO 2026 paper:
+
+> Perciani, B. Z., Nascimento, V. F., & Fushita, A. T. (2027). Relationship between population
+> density and vegetation cover in the São Paulo Metropolitan Region. In *Anais do XXII Simpósio
+> Brasileiro de Sensoriamento Remoto (SBSR 2027)*. Fortaleza, CE, Brazil: INPE.
 
 > Perciani, B. Z., Nascimento, V. F., & Fushita, A. T. (2026). Analysis of Population Density
 > and Vegetation in the São Paulo Metropolitan Region. In *Proceedings of the XXVI Brazilian
@@ -221,6 +250,14 @@ Please cite the GEOINFO 2026 paper:
   booktitle = {Proceedings of the XXVI Brazilian Symposium on Geoinformatics (GEOINFO 2026)},
   address   = {S{\~a}o Jos{\'e} dos Campos, SP, Brazil},
   year      = {2026}
+}
+
+@inproceedings{Perciani2027SBSR,
+  author    = {Perciani, Bruno Zomignani and Nascimento, Victor Fernandez and Fushita, Angela Terumi},
+  title     = {Relationship between population density and vegetation cover in the S{\~a}o Paulo Metropolitan Region},
+  booktitle = {Anais do XXII Simp{\'o}sio Brasileiro de Sensoriamento Remoto (SBSR 2027)},
+  address   = {Fortaleza, CE, Brazil},
+  year      = {2027}
 }
 ```
 
@@ -253,16 +290,21 @@ institutional support.
 Este repositório reúne o código, os dados, os resultados e as figuras do projeto sobre
 **vegetação (NDVI) e densidade populacional (DP) na Região Metropolitana de São Paulo (RMSP)**
 em 2000, 2010 e 2022. Ele serve de base para todos os trabalhos do projeto: o artigo completo
-do **GEOINFO 2026** (aceito), o manuscrito submetido ao **SBSR 2027** e o relatório e o pôster
-da Iniciação Científica (CNPq/UFABC).
+do **GEOINFO 2026**, o artigo aceito no **SBSR 2027** e o relatório e o pôster da Iniciação
+Científica (CNPq/UFABC).
+
+**Atualização (10/12/2026):** a densidade populacional de 2022 foi recalculada com a população
+residente de cada setor censitário (variável V0001 do IBGE). Por isso, os resultados de 2022 aqui
+diferem da Tabela 5 do GEOINFO 2026; o artigo do SBSR 2027 já usa os dados atualizados.
+Detalhes em [`CHANGELOG.md`](CHANGELOG.md).
 
 Principais resultados:
 
 - a área urbana cresceu entre 2000 e 2022 (de 1.716 para 1.948 km² no MapBiomas), sobretudo
   sobre agricultura e pastagem, e as áreas de NDVI baixo avançaram do centro para a periferia;
-- a relação entre NDVI e DP não é linear: é negativa e forte só nas áreas de baixa densidade
-  (DP < 47 hab/ha) e fica próxima de zero nas faixas média e alta;
-- as zonas de alta prioridade para infraestrutura verde se concentram no centro da metrópole
+- a relação entre NDVI e DP não é linear: é negativa e moderada só nas áreas de baixa densidade
+  (DP < 47 hab/ha; r = −0,47 em 2022) e fraca ou próxima de zero nas faixas média e alta;
+- as zonas de alta prioridade para infraestrutura verde (cerca de 1.067 km² em 2022) se concentram no centro da metrópole
   e em núcleos urbanos periféricos, como Itaquaquecetuba e Embu das Artes.
 
 Para reproduzir: `pip install -r requirements.txt` e depois `python scripts/correlation.py`,

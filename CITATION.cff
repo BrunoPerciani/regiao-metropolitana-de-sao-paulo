@@ -19,7 +19,7 @@ authors:
     affiliation: "Universidade Federal do ABC (UFABC)"
 preferred-citation:
   type: conference-paper
-  title: "Analysis of Population Density and Vegetation in the São Paulo Metropolitan Region"
+  title: "Relationship between population density and vegetation cover in the São Paulo Metropolitan Region"
   authors:
     - family-names: Perciani
       given-names: Bruno Zomignani
@@ -30,12 +30,34 @@ preferred-citation:
     - family-names: Fushita
       given-names: Angela Terumi
       orcid: "https://orcid.org/0000-0001-6595-708X"
-  collection-title: "Proceedings of the XXVI Brazilian Symposium on Geoinformatics (GEOINFO 2026)"
+  collection-title: "Anais do XXII Simpósio Brasileiro de Sensoriamento Remoto (SBSR 2027)"
   conference:
-    name: "XXVI Brazilian Symposium on Geoinformatics (GEOINFO 2026)"
-    city: "São José dos Campos"
-    region: "SP"
+    name: "XXII Brazilian Symposium on Remote Sensing (SBSR 2027)"
+    city: "Fortaleza"
+    region: "CE"
     country: BR
-    date-start: 2026-12-07
-    date-end: 2026-12-09
-  year: 2026
+    date-start: 2027-04-25
+    date-end: 2027-04-28
+  year: 2027
+references:
+  - type: conference-paper
+    title: "Analysis of Population Density and Vegetation in the São Paulo Metropolitan Region"
+    authors:
+      - family-names: Perciani
+        given-names: Bruno Zomignani
+        orcid: "https://orcid.org/0009-0009-4558-6301"
+      - family-names: Nascimento
+        given-names: Victor Fernandez
+        orcid: "https://orcid.org/0000-0002-3311-8190"
+      - family-names: Fushita
+        given-names: Angela Terumi
+        orcid: "https://orcid.org/0000-0001-6595-708X"
+    collection-title: "Proceedings of the XXVI Brazilian Symposium on Geoinformatics (GEOINFO 2026)"
+    conference:
+      name: "XXVI Brazilian Symposium on Geoinformatics (GEOINFO 2026)"
+      city: "São José dos Campos"
+      region: "SP"
+      country: BR
+      date-start: 2026-12-07
+      date-end: 2026-12-09
+    year: 2026
