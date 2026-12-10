@@ -108,8 +108,9 @@ Using annual averages reduces seasonal effects (phenology, cloud gaps) in the co
 The published maps show the **high-priority** zones (codes 12, 13 and 23):
 about **1,067 km²** in 2022 with the updated population density (SBSR 2027, Figure 5).
 
-With the data-v1.1 rasters, the script reproduces the priority raster of the SBSR 2027 paper
-exactly (same code in every pixel). The GEOINFO 2026 map (Figure 6) was made with the earlier
+With the data-v1.1 rasters, the script reproduces the priority raster of the SBSR 2027 paper:
+every pixel that has a code in both gets the same code; the script assigns a code to 3,680 more
+pixels (0.05%) at the edge of the NDVI data, 13 of them high priority. The GEOINFO 2026 map (Figure 6) was made with the earlier
 2022 population density layer (data-v1.0).
 
 ## Software

@@ -189,8 +189,9 @@ The priority map needs the full 2022 rasters from the latest release:
 python scripts/priority_map.py ndvi_2022_landsat9.tif pd_2022_inhab_ha.tif
 ```
 
-With the data-v1.1 rasters, the script reproduces the priority raster of the SBSR 2027 paper
-exactly (same code in every pixel; 1,067 km² of high-priority zones).
+With the data-v1.1 rasters, the script reproduces the priority raster of the SBSR 2027 paper:
+every pixel that has a code in both gets the same code, and the high-priority area is the same
+(1,067 km²; 13 pixels of difference, at the edge of the NDVI data).
 
 The population density layer can be rebuilt from the IBGE census-tract polygons
 (not included, available from IBGE) and the table in `data/census/`:
