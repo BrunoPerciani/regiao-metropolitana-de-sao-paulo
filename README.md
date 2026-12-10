@@ -281,8 +281,8 @@ When reusing the land use data, also cite the MapBiomas Project (Collection 9).
 - **Angela Terumi Fushita**, UFABC ·
   [ORCID 0000-0001-6595-708X](https://orcid.org/0000-0001-6595-708X)
 
-**Funding:** CNPq, grants nº 139650/2024-5 (undergraduate research) and nº 161140/2026-2. The authors thank UFABC for
-institutional support.
+**Funding:** this work was supported by CNPq, grants No. 139650/2024-5 and No. 161140/2026-2, and by the Federal
+University of ABC (UFABC).
 
 ---
 
