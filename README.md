@@ -56,18 +56,21 @@ combined with medium or high population density). Source: the authors (2026).*
 Correlation between NDVI and population density (PD), by density class
 (reproduced by [`scripts/correlation.py`](scripts/correlation.py)):
 
-| Year | PD class (inhab/ha) | N points | Pearson *r* | Spearman *ρ* |
-|---|---|---:|---:|---:|
-| 2010 | Low (< 47) | 98,550 | −0.422 | −0.470 |
-| 2010 | Medium (47–95) | 5,983 | −0.171 | −0.162 |
-| 2010 | High (≥ 95) | 12,107 | −0.027 | −0.073 |
-| 2022 | Low (< 47) | 93,245 | −0.470 | −0.397 |
-| 2022 | Medium (47–95) | 6,071 | −0.142 | −0.131 |
-| 2022 | High (≥ 95) | 13,015 | −0.040 | −0.058 |
+| Year | PD class (inhab/ha) | N points | Pearson *r* | Spearman *ρ* | OLS slope (NDVI per inhab/ha) |
+|---|---|---:|---:|---:|---:|
+| 2010 | Low (< 47) | 98,550 | −0.422 | −0.470 | −0.0116 |
+| 2010 | Medium (47–95) | 5,983 | −0.171 | −0.162 | −0.0022 |
+| 2010 | High (≥ 95) | 12,107 | −0.027 | −0.073 | −0.00002 |
+| 2022 | Low (< 47) | 93,245 | −0.470 | −0.397 | −0.0099 |
+| 2022 | Medium (47–95) | 6,071 | −0.142 | −0.131 | −0.0016 |
+| 2022 | High (≥ 95) | 13,015 | −0.040 | −0.058 | −0.00003 |
 
 All coefficients are statistically significant (*p* < 0.01), but outside the low-density class
 they are weak or close to zero. With samples this large, significance alone says little about
-the strength of the relationship. These values match Table 2 of the SBSR 2027 paper.
+the strength of the relationship. The correlations match Table 2 of the SBSR 2027 paper.
+In the low-density class, Pearson *r* is slightly stronger in 2022 than in 2010, but Spearman *ρ*
+is weaker and the OLS slope is less steep, so the data do not show that the relationship
+intensified between 2010 and 2022. The slope is a descriptive trend within each class, not a causal effect.
 Exact values and *p*-values: [`results/correlation/correlation_summary.csv`](results/correlation/correlation_summary.csv).
 
 ![NDVI versus population density by density class](results/correlation/ndvi_pd_scatter.png)
