@@ -61,13 +61,14 @@ def main():
             g = data[mask(data)]
             r_p, p_p = pearsonr(g["DP"], g["NDVI"])
             r_s, p_s = spearmanr(g["DP"], g["NDVI"])
-            rows.append({"year": year, "pd_class": name, "n": len(g),
-                         "pearson_r": r_p, "pearson_p": p_p,
-                         "spearman_rho": r_s, "spearman_p": p_s})
-
             # OLS line: descriptive, non-causal trend within the class
             X = g["DP"].to_numpy().reshape(-1, 1)
             model = LinearRegression().fit(X, g["NDVI"].to_numpy())
+            rows.append({"year": year, "pd_class": name, "n": len(g),
+                         "pearson_r": r_p, "pearson_p": p_p,
+                         "spearman_rho": r_s, "spearman_p": p_s,
+                         "ols_slope_ndvi_per_inhab_ha": model.coef_[0],
+                         "ols_intercept": model.intercept_})
             xs = np.linspace(X.min(), X.max(), 200).reshape(-1, 1)
 
             ax = axes[i, j]

@@ -2,6 +2,13 @@
 
 Updates to the data and results of this repository.
 
+## 2026-12-11: OLS slope added to the correlation table
+
+- `scripts/correlation.py` now writes the OLS slope and intercept of each density class to
+  `results/correlation/correlation_summary.csv` (data unchanged).
+- README: the correlation table shows the slope, and a note explains that the low-density relationship
+  did not intensify between 2010 and 2022 (Pearson slightly stronger, Spearman weaker, slope less steep).
+
 ## 2026-12-10: 2022 population density recomputed
 
 - The 2022 population density (PD) is now computed from the **resident population** of each census
