@@ -1,0 +1,8 @@
+# Extra packages for scripts/robustness/ (on top of requirements.txt)
+# Tested with Python 3.13 and the versions below
+statsmodels>=0.14
+pygam>=0.9
+libpysal>=4.10
+esda>=2.5
+spreg>=1.4
+geopandas>=0.14
