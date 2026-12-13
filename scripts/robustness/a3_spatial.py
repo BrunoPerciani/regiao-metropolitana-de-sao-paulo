@@ -181,7 +181,13 @@ def main():
         f"- N = {fint(len(df))}; x = log(DP{' + 1' if args.log1p else ''}); grade de 250 m; {n_classes} classes de distância no teste t modificado.",
         "",
         "## Moran's I (resíduos do OLS e variáveis)", "", md_table(moran), "",
-        "## Teste t modificado (Clifford/Dutilleul): p ingênuo × p corrigido", "", md_table(mt), "",
+        "## Teste t modificado (Clifford/Dutilleul): p ingênuo × p corrigido", "",
+        "Implementação em Python da formulação do SpatialPack::modified.ttest [conferir contra o R]:"
+        " var(r) = Σ_k n_k·I_x(k)·I_y(k) / n², com o lag 0 incluído (n pares, I = 1);"
+        " N_eff = 1 + 1/var(r); F = (N_eff − 2)·r²/(1 − r²), gl = (1, N_eff − 2)."
+        f" {n_classes} classes de distância de mesma largura (regra de Sturges); pares contados"
+        " exatamente por FFT na grade de 250 m. Spearman = mesmo teste sobre os postos.", "",
+        md_table(mt), "",
         "## Regressão espacial (inclinação de NDVI sobre log DP)", "",
         md_table(reg) if len(reg) else "não executada (--skip-regression)",
     ])

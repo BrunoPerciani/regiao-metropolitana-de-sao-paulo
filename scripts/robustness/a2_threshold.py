@@ -145,12 +145,17 @@ def run(df, label, args, out):
     stat = sup_wald(x, y, grid)
     f0 = fits[0]
     yhat0 = y - f0["resid"]
-    exceed = 0
-    for _ in range(args.boot_test):
-        yb = yhat0 + RNG.choice(f0["resid"], size=len(y), replace=True)
-        exceed += sup_wald(x, yb, grid) >= stat
-    p_boot = (exceed + 1) / (args.boot_test + 1)
-    pd.DataFrame([{"sup_abs_t": stat, "p_bootstrap": p_boot, "B": args.boot_test,
+    exceed, B = 0, 0
+    for target in (args.boot_test, 999):
+        while B < target:
+            yb = yhat0 + RNG.choice(f0["resid"], size=len(y), replace=True)
+            exceed += sup_wald(x, yb, grid) >= stat
+            B += 1
+        p_boot = (exceed + 1) / (B + 1)
+        if not 0.01 <= p_boot <= 0.10:  # near 0.05: raise B to 999
+            break
+    args.boot_test_used = B
+    pd.DataFrame([{"sup_abs_t": stat, "p_bootstrap": p_boot, "B": B,
                    "grid_size": len(grid)}]).to_csv(out / "davies_test.csv", index=False)
 
     # case bootstrap CI for the breakpoints of the 1- and 2-break models
@@ -224,8 +229,10 @@ def main():
         + (f"; recorte urbano: células com ≥ {fmt(100 * args.min_urban_share, 0)}% da área na classe 24."
            if args.min_urban_share is not None else "."),
         f"- Modelo escolhido pelo BIC: {best['k']} quebra(s).",
-        f"- Teste de existência de quebra (sup-Wald tipo Davies, p por bootstrap de resíduos, B = {args.boot_test}):"
-        f" max|t| = {fmt(stat, 2)}, p = {fmt(p_boot, 4)}.",
+        f"- Teste sup-Wald para mudança de inclinação, p por bootstrap de resíduos sob o modelo linear"
+        f" (B = {args.boot_test_used}; B sobe para 999 se p ficar entre 0,01 e 0,10): max|t| = {fmt(stat, 2)},"
+        f" p = {fmt(p_boot, 4)}. Grade de {args.grid_size} quebras candidatas (quantis 5–95% de log DP)."
+        " Referências: Davies (1987) e Hansen (1996) [conferir]; estimação das quebras: Muggeo (2003).",
         "",
         "## Ajustes segmentados", "", md_table(seg), "",
         "## Pontos de ruptura (IC 95% por bootstrap de casos)", "", md_table(bps), "",
