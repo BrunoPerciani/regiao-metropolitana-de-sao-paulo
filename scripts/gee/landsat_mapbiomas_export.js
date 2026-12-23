@@ -211,7 +211,7 @@ function ndviOf(sensor, coef) {
       sr = sr.multiply(ee.Image.constant([coef.red[1], coef.nir[1]]))
         .add(ee.Image.constant([coef.red[0], coef.nir[0]]));
     }
-    return sr.normalizedDifference(['nir', 'red']).rename('ndvi')
+    return sr.normalizedDifference(['nir', 'red']).rename('ndvi').toFloat()
       .set('system:time_start', img.get('system:time_start'));
   };
 }
@@ -303,7 +303,7 @@ function inventory() {
   });
   exportTable(rows, 'scenes', ['period', 'sensor', 'scene', 'date', 'path', 'row', 'cloud_cover',
     'utm_zone', 'processing_software']);
-  print('Native Landsat grid (origin must be 15 mod 30)',
+  print('Native Landsat grid (origin mod 30: x = 15; y = 15 in zone 23N or 25 in zone 23S)',
     scenes('L8', '2022-01-01', '2023-01-01').first().select('SR_B4').projection());
   print('MapBiomas collections in the catalogue',
     ee.ImageCollection(MAPBIOMAS).aggregate_histogram('collection_id'));
