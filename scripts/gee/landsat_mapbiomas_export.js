@@ -269,7 +269,7 @@ function sameClass(first, last) {       // 1 where the class never changed
 // ---------------------------------------------------------------- exports
 function exportImage(img, name, nodata) {
   Export.image.toDrive({
-    image: img.unmask(nodata).clip(AOI), description: name, fileNamePrefix: name, folder: DRIVE_FOLDER,
+    image: img.clip(AOI).unmask(nodata), description: name, fileNamePrefix: name, folder: DRIVE_FOLDER,
     region: AOI, crs: CRS, crsTransform: TRANSFORM, maxPixels: 1e10,
     formatOptions: {noData: nodata}
   });

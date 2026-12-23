@@ -4,7 +4,8 @@ Harmonized Landsat NDVI for three five-year windows (1998–2002, 2008–2012, 2
 MapBiomas Collection 11, summarized per cell of the IBGE Statistical Grid.
 
 **Status (23 Dec 2026):** scene list, Landsat-7 × Landsat-8 pairs, MapBiomas and the NDVI of 2000
-and 2010 with `none` and `roy` have been exported. The main NDVI (`local`) is running. The IBGE cells are in [`data/census/grid/`](../../data/census/grid/).
+and 2010 with `none` and `roy` have been exported. The main NDVI (`local`) of the three
+windows has been exported too. The IBGE cells are in [`data/census/grid/`](../../data/census/grid/).
 
 | Order | Where | What to run | Result |
 |---|---|---|---|
@@ -38,9 +39,12 @@ their share.
 | `pairs_l7_l8_2013_2016.csv` | 4 (then numbered 1) | 114,920 pixels, 92 pairs of dates; design discarded |
 | `ndvi_W2000_none.tif`, `ndvi_W2010_none.tif` | 2, `none` | Done |
 | `ndvi_W2000_roy.tif`, `ndvi_W2010_roy.tif` | 2, `roy` | Done |
+| `ndvi_W2000_local.tif`, `ndvi_W2010_local.tif`, `ndvi_W2022_local.tif` | 2, `local` | Done |
 | `mapbiomas_c11_1998_2024.tif` | 3 | Done |
 | `pairs_l7_l8_8days_2013_2016.csv` | 1 (then numbered 4, exported as `test_pairs_8days_2013_2016.csv`) | 111,629 pixels, 179 pairs of dates |
 
+- The NDVI rasters of this run hold 0, not −32768, outside the clipped area, because `clip` came after
+  `unmask`. `build_cell_table.py` discards those pixels, and the script now exports them as no data.
 - The first NDVI exports failed with "Expected a homogeneous image collection". The NDVI band is
   now cast with `toFloat()`; the method did not change.
 

@@ -133,9 +133,11 @@ def main():
         cells = gpd.read_parquet(args.ibge / f"cells_{grid_year}.parquet").to_crs(UTM)
         with rasterio.open(args.gee / f"ndvi_{window}_local.tif") as d:
             profile, bands = d.profile, d.descriptions
+            # The exports of 23 Dec 2026 hold 0 outside the clipped area, in every band.
+            outside = (d.read(bands.index("ndvi_window") + 1) == 0) & (d.read(bands.index("years_window") + 1) == 0)
             def band(name):
                 a = d.read(bands.index(name) + 1).astype("float32")
-                return np.where(a == d.nodata, np.nan, a / 1e4)
+                return np.where((a == d.nodata) | outside, np.nan, a / 1e4)
             ndvi, dry = band("ndvi_window"), band("ndvi_dry")
             median, single = band("ndvi_median_all"), band(f"ndvi_{map_year}")
         profile = {k: profile[k] for k in ("height", "width", "crs", "transform")}
