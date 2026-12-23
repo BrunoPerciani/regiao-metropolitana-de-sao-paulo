@@ -11,6 +11,8 @@
  *   STEP 2  ndvi        annual and window NDVI (HARMONIZATION = 'local' is the main result;
  *                       'roy' and 'none' export the window mean only, for comparison)
  *   STEP 3  mapbiomas   annual land-cover classes, 1998-2024, on the native MapBiomas grid
+ *   STEP 4  pairs8      EXPLORATORY TEST, not the adopted method: Landsat-7 x Landsat-8 pairs
+ *                       8 days apart on the same path/row, at random points of the whole SPMR
  *
  * No boundary or census layer is uploaded: statistics per IBGE grid cell are computed
  * afterwards by build_cell_table.py, with the exact fraction of each pixel inside the cell.
@@ -403,4 +405,41 @@ function exportMapbiomas() {
     });
 }
 
-[inventory, pairs, ndvi, exportMapbiomas][STEP]();
+// ---------------------------------------------------------------- STEP 4 (exploratory test)
+// The pairs of STEP 1 exist only where paths 218 and 219 overlap (east of the SPMR, 10% of the
+// area, almost no urban land). Same-path pairs 8 days apart cover the whole region.
+function pairs8() {
+  var grid = ee.Projection(CRS, TRANSFORM);
+  var points = lulc(2015, 2015).rename('class').updateMask(sameClass(2013, 2016))
+    .addBands(sameClass(LULC_YEARS[0], LULC_YEARS[1]).unmask(0).rename('invariant'))
+    .sampleRegions({
+      collection: ee.FeatureCollection.randomPoints(AOI, 4500, 2026),
+      scale: 30, projection: grid, geometries: true
+    });
+  var l7 = scenes('L7', '2013-01-01', '2017-01-10');
+  var l8 = scenes('L8', '2013-01-01', '2017-01-01').filter(ee.Filter.inList('WRS_PATH', [218, 219]));
+  var empty = ee.Image.constant([0, 0]).toFloat().rename(['red', 'nir']).selfMask();
+  var samples = ee.FeatureCollection([-8, 8].map(function (offset) {
+    return ee.FeatureCollection(l8.map(function (img8) {
+      var day7 = img8.date().advance(offset, 'day');
+      var same = l7.filter(ee.Filter.eq('WRS_PATH', img8.get('WRS_PATH')))
+        .filter(ee.Filter.eq('WRS_ROW', img8.get('WRS_ROW')))
+        .filterDate(day7.advance(-1, 'day'), day7.advance(1, 'day'))
+        .map(reflectance('L7')).map(function (i) { return ee.Image(i).toFloat(); });
+      var img = same.merge(ee.ImageCollection([empty])).mosaic().rename(['red7', 'nir7'])
+        .addBands(ee.Image(reflectance('L8')(img8)).toFloat().rename(['red8', 'nir8']))
+        .multiply(10000).round().toInt16();          // reflectance x 10,000
+      return img.sampleRegions({
+        collection: points.filterBounds(img8.geometry()), scale: 30, projection: grid,
+        properties: ['class', 'invariant'], geometries: false
+      }).map(function (f) {
+        return f.set({off: offset, date_l8: img8.date().format('YYYYMMdd'),
+          path: img8.get('WRS_PATH'), row: img8.get('WRS_ROW')});
+      });
+    })).flatten();
+  })).flatten();
+  exportTable(samples, 'test_pairs_8days_2013_2016',
+    ['off', 'date_l8', 'path', 'row', 'red7', 'nir7', 'red8', 'nir8', 'class', 'invariant']);
+}
+
+[inventory, pairs, ndvi, exportMapbiomas, pairs8][STEP]();
