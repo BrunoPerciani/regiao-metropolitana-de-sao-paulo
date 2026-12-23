@@ -8,7 +8,7 @@ from files downloaded from IBGE on 22 December 2026 (São Paulo time).
 |---|---|
 | `cells_2010.csv` | 135,569 cells: 132,685 of 200 m and 2,884 of 1 km |
 | `cells_2022.csv` | 143,209 cells: 140,651 of 200 m and 2,558 of 1 km |
-| `totals.json` | Checks: areas, number of cells and population |
+| `totals.json` | Checks: areas, number of cells and population. `cells_by_degurba` counts 200 m and 1 km cells together |
 
 ## Fields
 
