@@ -51,6 +51,14 @@ IBGE 2022 Demographic Census (*Agregados por setores censitários – básico*).
 
 PD = `v0001` / `AREA_HEC`. Total residents: 20,731,920.
 
+## IBGE Statistical Grid (`census/grid/`)
+
+Cells of the IBGE Statistical Grid (200 m and 1 km) for 2010 and 2022, with population, PD,
+DEGURBA class and share of the IBGE Urbanized Areas. Used by the re-analysis for the journal
+version (in progress). Fields, sources and the difference between grid and tract totals in 2010
+(−2.1%) are described in [`census/grid/README.md`](census/grid/README.md). The cell polygons and
+the urbanized-area masks will be attached to the next data release.
+
 ## Land use and land cover (`lulc/`)
 
 | File | Content |

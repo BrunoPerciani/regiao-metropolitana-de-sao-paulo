@@ -2,6 +2,14 @@
 
 Updates to the data and results of this repository.
 
+## Unreleased: IBGE Statistical Grid for the re-analysis
+
+- New: `data/census/grid/` with the IBGE Statistical Grid (200 m and 1 km cells) for 2010 and 2022,
+  population, PD, DEGURBA class and share of IBGE Urbanized Areas, built by `scripts/gee/prepare_ibge.py`.
+- In 2010 the grid adds up to 19,197,288 residents, 2.1% below the census tracts (19,601,264),
+  because IBGE leaves records without location out of the grid. In 2022 the gap is 0.06%.
+- These data are for the journal-version re-analysis; the published results are unchanged.
+
 ## 2026-12-11: OLS slope added to the correlation table
 
 - `scripts/correlation.py` now writes the OLS slope and intercept of each density class to
