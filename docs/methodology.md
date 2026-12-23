@@ -121,8 +121,8 @@ the IBGE Urbanized Areas). Phase B, the data extraction, was run on 23 December 
 
 1. **NDVI.** Landsat-5, 7, 8 and 9 Collection 2 surface reflectance in Google Earth Engine, five-year windows 1998–2002,
    2008–2012 and 2020–2024 (centred on 2000, 2010 and 2022). Landsat-5/7 red and NIR are
-   harmonized to Landsat-8/9 with coefficients fitted locally on Landsat-7 × Landsat-8 pairs up to
-   8 days apart, 2013–2016 (OLS; red −0.00139 + 0.94126x, NIR −0.00172 + 1.03858x;
+   harmonized to Landsat-8/9 with coefficients fitted locally on Landsat-7 × Landsat-8 pairs 8 days
+   apart on the same path/row, 2013–2016 (OLS; red −0.00139 + 0.94126x, NIR −0.00172 + 1.03858x;
    [`coefficients.csv`](../results/reanalysis/phase_b/harmonization/coefficients.csv)).
    Versions without correction and with the Roy et al. (2016) coefficients are kept for comparison.
 2. **Land cover.** MapBiomas Collection 11, 1998–2024; transitions 2000–2010 and 2010–2022 in
