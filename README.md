@@ -135,6 +135,9 @@ What is in this repository ([`data/README.md`](data/README.md) describes every c
 - **IBGE Statistical Grid** (200 m and 1 km cells), 2010 and 2022, with population, PD, DEGURBA
   class and share of IBGE Urbanized Areas per cell (`data/census/grid/`). These feed the
   re-analysis for the journal version, which is in progress; the results above do not use them yet.
+- **Re-analysis, Phase B** (`results/reanalysis/phase_b/`): local Landsat-7 → Landsat-8 harmonization
+  coefficients, MapBiomas Collection 11 transitions and data checks. The harmonized NDVI rasters and
+  the table per grid cell are in release data-v2.0.
 
 ### Full rasters
 
@@ -143,7 +146,10 @@ are larger than GitHub allows in a repository. They are published as files attac
 repository's [Releases](https://github.com/BrunoPerciani/regiao-metropolitana-de-sao-paulo/releases)
 (GeoTIFF, EPSG:31983), with a description of each file and SHA-256 checksums:
 
-- **data-v1.1** (current): updated 2022 population density and priority map.
+- **data-v2.0** (re-analysis for the journal version, in progress): harmonized Landsat NDVI for the
+  windows 1998–2002, 2008–2012 and 2020–2024, MapBiomas Collection 11 (1998–2024), the table per
+  IBGE grid cell and window, and the IBGE cell polygons and Urbanized Areas.
+- **data-v1.1** (current for the published papers): updated 2022 population density and priority map.
 - **data-v1.0**: rasters as used in the GEOINFO 2026 paper.
 
 ## Method

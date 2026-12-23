@@ -9,6 +9,10 @@ Updates to the data and results of this repository.
 - In 2010 the grid adds up to 19,197,288 residents, 2.1% below the census tracts (19,601,264),
   because IBGE leaves records without location out of the grid. In 2022 the gap is 0.06%.
 - These data are for the journal-version re-analysis; the published results are unchanged.
+- New (23 Dec 2026): Phase B of the re-analysis, run in Google Earth Engine (`scripts/gee/`).
+  Local harmonization coefficients, MapBiomas Collection 11 transitions and checks in
+  `results/reanalysis/phase_b/`; harmonized NDVI rasters, MapBiomas Collection 11 raster, the table
+  per grid cell and window (414,347 rows) and the IBGE polygons in release **data-v2.0**.
 
 ## 2026-12-11: OLS slope added to the correlation table
 

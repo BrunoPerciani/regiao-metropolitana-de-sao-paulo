@@ -29,3 +29,6 @@ The samples were derived from public datasets, which keep their own terms:
   MapBiomas data, redistributed under MapBiomas' own open license and
   [terms of use](https://sites.mapbiomas.org/conheca-o-mapbiomas/termos-de-uso/), not under this repository's license.
   Cite as: MapBiomas Project, Collection 9 of the Annual Series of Land Use and Land Cover Maps of Brazil.
+  The re-analysis (`results/reanalysis/`, release data-v2.0) uses MapBiomas Collection 11 under the same terms.
+- Landsat-5, 7, 8 and 9 Collection 2 surface reflectance (USGS), processed in Google Earth Engine, for the
+  re-analysis NDVI (release data-v2.0).
