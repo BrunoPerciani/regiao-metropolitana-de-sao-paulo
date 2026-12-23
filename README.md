@@ -132,6 +132,9 @@ What is in this repository ([`data/README.md`](data/README.md) describes every c
 - **Point samples** of NDVI and PD on a 250 m grid, 2010 and 2022 (127,135 points each).
 - **2022 census tracts** with area, residents (V0001) and households (V0002), used to compute PD.
 - **MapBiomas Collection 9** rasters clipped to the SPMR and the area of each class.
+- **IBGE Statistical Grid** (200 m and 1 km cells), 2010 and 2022, with population, PD, DEGURBA
+  class and share of IBGE Urbanized Areas per cell (`data/census/grid/`). These feed the
+  re-analysis for the journal version, which is in progress; the results above do not use them yet.
 
 ### Full rasters
 
@@ -210,10 +213,12 @@ The final map layouts (legends, scale bars, insets) were made in QGIS.
 ├── data/
 │   ├── sample_2010.csv, sample_2022.csv   NDVI and PD point samples (250 m grid)
 │   ├── census/                            2022 census tracts: area, residents, households
+│   │   └── grid/                          IBGE Statistical Grid 2010/2022 (re-analysis)
 │   ├── lulc/                              MapBiomas C9 rasters and class areas
 │   └── README.md                          Data dictionary
 ├── scripts/
 │   ├── population_density.py              PD per census tract, rasterized and sampled
+│   ├── gee/                               Earth Engine and IBGE extraction (re-analysis)
 │   ├── correlation.py                     NDVI × PD correlation by density class
 │   ├── bivariate_maps.py                  Bivariate maps and 2010–2022 change
 │   ├── lulc.py                            LULC regrouped into five classes
