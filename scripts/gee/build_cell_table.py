@@ -15,6 +15,8 @@ Outputs (in --out):
 How the cell values are computed
 - Every pixel is weighted by the exact fraction of it that lies inside the cell (exactextract),
   on the native Landsat grid: the NDVI is never resampled.
+- Water (group "agua" in the map year of the window) is left out of every NDVI value and counts as
+  not valid; frac_agua keeps its share. ndvi_media_com_agua is the mean with water, to compare.
 - frac_validos = valid area / cell area. Cells below 50% get excluir_menos_50pct = True and
   stay in the table, so the 75% test needs no new run.
 - A pixel is flagged as changed when its MapBiomas class differs between any two years of the
@@ -146,7 +148,11 @@ def main():
         changed = classes.min(0) != classes.max(0)
         group = LOOKUP[classes[map_year - first]]
 
-        layers = {"ndvi_media": ndvi, "frac_validos": ~np.isnan(ndvi),
+        with_water = ndvi
+        water = group == NAMES.index("agua") + 1
+        ndvi, dry, median, single = (np.where(water, np.nan, a) for a in (ndvi, dry, median, single))
+
+        layers = {"ndvi_media": ndvi, "ndvi_media_com_agua": with_water, "frac_validos": ~np.isnan(ndvi),
                   "ndvi_media_estavel": np.where(changed, np.nan, ndvi),
                   "frac_validos_estavel": ~np.isnan(ndvi) & ~changed,
                   "ndvi_seca": dry, "frac_validos_seca": ~np.isnan(dry),
@@ -173,6 +179,7 @@ def main():
         checks[window] = {
             "cells": len(t), "cells_below_50pct": int(t.excluir_menos_50pct.sum()),
             "class_fractions_sum_min": round(float(t[[f"frac_{n}" for n in NAMES]].sum(axis=1).min()), 4),
+            "cells_below_50pct_because_of_water": int((t.excluir_menos_50pct & (t.frac_validos + t.frac_agua >= 0.5)).sum()),
             "changed_pixels_pct": round(float(100 * changed[group > 0].mean()), 2)}
     lulc.close()
 

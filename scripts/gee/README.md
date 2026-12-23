@@ -26,7 +26,9 @@ python scripts/gee/fit_harmonization.py pairs_l7_l8_8days_2013_2016.csv --out ha
 python scripts/gee/build_cell_table.py --gee gee_exports --ibge ibge_rmsp --out phase_b
 ```
 
-NDVI bands are integers: divide by 10,000. No data is −32768.
+NDVI bands are integers: divide by 10,000. No data is −32768. In the cell table, water pixels (MapBiomas
+water classes in the map year) are left out of the NDVI and count as not valid; `frac_agua` keeps
+their share.
 
 ## Run log (Earth Engine, 23 Dec 2026)
 
