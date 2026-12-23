@@ -15,6 +15,7 @@ windows has been exported too. The IBGE cells are in [`data/census/grid/`](../..
 | 4 | Computer | `fit_harmonization.py` | Local coefficients, to copy to `LOCAL` in the script |
 | 5 | Earth Engine | `STEP = 2` with `local`, then `roy` and `none` | NDVI rasters per window |
 | 6 | Earth Engine | `STEP = 3` | MapBiomas classes, 1998–2024 |
+| test | Earth Engine | `STEP = 5` | `pairs_l5_l7_8days.csv`, to check TM against ETM+ |
 | 7 | Computer | `build_cell_table.py` | Table per cell and transition matrices |
 
 Exports are started in the **Tasks** tab of the Code Editor and saved to the Google Drive folder
