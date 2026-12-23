@@ -3,8 +3,9 @@
 Harmonized Landsat NDVI for three five-year windows (1998–2002, 2008–2012, 2020–2024) and
 MapBiomas Collection 11, summarized per cell of the IBGE Statistical Grid.
 
-**Status:** tested with synthetic rasters and with the real IBGE files. The Earth Engine script has
-not been run on Earth Engine yet, so there are no NDVI results here.
+**Status:** tested with synthetic rasters and with the real IBGE files. On Earth Engine only the
+catalogue check (`STEP 0`) has run; it confirmed that MapBiomas Collection 11 is available. There
+are no NDVI results yet. The IBGE cells are in [`data/census/grid/`](../../data/census/grid/).
 
 | Order | Where | What to run | Result |
 |---|---|---|---|
