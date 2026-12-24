@@ -132,6 +132,12 @@ What is in this repository ([`data/README.md`](data/README.md) describes every c
 - **Point samples** of NDVI and PD on a 250 m grid, 2010 and 2022 (127,135 points each).
 - **2022 census tracts** with area, residents (V0001) and households (V0002), used to compute PD.
 - **MapBiomas Collection 9** rasters clipped to the SPMR and the area of each class.
+- **IBGE Statistical Grid** (200 m and 1 km cells), 2010 and 2022, with population, PD, DEGURBA
+  class and share of IBGE Urbanized Areas per cell (`data/census/grid/`). These feed the
+  re-analysis for the journal version, which is in progress; the results above do not use them yet.
+- **Re-analysis, Phase B** (`results/reanalysis/phase_b/`): local Landsat-7 → Landsat-8 harmonization
+  coefficients, MapBiomas Collection 11 transitions and data checks. The harmonized NDVI rasters and
+  the table per grid cell are in release data-v2.0.
 
 ### Full rasters
 
@@ -140,7 +146,10 @@ are larger than GitHub allows in a repository. They are published as files attac
 repository's [Releases](https://github.com/BrunoPerciani/regiao-metropolitana-de-sao-paulo/releases)
 (GeoTIFF, EPSG:31983), with a description of each file and SHA-256 checksums:
 
-- **data-v1.1** (current): updated 2022 population density and priority map.
+- **data-v2.0** (re-analysis for the journal version, in progress): harmonized Landsat NDVI for the
+  windows 1998–2002, 2008–2012 and 2020–2024, MapBiomas Collection 11 (1998–2024), the table per
+  IBGE grid cell and window, and the IBGE cell polygons and Urbanized Areas.
+- **data-v1.1** (current for the published papers): updated 2022 population density and priority map.
 - **data-v1.0**: rasters as used in the GEOINFO 2026 paper.
 
 ## Method
@@ -210,10 +219,12 @@ The final map layouts (legends, scale bars, insets) were made in QGIS.
 ├── data/
 │   ├── sample_2010.csv, sample_2022.csv   NDVI and PD point samples (250 m grid)
 │   ├── census/                            2022 census tracts: area, residents, households
+│   │   └── grid/                          IBGE Statistical Grid 2010/2022 (re-analysis)
 │   ├── lulc/                              MapBiomas C9 rasters and class areas
 │   └── README.md                          Data dictionary
 ├── scripts/
 │   ├── population_density.py              PD per census tract, rasterized and sampled
+│   ├── gee/                               Earth Engine and IBGE extraction (re-analysis)
 │   ├── correlation.py                     NDVI × PD correlation by density class
 │   ├── bivariate_maps.py                  Bivariate maps and 2010–2022 change
 │   ├── lulc.py                            LULC regrouped into five classes

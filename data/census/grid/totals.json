@@ -1,0 +1,41 @@
+{
+  "area_rmsp_km2": 7946.95,
+  "urban_mask_2019_km2": 2161.72,
+  "urban_mask_2022_km2": 2227.41,
+  "2010": {
+    "cells_200m": 132685,
+    "cells_1km": 2884,
+    "cells_inhabited": 69261,
+    "population_cells_touching": 19200290,
+    "population_cells_centre_inside": 19197288,
+    "cells_by_degurba": {
+      "11": 30418,
+      "12": 29298,
+      "13": 1569,
+      "21": 15093,
+      "22": 700,
+      "23": 2428,
+      "30": 56063
+    },
+    "urban_cells_200m_ge50pct": 53505
+  },
+  "2022": {
+    "cells_200m": 140651,
+    "cells_1km": 2558,
+    "cells_inhabited": 71179,
+    "population_cells_touching": 20724165,
+    "population_cells_centre_inside": 20719588,
+    "cells_by_degurba": {
+      "11": 32160,
+      "12": 28703,
+      "13": 2051,
+      "21": 17852,
+      "22": 1050,
+      "23": 2550,
+      "30": 58843
+    },
+    "urban_cells_200m_ge50pct": 54198
+  },
+  "cells_200m_in_both": 132685,
+  "cells_200m_inhabited_in_both": 57948
+}
