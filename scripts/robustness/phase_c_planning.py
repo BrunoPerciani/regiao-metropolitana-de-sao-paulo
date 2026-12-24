@@ -8,6 +8,7 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import to_rgba
 from matplotlib.lines import Line2D
 
 import phase_c_hotspots as H
@@ -22,6 +23,8 @@ ACTION_LABELS = {"recent_loss": "Priority 4 with recent loss", "old_deficit": "O
                  "prevent": "Prevent: priorities 1–3 with recent loss", "maintain": "Maintain: priorities 1–2, no loss"}
 ACTION_COLORS = {"recent_loss": "#ec4647", "old_deficit": "#6a4ce2", "moderate_deficit": "#c3b8f4", "prevent": "#f2a600",
                  "maintain": "#dcdcdc"}
+OTHER_CELLS = "#e2e2e2"
+PANEL_COLORS = {**ACTION_COLORS, "moderate_deficit": "#a08fee"}        # a little darker, to stand out from the grey
 DRIVERS = ["became_urban", "already_urban", "natural_lost", "other_land"]
 DRIVER_LABELS = {"became_urban": "Became urban in the period", "already_urban": "Already urban in 2010",
                  "natural_lost": "Natural vegetation replaced by other uses (not urban)", "other_land": "Other land"}
@@ -52,19 +55,44 @@ def action_table(cells, by):
     return t.assign(pct_area=100 * t.area_km2 / t.area_km2.sum(), pct_population=100 * t.population / t.population.sum())
 
 
-def action_map(cells, grid, folder):
-    fig, (ax,), extent = base(1, grid, folder, [""], (9, 7.0))
-    step = grid["cell"] / 1000
-    for k in reversed(ACTIONS):
+def _paint(ax, cells, groups, grid, extent, colors):
+    """One colour per group of cells; the few cells with recent loss also get a ring, too small to see without it."""
+    a = np.zeros((*grid["shape"], 4))
+    for k in groups:
         t = cells[cells.action == k]
-        a = np.full((*grid["shape"], 4), 0.0)
-        a[t.row, t.col] = [int(ACTION_COLORS[k][i:i + 2], 16) / 255 for i in (1, 3, 5)] + [1.0]
-        ax.imshow(a, extent=extent, interpolation="nearest", zorder=1 + ACTIONS[::-1].index(k) * 0.1)
-    t = cells[cells.action == "recent_loss"]                                # too small to see without a ring
-    ax.scatter(extent[0] + (t.col + 0.5) * step, extent[3] - (t.row + 0.5) * step, s=26, fc="none", ec=ACTION_COLORS["recent_loss"], lw=0.8, zorder=4)
-    s = cells.groupby("action").agg(n=("pop", "size"), p=("pop", "sum"))
-    handles = [Line2D([], [], marker="s", ls="", ms=9, color=ACTION_COLORS[k],
-                      label=f"{ACTION_LABELS[k]}\n{s.n[k] * step ** 2:,.0f} km², {s.p[k] / 1e6:.2f} million people") for k in ACTIONS]
+        a[t.row, t.col] = to_rgba(colors[k])
+    ax.imshow(a, extent=extent, interpolation="nearest", zorder=1)
+    if "recent_loss" in groups and colors["recent_loss"] == ACTION_COLORS["recent_loss"]:
+        t, step = cells[cells.action == "recent_loss"], grid["cell"] / 1000
+        ax.scatter(extent[0] + (t.col + 0.5) * step, extent[3] - (t.row + 0.5) * step, s=26, fc="none",
+                   ec=colors["recent_loss"], lw=0.8, zorder=4)
+
+
+def _size(cells, k):
+    t = cells[cells.action == k]
+    return f"{len(t) * (H.CELL / 1000) ** 2:,.0f} km², {t['pop'].sum() / 1e6:.2f} million people"
+
+
+def deficit_maps(cells, grid, folder):
+    """Main figure: one panel for each group that lacks vegetation today, over all the analysed cells in grey."""
+    groups = ["recent_loss", "old_deficit", "moderate_deficit"]
+    titles = [f"{ACTION_LABELS[k]}\n{_size(cells, k)}" for k in groups]
+    fig, axes, extent = base(3, grid, folder, titles, (18, 4.8))
+    grey = dict.fromkeys(ACTIONS, OTHER_CELLS)
+    for ax, k in zip(axes, groups):
+        _paint(ax, cells, ACTIONS, grid, extent, {**grey, k: PANEL_COLORS[k]})
+    fig.legend(handles=[Line2D([], [], marker="s", ls="", ms=9, color=OTHER_CELLS, label="Other inhabited urban cells analysed")],
+               loc="lower center", frameon=False, fontsize=11)
+    fig.subplots_adjust(0.01, 0.07, 0.99, 0.9, wspace=0.02)
+    return fig
+
+
+def action_map(cells, grid, folder):
+    """Supplement: the five groups in one map."""
+    fig, (ax,), extent = base(1, grid, folder, [""], (9, 7.0))
+    _paint(ax, cells, ACTIONS, grid, extent, ACTION_COLORS)
+    handles = [Line2D([], [], marker="s", ls="", ms=9, color=ACTION_COLORS[k], label=f"{ACTION_LABELS[k]}\n{_size(cells, k)}")
+               for k in ACTIONS]
     fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, fontsize=10, columnspacing=3)
     fig.subplots_adjust(0.01, 0.22, 0.99, 0.99)
     return fig

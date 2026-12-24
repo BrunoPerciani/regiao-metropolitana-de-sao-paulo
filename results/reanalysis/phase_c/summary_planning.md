@@ -51,5 +51,5 @@ vegetation, against 19% in the SPMR.
 
 ## Files (`planning_*`)
 
-`action_framework.csv`, `action_by_priority.csv`, `action_municipalities.csv`, `action_sensitivity.csv`, `action_map.png`, `loss_drivers.csv`,
+`action_framework.csv`, `action_by_priority.csv`, `action_municipalities.csv`, `action_sensitivity.csv`, `action_map.png` (the three deficit groups), `action_map_five_groups.png` (supplement), `loss_drivers.csv`,
 `loss_drivers.png`, `urban_growth.csv`.
