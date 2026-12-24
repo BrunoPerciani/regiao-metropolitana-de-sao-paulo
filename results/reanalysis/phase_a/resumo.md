@@ -41,10 +41,11 @@ Rodado nos dados reais com os notebooks `notebooks/phase_a/00` a `04` (PR #8). A
 
 | Modelo | 2010 | 2022 |
 |---|---|---|
-| 1 quebra | 15,6 (11,3–26,1) | 3,8 (3,0–4,9) |
+| 1 quebra | 15,6 (11,3–26,1) | 3,8 (3,0–4,9); com a máscara classe 24: 13,8 |
 | 2 quebras, 1ª | 21,8 (16,3–34,4) | 4,8 (4,1–6,3) |
 | 2 quebras, 2ª | 168,6 (132,7–225,7) | 146,9 (121,2–186,4) |
 
+- A quebra de 3,8 hab/ha de 2022 depende da máscara do IBGE. Com a classe 24 do MapBiomas, a mesma fonte de 2010, ela vai a 13,8 hab/ha (etapa 4).
 - Nenhum IC contém 47 nem 95.
 - A segunda quebra fica perto do tercil superior da grade (135,0 e 130,0), que cai dentro dos dois IC.
 - Os IC por blocos são de 2 a 6 vezes mais largos que os do bootstrap comum. Por exemplo, a 2ª quebra de 2010 vai de 157,9 a 175,8 com o bootstrap comum.
