@@ -1,6 +1,6 @@
 # Fase A, etapa 5: escolha das classes de DP pelas quebras (24/12/2026)
 
-Notebook `notebooks/phase_a/05_escolha_das_classes.ipynb`. A análise principal não mudou. Os IC são por bootstrap por blocos de 16 km (36–37 blocos, B = 999). A estabilidade usa B = 199.
+Notebook `notebooks/phase_a/05_escolha_das_classes.ipynb`. **Decisão do Bruno (24/12, 11h19):** classes 20,7/158,9 e máscara classe 24 nos dois anos. A análise principal foi refeita com essa decisão (ver resumo.md); os números das seções 1, 2 e 4 abaixo não mudaram. Os IC são por bootstrap por blocos de 16 km (36–37 blocos, B = 999). A estabilidade usa B = 199.
 
 ## 1. Quebras comuns × separadas (modelo conjunto 2010 + 2022)
 
@@ -25,24 +25,16 @@ Notebook `notebooks/phase_a/05_escolha_das_classes.ipynb`. A análise principal 
 | 2022 classe 24, 200 m | 43.471 | 20,3 (16,3–34,0) / 155,8 (129,8–188,2) | 100% | 1,5% |
 | 2022 IBGE, 200 m | 47.024 | 4,8 (4,0–6,2) / 146,9 (124,6–185,7) | 100% | 2,1% |
 | 2010, 1 km | 1.786 | 8,1 (1,0–49,1) / 42,4 (12,2–280,8) | 59% | 0,1% |
+| 2022 classe 24, 1 km | 1.905 | 26,1 (15,0–33,4) / 126,9 (38,9–237,0) | 67% | 0,3% |
 | 2022 IBGE, 1 km | 1.929 | 9,6 (5,1–28,2) / 159,2 (108,6–255,7) | 72% | 0,2% |
 
 - Em 200 m, o modelo de 2 quebras vence quase sempre, mas o ganho de previsão é pequeno, de 0,6% a 2%.
 - Em 1 km, as quebras são instáveis: os IC cobrem quase toda a faixa de DP, e 2 quebras vencem só em 59–72% das reamostragens.
 - **O par depende da escala:** ele vale para células de 200 m, e o resultado de 1 km (MAUP) deve ser relatado como limitação.
 
-## 3. Impacto no mapa de prioridade de 2022 (base de 2022, máscara do IBGE; NDVI baixo < 0,3)
+## 3. Impacto no mapa de prioridade de 2022
 
-| Classe | 47/95 (atual) | 20,7/158,9 (quebras comuns) |
-|---|---|---|
-| DP alta | 22.309 células; 892,4 km²; 16.317.209 hab (81,8%) | 11.205; 448,2 km²; 10.767.080 hab (54,0%) |
-| DP média | 8.930; 357,2 km²; 2.534.201 hab (12,7%) | 25.942; 1.037,7 km²; 8.864.080 hab (44,4%) |
-| DP baixa | 15.785; 631,4 km²; 1.097.747 hab (5,5%) | 9.877; 395,1 km²; 317.997 hab (1,6%) |
-| (a) DP alta e NDVI baixo | 17.175; 687,0 km²; 12.863.980 hab | 9.190; 367,6 km²; 8.828.731 hab |
-| (b) Prioridade 3 da matriz atual | 26.606; 1.064,2 km²; 17.561.015 hab | 25.163; 1.006,5 km²; 16.282.576 hab |
-
-- **Classe alta:** com o par novo, a classe alta cai à metade em área e passa de 82% para 54% da população. A combinação "DP alta e NDVI baixo" cai de 687 para 368 km².
-- **Prioridade 3:** pela matriz atual, a prioridade 3 quase não muda (1.064 → 1.007 km²), porque a DP média com NDVI baixo também conta como 3.
+Recalculado na base principal, com a máscara classe 24; a tabela está no resumo.md. Com a máscara do IBGE, os números do par adotado são quase iguais: DP alta 448,2 km² e prioridade 3 1.006,5 km².
 
 ## 4. Validação cruzada espacial (quebras em metade dos blocos, correlações na outra metade; 50 repetições)
 

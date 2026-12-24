@@ -23,11 +23,15 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+# PD classes (inhab/ha). Main (decision of 24/12/2026): the two breakpoints common to 2010 and
+# 2022 (joint segmented model, MapBiomas class 24 mask; notebook 05). 47/95 = classes of the
+# published papers, kept as a sensitivity test.
+MAIN_CLASSES = (20.7, 158.9)
 PAPER_THRESHOLDS = (47.0, 95.0)
 
 
 # --------------------------------------------------------------------------- correlations
-def pd_class(dp: pd.Series, thresholds=PAPER_THRESHOLDS) -> pd.Series:
+def pd_class(dp: pd.Series, thresholds=MAIN_CLASSES) -> pd.Series:
     lo, hi = thresholds
     return pd.Series(np.select([dp < lo, dp < hi], ["low", "medium"], "high"), index=dp.index)
 

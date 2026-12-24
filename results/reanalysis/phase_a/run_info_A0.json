@@ -1,8 +1,8 @@
 {
   "stage": "A0",
-  "run_at_utc": "2026-12-24T12:16:16+00:00",
+  "run_at_utc": "2026-12-24T14:21:58+00:00",
   "params": {
-    "rules": "200 m both censuses; urban >= 50% (class 24 in 2010, IBGE 2022); pop > 0; valid >= 50% (stable pixels); NDVI = ndvi_media_estavel"
+    "rules": "200 m both censuses; urban >= 50% (MapBiomas class 24, both years); pop > 0; valid >= 50% (stable pixels); NDVI = ndvi_media_estavel"
   },
   "versions": {
     "python": "3.13.18",

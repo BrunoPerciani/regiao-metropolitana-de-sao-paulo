@@ -1,7 +1,7 @@
 step,cells_2010,cells_2022
 cells in the window,135569,143209
 200 m in both censuses,132685,132685
-urban fraction >= 50% (year),46498,53505
-population > 0,41447,47272
-valid pixels >= 50% (frac_validos_estavel),41317,47024
-"finite NDVI in [-1, 1]",41317,47024
+urban fraction >= 50% (mapbiomas),46498,49789
+population > 0,41447,43640
+valid pixels >= 50% (frac_validos_estavel),41317,43471
+"finite NDVI in [-1, 1]",41317,43471

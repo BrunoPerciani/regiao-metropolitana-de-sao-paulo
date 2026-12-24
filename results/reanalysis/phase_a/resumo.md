@@ -1,86 +1,104 @@
-# Fase A: NDVI × densidade populacional na Grade Estatística (24/12/2026)
+# Fase A: NDVI × densidade populacional na Grade Estatística (versão de 24/12/2026, tarde)
 
-Rodado nos dados reais com os notebooks `notebooks/phase_a/00` a `04` (PR #8). A entrada é `cells_long.parquet` (Release data-v2.0). Os p-valores "ingênuos" tratam as células como independentes; os "corrigidos" levam em conta a autocorrelação espacial.
+A análise principal foi refeita com as decisões do Bruno de 24/12 (11h19):
+- **classes de DP:** 20,7 e 158,9 hab/ha, as quebras comuns a 2010 e 2022 (etapa 5);
+- **máscara urbana:** classe 24 do MapBiomas nos dois anos;
+- **sensibilidade:** as Áreas Urbanizadas do IBGE em 2022 e as classes 47/95.
 
-## Base (etapa 0)
-- **Regras:** células de 200 m nos dois censos, ≥ 50% urbanas na máscara do ano, população > 0, ≥ 50% de pixels válidos estáveis, NDVI = `ndvi_media_estavel`. A máscara é a classe 24 do MapBiomas em 2010 e as Áreas Urbanizadas do IBGE em 2022.
+A rodada pode ser refeita com os notebooks `notebooks/phase_a/00` a `05` (PR #8). Nos p-valores, "ingênuo" trata as células como independentes, e "corrigido" (Dutilleul) leva em conta a autocorrelação espacial.
+
+## Base
+- **Regras:**
+  - células de 200 m nos dois censos;
+  - ≥ 50% da área na classe 24 do ano;
+  - população > 0;
+  - ≥ 50% de pixels válidos estáveis;
+  - NDVI = `ndvi_media_estavel`.
 
 | | 2010 | 2022 |
 |---|---:|---:|
-| Células | 41.317 | 47.024 |
-| População nas células | 18.311.135 | 19.949.157 |
-| DP mediana (hab/ha) | 95,75 | 88,25 |
-| Tercis da DP (hab/ha) | 57,2 / 135,0 | 46,2 / 130,0 |
-| NDVI médio | 0,307 | 0,341 |
+| Células | 41.317 | 43.471 |
+| População nas células | 18.311.135 | 19.876.084 |
+| DP mediana (hab/ha) | 95,75 | 98,00 |
+| NDVI médio | 0,307 | 0,309 |
+| Células por classe (< 20,7 / 20,7–158,9 / ≥ 158,9) | 6.518 / 24.586 / 10.213 | 6.426 / 25.846 / 11.199 |
 
-- Ficaram de fora as células urbanas sem população: 4.888 em 2010 e 6.064 em 2022. O NDVI médio delas é 0,360 e 0,390.
-- **Máscaras em 2022:** das 54.198 células ≥ 50% nas Áreas Urbanizadas do IBGE, 46.937 também são ≥ 50% classe 24 do MapBiomas. Há ainda 3.088 células que são urbanas só no MapBiomas. A concordância simples é 0,926.
+- **Células urbanas sem população (excluídas):** 4.888 em 2010 e 6.071 em 2022, com NDVI médio de 0,360 e 0,368.
+- **Concordância das máscaras em 2022:** a classe 24 e as Áreas Urbanizadas do IBGE (≥ 50%) concordam em 92,6% das células de 200 m. Há 46.937 células urbanas nas duas, 3.088 só no MapBiomas e 7.261 só no IBGE.
 
-## Correlações (etapa 1; p ingênuo e corrigido de Dutilleul na etapa 3)
+## Correlações e teste de Dutilleul (classes 20,7/158,9)
 
-| Ano | Classe de DP | N | r | ρ | p corrigido de r | N efetivo |
+| Ano | Classe | N | r | ρ | p corrigido (r) | N efetivo |
 |---|---|---:|---:|---:|---:|---:|
 | 2010 | todas | 41.317 | −0,438 | −0,472 | 1,6 × 10⁻¹⁴ | 279 |
-| 2010 | < 47 | 11.919 | −0,122 | −0,115 | 8,3 × 10⁻⁵ | 1.030 |
-| 2010 | 47–95 | 8.575 | −0,158 | −0,152 | 8,0 × 10⁻¹² | 1.860 |
-| 2010 | ≥ 95 | 20.823 | −0,170 | −0,190 | 2,1 × 10⁻⁹ | 1.226 |
-| 2022 | todas | 47.024 | −0,498 | −0,568 | 6,6 × 10⁻¹⁰ | 136 |
-| 2022 | < 47 | 15.785 | −0,378 | −0,381 | 1,2 × 10⁻¹³ | 361 |
-| 2022 | 47–95 | 8.930 | −0,195 | −0,181 | 8,3 × 10⁻¹⁵ | 1.564 |
-| 2022 | ≥ 95 | 22.309 | −0,089 | −0,109 | 0,006 | 954 |
+| 2010 | < 20,7 | 6.518 | +0,014 | +0,025 | 0,58 | 1.519 |
+| 2010 | 20,7–158,9 | 24.586 | −0,384 | −0,364 | 8,0 × 10⁻¹⁴ | 352 |
+| 2010 | ≥ 158,9 | 10.213 | −0,074 | −0,089 | 0,013 | 1.111 |
+| 2022 | todas | 43.471 | −0,416 | −0,467 | 2,4 × 10⁻¹³ | 286 |
+| 2022 | < 20,7 | 6.426 | +0,009 | +0,013 | 0,62 | 3.381 |
+| 2022 | 20,7–158,9 | 25.846 | −0,402 | −0,386 | 1,3 × 10⁻¹⁵ | 364 |
+| 2022 | ≥ 158,9 | 11.199 | −0,005 | −0,019 | 0,86 | 1.454 |
 
-- Com a correção espacial, o N efetivo cai de dezenas de milhares para centenas, e os p sobem muitas ordens de grandeza. Mesmo assim, todas as correlações por classe de DP continuam significativas a 1%.
-- **DEGURBA:** de 84% (2022) a 91% (2010) das células são "30 centro urbano" (r = −0,383 em 2010 e −0,378 em 2022, os dois significativos depois da correção). Nos estratos rurais pequenos ("11" e "12" em 2010; "11" em 2022), a correlação não é significativa.
-- **2010 × 2022:** não dá para dizer que a relação ficou mais forte em 2022. Com a mesma máscara nos dois anos (classe 24), 2022 dá r = −0,416, contra −0,438 em 2010. A diferença das tabelas acima vem em parte da troca de fonte da máscara (etapa 4).
+- **Onde está a relação:**
+  - a relação negativa está na faixa intermediária;
+  - abaixo de 20,7 hab/ha não há relação em nenhum dos anos;
+  - acima de 158,9 hab/ha a relação é fraca em 2010 (r = −0,07, p = 0,013) e nula em 2022.
+  - Isso se confirmou fora da amostra (etapa 5): com as quebras estimadas em metade dos blocos e as correlações na outra metade, o r mediano é ≈ 0,00 na classe baixa, −0,37/−0,39 na média e −0,08/−0,01 na alta.
+- **Ressalva:** as classes saem do mesmo NDVI × DP. A validação fora da amostra confirma o desenho das classes, mas não é prova independente de causa.
+- **2010 × 2022:** com a mesma máscara, r é −0,438 e −0,416, e as quebras não diferem entre os anos (etapa 5). Não há base para dizer que a relação se intensificou.
+- **DEGURBA:** no centro urbano (30), r = −0,383 (2010) e −0,360 (2022), com p corrigido < 0,001. Nos estratos rurais 11 e 12, a correlação não é significativa.
+- **Sensibilidade com 47/95:** as três classes ficam negativas e fracas, com r de −0,09 a −0,19, todas significativas após a correção. Os limites 47/95 cortam no meio da faixa onde a relação acontece.
 
 ## Limiares (A2)
-- **Tamanho dos blocos:** o correlograma dos resíduos fica abaixo de 0,05 só a cerca de 16 km (15,8 km em 2010 e 16,4 km em 2022). Os blocos principais têm esse lado e dão 36 e 35 blocos. Por isso o bootstrap selvagem usa os pesos de Webb, que são indicados para menos de 50 blocos. Os testes com metade (8 km, 104–114 blocos) e com o dobro (32 km, 11 blocos) do tamanho estão nas tabelas.
-- **Teste sup-Wald:** max |t| = 50,7 (2010) e 52,0 (2022). O p é 0,001 com os três tamanhos de bloco (0,002 com 32 km em 2022). Esse é o menor valor possível com B = 999: há mudança de inclinação.
-
-**Quebras (hab/ha), com IC 95% por blocos de cerca de 16 km:**
-
-| Modelo | 2010 | 2022 |
-|---|---|---|
-| 1 quebra | 15,6 (11,3–26,1) | 3,8 (3,0–4,9); com a máscara classe 24: 13,8 |
-| 2 quebras, 1ª | 21,8 (16,3–34,4) | 4,8 (4,1–6,3) |
-| 2 quebras, 2ª | 168,6 (132,7–225,7) | 146,9 (121,2–186,4) |
-
-- A quebra de 3,8 hab/ha de 2022 depende da máscara do IBGE. Com a classe 24 do MapBiomas, a mesma fonte de 2010, ela vai a 13,8 hab/ha (etapa 4).
-- Nenhum IC contém 47 nem 95.
-- A segunda quebra fica perto do tercil superior da grade (135,0 e 130,0), que cai dentro dos dois IC.
-- Os IC por blocos são de 2 a 6 vezes mais largos que os do bootstrap comum. Por exemplo, a 2ª quebra de 2010 vai de 157,9 a 175,8 com o bootstrap comum.
-- **Número de quebras:** os critérios discordam.
-  - O BIC comum e a validação cruzada por blocos preferem 2 quebras, com ganho pequeno: em 2010, o EQM fica em 0,0097 tanto com 1 quanto com 2 quebras.
-  - O BIC com N efetivo (246 em 2010; 105 em 2022) prefere 1 quebra em 2010 e nenhuma em 2022.
+- **Teste de mudança de inclinação:** sup-Wald, com p por bootstrap selvagem por blocos (B = 999).
+  - 2010: max |t| = 50,7, p = 0,001.
+  - 2022: max |t| = 49,3, p = 0,001.
+  - Com metade e com o dobro do bloco, o p é o mesmo.
+- **Blocos:** têm o alcance da autocorrelação dos resíduos, 15,8 km em 2010 e 14,8 km em 2022 (36 e 41 blocos, pesos de Webb).
+- **Quebras por ano, IC 95% por blocos (hab/ha):**
+  - 2 quebras:
+    - 2010: 21,8 (16,3–34,4) e 168,6 (132,7–225,7);
+    - 2022: 20,3 (16,4–34,7) e 155,8 (138,8–192,9);
+    - os IC contêm as classes adotadas (20,7 e 158,9) e não contêm 47 nem 95.
+  - 1 quebra: 15,6 (11,3–26,1) em 2010 e 13,8 (11,0–19,2) em 2022.
+- **Quebras comuns aos dois anos (etapa 5):** 20,7 (16,5–34,0) e 158,9 (132,6–202,8). As diferenças entre os anos não são significativas: 1ª quebra −1,5 (−8,0 a 2,9); 2ª quebra −13,5 (−44,2 a 6,7).
+- **Número de quebras:** o BIC comum e a validação cruzada por blocos escolhem 2. O BIC com N efetivo (246 e 287) escolhe 1.
+  - Nas reamostragens por blocos, 2 quebras superam 1 na validação cruzada em 99,5% (2010) e 100% (2022) dos casos.
+  - O ganho de previsão é pequeno: 0,6% e 1,5% do erro quadrático médio.
 - **GAM:**
-  - A inclinação negativa é significativa de cerca de 9 a 316 hab/ha (2010) e de 4 a 192 hab/ha (2022).
-  - É mais forte perto de 84 e 75 hab/ha.
-  - Acima disso a curva se achata.
-  - Não há um degrau nítido: a forma é uma curva suave.
+  - inclinação negativa significativa entre ~9 e ~316 hab/ha (2010) e entre ~6 e ~185 hab/ha (2022);
+  - mais íngreme perto de 84 e 79 hab/ha;
+  - curva suave, sem degrau.
+- **Escala:** em 1 km as quebras são instáveis: 8,1/42,4 em 2010 e 26,1/126,9 em 2022, com IC muito largos. O par vale para 200 m, e o MAUP fica como limitação.
 
 ## Autocorrelação (A3)
-- **I de Moran dos resíduos do OLS (k = 8):** 0,60 (2010) e 0,57 (2022), p = 0,001 nas permutações. Com a banda de 500 m, o resultado é parecido.
+- **Moran:** I de Moran dos resíduos do OLS, com k = 8: 0,60 (2010) e 0,54 (2022), p = 0,001.
 - **Inclinação de NDVI sobre log(DP):**
 
 | Modelo | 2010 | 2022 |
 |---|---:|---:|
-| OLS | −0,040 | −0,070 |
-| Erro espacial | −0,027 (λ = 0,85) | −0,034 (λ = 0,87) |
-| Defasagem espacial (SAR) | −0,026 (ρ = 0,49) | −0,030 (ρ = 0,70) |
+| OLS | −0,040 | −0,045 |
+| Erro espacial | −0,027 (λ = 0,85) | −0,029 (λ = 0,83) |
+| Defasagem espacial | −0,026 (ρ = 0,49) | −0,028 (ρ = 0,60) |
 
-- A inclinação se mantém negativa, com IC longe de zero, mas cai à metade ou a dois terços do OLS.
+- A inclinação continua negativa, com IC longe de zero, mas fica em cerca de 2/3 do valor do OLS.
 
-## Sensibilidade (etapa 4; tabela A4_sensibilidade.csv)
-- **Corte urbano:** com corte de 25%, r fica mais forte (−0,50 e −0,55); com 75%, mais fraco (−0,39 e −0,44).
-- **Outras variantes:** 75% de pixels válidos, NDVI com mudança de uso, NDVI da seca e NDVI de um ano só mudam r em no máximo 0,012 e a 1ª quebra em no máximo 0,3 hab/ha.
-- **2022 com a máscara MapBiomas:** r = −0,416. A 1ª quebra vai a 13,8 hab/ha, perto de 2010, e o BIC com N efetivo escolhe 1 quebra. A quebra muito baixa de 2022 (3,8) depende, portanto, da máscara do IBGE.
-- **1 km (preliminar):** r = −0,54 (2010) e −0,59 (2022).
+## Mapa de prioridade de 2022 (regra de NDVI atual: baixo < 0,3)
 
-## Pontos para decisão (conversa de metodologia)
-1. Os limiares 47/95 não aparecem como quebras nos dados da grade. Pela regra do plano ("rever 47/95 só se as quebras caírem longe"), isso pede uma decisão.
-2. **Alcance de 16 km:**
-   - deixa só cerca de 35 blocos;
-   - parte desse alcance é estrutura de grande escala (gradiente centro–periferia), não ruído local;
-   - os resultados se mantêm com 8 km e com 32 km.
-3. **N efetivo maior que N:** em 4 testes por estrato pequeno, a fórmula de Dutilleul deu N efetivo maior que N. Nesses casos ele foi limitado a N (coluna `n_eff_raw`).
-4. **Linha de 2022 abaixo de ~5 hab/ha:** a quebra baixa de 2022 é sensível à máscara. Convém não interpretá-la sem o teste com a máscara do MapBiomas.
+| Classe | 20,7/158,9 (adotado) | 47/95 (sensibilidade) |
+|---|---|---|
+| DP alta | 11.199 células; 448,0 km²; 10.763.018 hab (54,2%) | 22.346; 893,8 km²; 16.333.680 hab (82,2%) |
+| DP média | 25.846; 1.033,8 km²; 8.884.719 hab (44,7%) | 9.023; 360,9 km²; 2.559.535 hab (12,9%) |
+| DP baixa | 6.426; 257,0 km²; 228.347 hab (1,1%) | 12.102; 484,1 km²; 982.869 hab (4,9%) |
+| DP alta e NDVI baixo | 9.190; 367,6 km²; 8.828.710 hab | 17.179; 687,2 km²; 12.865.700 hab |
+| Prioridade 3 da matriz atual | 25.170; 1.006,8 km²; 16.284.997 hab | 26.655; 1.066,2 km²; 17.584.298 hab |
+
+- **Classe alta:** com as classes novas, a classe alta tem metade da área.
+- **Prioridade 3:** quase não muda, porque na matriz atual a DP média com NDVI baixo também vale 3.
+- Com a máscara do IBGE, os números do par adotado são quase iguais (448,2 km² na DP alta e 1.006,5 km² na prioridade 3).
+
+## Sensibilidade (tabela A4_sensibilidade.csv)
+- **Corte urbano:** com 25%, r fica em −0,50 (2010) e −0,48 (2022); com 75%, em −0,39 e −0,36.
+- **Outras variantes:** 75% de pixels válidos, NDVI com mudança de uso, NDVI da seca e NDVI de um ano só mudam r em no máximo 0,01 e as quebras em menos de 1 hab/ha.
+- **Máscara do IBGE em 2022:** N = 47.024, r = −0,498. A 1ª quebra cai para 4,8 hab/ha, e o BIC com N efetivo escolhe 0 quebras. A diferença em relação a 2010 vem da troca de máscara.
+- **1 km (preliminar):** r = −0,54 (2010) e −0,57 (2022).

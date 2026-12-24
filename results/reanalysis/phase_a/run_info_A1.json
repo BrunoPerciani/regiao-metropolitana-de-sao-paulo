@@ -1,8 +1,12 @@
 {
   "stage": "A1",
-  "run_at_utc": "2026-12-24T12:16:21+00:00",
+  "run_at_utc": "2026-12-24T14:22:05+00:00",
   "params": {
-    "thresholds": [
+    "classes": [
+      20.7,
+      158.9
+    ],
+    "sensitivity": [
       47.0,
       95.0
     ]

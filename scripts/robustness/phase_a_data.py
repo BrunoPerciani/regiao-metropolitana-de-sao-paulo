@@ -8,8 +8,9 @@ are 200 m in 2010).
 Main rule (methodology text, sections 3.2.1, 3.2.3 and 3.2.4):
   * windows W2010 and W2022 only (2000 has no population density);
   * 200 m cells that are 200 m in both censuses;
-  * cell inside the urban mask of the year (``dentro_area_urbanizada``: at least 50% of the cell
-    is urban; MapBiomas class 24 in 2010, IBGE Urbanized Areas in 2022);
+  * cell inside the urban mask: at least 50% of the cell in MapBiomas class 24 of the year, in
+    2010 and in 2022 (decision of 24/12/2026; the IBGE Urbanized Areas in 2022 are a
+    sensitivity test, ``urban_source="ibge"``);
   * population > 0 (PD > 0, needed for log PD);
   * at least 50% valid pixels (``excluir_menos_50pct`` False) and NDVI of the pixels with no
     land-use change in the window (``ndvi_media_estavel``), with at least 50% valid stable pixels;
@@ -58,14 +59,14 @@ def grid_index(x: pd.Series, y: pd.Series, cell: float = CELL):
 
 def analysis_table(cells: pd.DataFrame, year: int, *, cells_2010: pd.DataFrame | None = None,
                    ndvi: str = "stable", valid_min: float = 0.5, urban_min: float | None = None,
-                   urban_source: str = "year", only_200_both: bool = True) -> pd.DataFrame:
+                   urban_source: str = "mapbiomas", only_200_both: bool = True) -> pd.DataFrame:
     """Cells used in the NDVI x PD analysis of one census year.
 
     ndvi         key of NDVI_COLUMNS ("stable" = main)
     valid_min    minimum fraction of valid pixels (0.5 main, 0.75 test)
     urban_min    minimum urban fraction of the cell; None = the 50% rule of the Phase B table
-    urban_source "year" (class 24 in 2010, IBGE Urbanized Areas in 2022) or "mapbiomas"
-                 (class 24 in both years: diagnostic of the change of mask source)
+    urban_source "mapbiomas" (class 24 of the year, main) or "ibge" (IBGE Urbanized Areas in
+                 2022, class 24 in 2010: sensitivity test)
     """
     w = cells[cells["janela"] == WINDOWS[year]].copy()
     n0 = len(w)
@@ -80,7 +81,7 @@ def analysis_table(cells: pd.DataFrame, year: int, *, cells_2010: pd.DataFrame |
 
     if urban_source == "mapbiomas":
         frac_urb = w["frac_urbana"]
-    elif urban_source == "year":
+    elif urban_source == "ibge":
         frac_urb = w["frac_area_urbanizada_2022"] if year == 2022 else w["frac_urbana"]
     else:
         raise ValueError(urban_source)
@@ -109,7 +110,7 @@ def analysis_table(cells: pd.DataFrame, year: int, *, cells_2010: pd.DataFrame |
 
 
 def aggregate_1km(cells: pd.DataFrame, year: int, *, ndvi: str = "stable", valid_min: float = 0.5,
-                  urban_min: float = 0.5) -> pd.DataFrame:
+                  urban_min: float = 0.5, urban_source: str = "mapbiomas") -> pd.DataFrame:
     """MAUP test: 200 m cells of the window summed to 1 km cells.
 
     Population is summed (PD = pop / 100 ha, over the 200 m cells present); NDVI is the mean of
@@ -122,7 +123,7 @@ def aggregate_1km(cells: pd.DataFrame, year: int, *, ndvi: str = "stable", valid
     xy = cell_xy(w["ID_UNICO"])
     w["kx"] = np.floor((xy["x"]) / 1000).astype(int)
     w["ky"] = np.floor((xy["y"]) / 1000).astype(int)
-    w["frac_urb"] = w["frac_area_urbanizada_2022"] if year == 2022 else w["frac_urbana"]
+    w["frac_urb"] = w["frac_area_urbanizada_2022"] if (year == 2022 and urban_source == "ibge") else w["frac_urbana"]
     w["valid_w"] = w[frac_col].fillna(0)
     w["ndvi_w"] = w[col].fillna(0) * w["valid_w"]
     g = w.groupby(["kx", "ky"]).agg(pop=("pop", "sum"), n=("pop", "size"), frac_urb=("frac_urb", "sum"),

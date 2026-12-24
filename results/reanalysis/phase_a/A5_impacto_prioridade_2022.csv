@@ -1,11 +1,21 @@
 limites,classe,células,área_km2,população,% população
-47/95 (atual),DP baixa,15785,631.4,1097747,5.502723749178975
-47/95 (atual),DP média,8930,357.2,2534201,12.703298690766733
-47/95 (atual),DP alta,22309,892.36,16317209,81.79397756005429
-47/95 (atual),(a) DP alta e NDVI baixo,17175,687.0,12863980,64.48382756223734
-47/95 (atual),(b) prioridade 3 da matriz,26606,1064.24,17561015,88.02885756024678
-"20.7/158.9 (quebras comuns, classe 24)",DP baixa,9877,395.08,317997,1.5940372818761215
-"20.7/158.9 (quebras comuns, classe 24)",DP média,25942,1037.68,8864080,44.43335625660774
-"20.7/158.9 (quebras comuns, classe 24)",DP alta,11205,448.2,10767080,53.97260646151614
-"20.7/158.9 (quebras comuns, classe 24)",(a) DP alta e NDVI baixo,9190,367.6,8828731,44.256160799175625
-"20.7/158.9 (quebras comuns, classe 24)",(b) prioridade 3 da matriz,25163,1006.52,16282576,81.62037122671398
+"20,7/158,9 (adotado), máscara classe 24",DP baixa,6426,257.04,228347,1.1488530638127712
+"20,7/158,9 (adotado), máscara classe 24",DP média,25846,1033.84,8884719,44.70055067185267
+"20,7/158,9 (adotado), máscara classe 24",DP alta,11199,447.96000000000004,10763018,54.15059626433457
+"20,7/158,9 (adotado), máscara classe 24",(a) DP alta e NDVI baixo,9190,367.6,8828710,44.41875975166939
+"20,7/158,9 (adotado), máscara classe 24",(b) prioridade 3 da matriz,25170,1006.8000000000001,16284997,81.93262314649103
+"47/95, máscara classe 24",DP baixa,12102,484.08,982869,4.944983126454889
+"47/95, máscara classe 24",DP média,9023,360.92,2559535,12.877461173941507
+"47/95, máscara classe 24",DP alta,22346,893.84,16333680,82.1775556996036
+"47/95, máscara classe 24",(a) DP alta e NDVI baixo,17179,687.16,12865700,64.72955135428086
+"47/95, máscara classe 24",(b) prioridade 3 da matriz,26655,1066.2,17584298,88.46963013438663
+"20,7/158,9, máscara IBGE (sensibilidade)",DP baixa,9877,395.08,317997,1.5940372818761215
+"20,7/158,9, máscara IBGE (sensibilidade)",DP média,25942,1037.68,8864080,44.43335625660774
+"20,7/158,9, máscara IBGE (sensibilidade)",DP alta,11205,448.2,10767080,53.97260646151614
+"20,7/158,9, máscara IBGE (sensibilidade)",(a) DP alta e NDVI baixo,9190,367.6,8828731,44.256160799175625
+"20,7/158,9, máscara IBGE (sensibilidade)",(b) prioridade 3 da matriz,25163,1006.52,16282576,81.62037122671398
+"47/95, máscara IBGE (base da 1ª rodada)",DP baixa,15785,631.4,1097747,5.502723749178975
+"47/95, máscara IBGE (base da 1ª rodada)",DP média,8930,357.2,2534201,12.703298690766733
+"47/95, máscara IBGE (base da 1ª rodada)",DP alta,22309,892.36,16317209,81.79397756005429
+"47/95, máscara IBGE (base da 1ª rodada)",(a) DP alta e NDVI baixo,17175,687.0,12863980,64.48382756223734
+"47/95, máscara IBGE (base da 1ª rodada)",(b) prioridade 3 da matriz,26606,1064.24,17561015,88.02885756024678
