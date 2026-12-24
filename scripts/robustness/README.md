@@ -23,7 +23,7 @@ The functions they call are here:
 2. Download `cells_long.parquet` from Release **data-v2.0** to `data/phase_b/`. You can also set
    the environment variable `RMSP_PHASE_B` to the folder that holds it.
 3. Open the notebooks in VS Code and run them in order (00 to 04). Outputs go to
-   `results/robustness/phase_a/` (or to `RMSP_PHASE_A_OUT`). Slow results are kept in `cache/`
+   `results/reanalysis/phase_a/` (or to `RMSP_PHASE_A_OUT`). Slow results are kept in `cache/`
    inside that folder. Delete a file there to compute it again.
 
 The functions were first checked on simulated data with a known answer: a known breakpoint, a

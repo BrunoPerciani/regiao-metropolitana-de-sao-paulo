@@ -21,7 +21,7 @@ def paths():
     """Input and output folders. Override with the environment variables
     RMSP_PHASE_B (folder with cells_long.parquet, from Release data-v2.0) and RMSP_PHASE_A_OUT."""
     phase_b = Path(os.environ.get("RMSP_PHASE_B", REPO / "data" / "phase_b"))
-    out = Path(os.environ.get("RMSP_PHASE_A_OUT", REPO / "results" / "robustness" / "phase_a"))
+    out = Path(os.environ.get("RMSP_PHASE_A_OUT", REPO / "results" / "reanalysis" / "phase_a"))
     out.mkdir(parents=True, exist_ok=True)
     (out / "cache").mkdir(exist_ok=True)
     return {"cells": phase_b / "cells_long.parquet",
