@@ -154,6 +154,16 @@ models; and sensitivity tests (urban cut-off, valid pixels, NDVI variant, mask s
 Results and open points: [`results/reanalysis/phase_a/resumo.md`](../results/reanalysis/phase_a/resumo.md)
 (in Portuguese). They are preliminary until the journal manuscript is closed.
 
+**Phase C, step 1 (land-cover transitions), run on 24 December 2026** →
+[`scripts/robustness/phase_c_*.py`](../scripts/robustness) and
+[`notebooks/phase_c/`](../notebooks/phase_c). MapBiomas Collection 11 regrouped into six classes
+(natural formation, silviculture, farming, urbanized area, water, other non-vegetated), crossed pixel
+by pixel for 2000–2010 and 2010–2022 over the whole SPMR (7,946.92 km²): transition matrices, gains,
+losses and swaps, intensity analysis, trajectories 2000–2010–2022, results per municipality and a
+Sankey diagram. Silviculture is kept apart from native vegetation, which the published papers grouped
+together. Results and cautions (MapBiomas mosaic class 21, back-and-forth changes):
+[`results/reanalysis/phase_c/resumo.md`](../results/reanalysis/phase_c/resumo.md) (in Portuguese).
+
 ## Software
 
 QGIS (processing and maps); Python with pandas, NumPy, SciPy, scikit-learn, Matplotlib and
