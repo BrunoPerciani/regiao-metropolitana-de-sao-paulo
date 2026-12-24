@@ -144,7 +144,12 @@ What is in this repository ([`data/README.md`](data/README.md) describes every c
   (`resumo.md`). Preliminary; the published results above are unchanged.
 - **Re-analysis, Phase C1** (`results/reanalysis/phase_c/`): MapBiomas Collection 11 land-cover
   transitions 2000–2010–2022 in six classes (matrices, intensity analysis, municipalities, Sankey),
-  with a summary in Portuguese (`resumo.md`). Preliminary.
+  summary in `summary_C1.md`. Preliminary.
+- **Re-analysis, Phase C2 and C3** (`results/reanalysis/phase_c/`): NDVI change 2000–2022 and
+  2010–2022 above the noise of the harmonized series (`summary_C2.md`), hot spots of NDVI loss and
+  gain with Getis-Ord Gi\* and a kernel map of the losses (`summary_C3.md`), and a reading for urban
+  management that crosses the 2022 priority map with the NDVI change (`summary_planning.md`).
+  Preliminary, still under review by the author.
 
 ### Full rasters
 

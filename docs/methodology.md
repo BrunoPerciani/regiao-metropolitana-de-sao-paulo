@@ -162,7 +162,24 @@ by pixel for 2000–2010 and 2010–2022 over the whole SPMR (7,946.92 km²): tr
 losses and swaps, intensity analysis, trajectories 2000–2010–2022, results per municipality and a
 Sankey diagram. Silviculture is kept apart from native vegetation, which the published papers grouped
 together. Results and cautions (MapBiomas mosaic class 21, back-and-forth changes):
-[`results/reanalysis/phase_c/resumo.md`](../results/reanalysis/phase_c/resumo.md) (in Portuguese).
+[`results/reanalysis/phase_c/summary_C1.md`](../results/reanalysis/phase_c/summary_C1.md).
+
+**Phase C, steps 2 and 3 (NDVI change and hot spots), 24 December 2026; preliminary, under review** →
+notebooks [`02_ndvi_change`](../notebooks/phase_c/02_ndvi_change.ipynb) and
+[`03_loss_hotspots`](../notebooks/phase_c/03_loss_hotspots.ipynb). C2 compares the harmonized mean
+NDVI of the 5-year windows at 30 m and counts only changes larger than the greater of 2σ of
+pseudo-invariant pixels and 0.03 (±0.109 for 2010–2022, ±0.145 for 2000–2022); water pixels in either
+year are left out. Results are given for the whole SPMR, the IBGE Urbanized Area 2022 and the land
+outside it: [`summary_C2.md`](../results/reanalysis/phase_c/summary_C2.md). C3 applies Getis-Ord
+Gi\* to the mean NDVI change of the 200 m cells (1 km neighbourhood, two-sided test at 5% with FDR
+correction); a kernel density of the losses (2 km radius) is only a visual complement:
+[`summary_C3.md`](../results/reanalysis/phase_c/summary_C3.md).
+
+**Reading for urban management** → notebook
+[`04_planning_view`](../notebooks/phase_c/04_planning_view.ipynb). It arranges C1, C2 and the 2022
+priority map by the questions of a planner (priority × NDVI change, what was behind the loss, results
+per municipality), with no new method, data or threshold:
+[`summary_planning.md`](../results/reanalysis/phase_c/summary_planning.md).
 
 ## Software
 
