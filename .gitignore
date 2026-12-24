@@ -3,3 +3,7 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 results/**/*.pdf
+
+# Phase A: input from Release data-v2.0 and cached results
+data/phase_b/
+results/robustness/phase_a/cache/
