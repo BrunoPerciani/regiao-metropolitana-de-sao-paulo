@@ -1,0 +1,21 @@
+action,cells,area_km2,population,pct_area,pct_population,test
+recent_loss,161,6.4400,185593.0000,0.3704,0.9338,main (±0.109)
+old_deficit,9029,361.1600,8643117.0000,20.7702,43.4850,main (±0.109)
+moderate_deficit,15560,622.4000,7222365.0000,35.7940,36.3370,main (±0.109)
+prevent,1733,69.3200,472027.0000,3.9866,2.3748,main (±0.109)
+maintain,16988,679.5200,3352982.0000,39.0789,16.8694,main (±0.109)
+recent_loss,832,33.2800,834096.0000,1.9139,4.1965,2 sigma of stable forest (±0.048)
+old_deficit,8358,334.3200,7994614.0000,19.2266,40.2223,2 sigma of stable forest (±0.048)
+moderate_deficit,14315,572.6000,6633378.0000,32.9300,33.3737,2 sigma of stable forest (±0.048)
+prevent,5346,213.8400,1600939.0000,12.2979,8.0546,2 sigma of stable forest (±0.048)
+maintain,14620,584.8000,2813057.0000,33.6316,14.1530,2 sigma of stable forest (±0.048)
+recent_loss,3522,140.8800,3218132.0000,8.1020,16.1910,inside a Gi* loss hot spot
+old_deficit,5668,226.7200,5610578.0000,13.0386,28.2278,inside a Gi* loss hot spot
+moderate_deficit,10798,431.9200,4973905.0000,24.8395,25.0246,inside a Gi* loss hot spot
+prevent,12373,494.9200,4145799.0000,28.4627,20.8582,inside a Gi* loss hot spot
+maintain,11110,444.4000,1927670.0000,25.5573,9.6984,inside a Gi* loss hot spot
+recent_loss,649,25.9600,577172.0000,1.4929,2.9039,inside the Gi* core common to all radii
+old_deficit,8541,341.6400,8251538.0000,19.6476,41.5149,inside the Gi* core common to all radii
+moderate_deficit,14867,594.6800,6898020.0000,34.1998,34.7051,inside the Gi* core common to all radii
+prevent,3736,149.4400,1165185.0000,8.5942,5.8622,inside the Gi* core common to all radii
+maintain,15678,627.1200,2984169.0000,36.0654,15.0139,inside the Gi* core common to all radii
