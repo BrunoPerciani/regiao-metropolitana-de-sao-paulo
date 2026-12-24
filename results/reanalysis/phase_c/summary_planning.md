@@ -21,6 +21,7 @@ Notebook: `notebooks/phase_c/04_planning_view.ipynb`. Functions: `scripts/robust
   and 834,096 people, and the old deficit still has 91% of the people in grade 4.
 - With the Gi\* hot spots in place of the threshold, 3.2 million people in grade 4 live inside a loss hot spot. The fall there is
   small on average (−0.030), so this is a list to watch, not of proven loss.
+  With the core common to all radii, it is 577,172 people in 26.0 km²: a firmer list to look at first.
 
 ## 2. What was behind the loss (2010–2022, 408.1 km²)
 

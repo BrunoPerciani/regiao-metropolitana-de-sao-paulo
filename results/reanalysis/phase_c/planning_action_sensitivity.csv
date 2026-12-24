@@ -11,3 +11,7 @@ act_first,3522,140.8800,3218132.0000,8.1020,16.1910,inside a Gi* loss hot spot
 old_deficit,5668,226.7200,5610578.0000,13.0386,28.2278,inside a Gi* loss hot spot
 prevent,12373,494.9200,4145799.0000,28.4627,20.8582,inside a Gi* loss hot spot
 maintain,21908,876.3200,6901575.0000,50.3968,34.7230,inside a Gi* loss hot spot
+act_first,649,25.9600,577172.0000,1.4929,2.9039,inside the Gi* core common to all radii
+old_deficit,8541,341.6400,8251538.0000,19.6476,41.5149,inside the Gi* core common to all radii
+prevent,3736,149.4400,1165185.0000,8.5942,5.8622,inside the Gi* core common to all radii
+maintain,30545,1221.8000,9882189.0000,70.2652,49.7190,inside the Gi* core common to all radii

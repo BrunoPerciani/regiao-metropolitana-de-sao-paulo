@@ -4,7 +4,25 @@ Getis-Ord Gi\* on the mean NDVI change of 200 m cells, neighbourhood of 1 km, tw
 kernel density of the losses is only a visual complement.
 Notebook: `notebooks/phase_c/03_loss_hotspots.ipynb`. Functions: `scripts/robustness/phase_c_hotspots.py` and `phase_c_hotspot_figures.py`.
 
-## Results
+## Main result: the common core
+
+The area of the hot spots depends on the radius, so the result to interpret is the **core**: the cells that are hot spots with every
+radius tested (400 m, 600 m, 1, 2 and 3 km). The 1 km version is beside it.
+
+| Period | Scope | Loss core (km²) | % of the scope | % of all the loss there | Mean change | Hot spots, 1 km (km²) |
+|---|---|---:|---:|---:|---:|---:|
+| 2010–2022 | Whole SPMR | 377.5 | 4.9% | 28.0% | −0.088 | 1,447.4 |
+| | Urban area (IBGE 2022) | 86.7 | 3.9% | 19.4% | −0.162 | 311.0 |
+| 2000–2022 | Whole SPMR | 404.4 | 5.3% | 30.9% | −0.094 | 1,511.8 |
+| | Urban area (IBGE 2022) | 102.1 | 4.6% | 22.6% | −0.202 | 345.8 |
+
+In 2010–2022, **5% of the SPMR holds 28% of the loss**. The core is mostly in São Paulo (77.9 km²), Guarulhos (50.3), Cotia (31.6),
+Cajamar (28.0), Itaquaquecetuba (26.9) and Santana de Parnaíba (24.6).
+
+**Denominator.** The percentages are over the valid area (no water and no pixels without data): 7,672.3 km² in the SPMR in
+2010–2022. Over the 7,946.95 km² of the study area, the 1,447.4 km² would be 18.2%, not 18.9%.
+
+## Results with the 1 km neighbourhood
 
 | Period | Scope | Loss hot spots (km²) | % of the scope | % of all the loss there | Gain hot spots (km²) |
 |---|---|---:|---:|---:|---:|
@@ -20,15 +38,13 @@ Notebook: `notebooks/phase_c/03_loss_hotspots.ipynb`. Functions: `scripts/robust
   (132 km²).
 - **By municipality (2010–2022):** São Paulo (298.5 km²), Guarulhos (135.6) and Cotia (104.7) have the largest area in loss hot
   spots; Ferraz de Vasconcelos (80%), Poá (78%) and Itaquaquecetuba (72%) have the largest share of their territory.
-- **The safest core is 232.7 km²** (2010–2022, whole SPMR): the loss hot spots that also pass the severe test. It is mostly in São
-  Paulo (49.5), Guarulhos (40.1), Cajamar (26.5) and Itaquaquecetuba (19.7).
 - **The kernel map (radius of 2 km) shows the same places.** On average, 12.8% of the surrounding land lost NDVI inside the
   loss hot spots, against 3.9% in the cells that are not significant.
 
 ## Cautions for the text
 
 1. **Say where, not how much.** The place of the hot spots is stable, but their area depends on the radius: 548 km² with
-   400 m, 1,447 with 1 km and 2,521 with 3 km (2010–2022, whole SPMR). The severe test leaves 233 km².
+   400 m, 1,447 with 1 km and 2,521 with 3 km (2010–2022, whole SPMR). Use the core for areas. The severe test leaves 233 km².
 2. **Gi\* tests against a random arrangement of the cells.** NDVI change is spatially autocorrelated almost everywhere, so many
    neighbourhoods pass. The severe test divides the z-scores by their own spread and keeps only what stands out from that.
 3. **A hot spot is not an area cleared from end to end.** Inside the loss hot spots of 2010–2022, 14.8% of the land lost NDVI above
@@ -57,6 +73,7 @@ The plan set Gi\* on the cells with FDR. These details were needed to run it and
 | Radius 2 km / 3 km | 2,193.9 / 2,521.4 | 86.4 / 82.4 |
 | FDR valid for any dependence (Benjamini-Yekutieli) | 1,033.2 | 71.4 |
 | Bonferroni | 564.7 | 39.0 |
+| Common core of all radii | 377.5 | 26.1 |
 | Severe test | 232.7 | 16.1 |
 | 1 km cells, radius 2 km | 725.4 | 43.4 |
 | Valid pixels ≥ 75% | 1,432.3 | 98.2 |
@@ -80,8 +97,9 @@ The Benjamini-Yekutieli correction, used only as a test, is Benjamini & Yekutiel
 | File | Content |
 |---|---|
 | `hotspot_areas.csv` | Area, loss, gain and mean change by period, scope and class |
-| `hotspot_municipalities.csv` | Area in loss and gain hot spots, and in the safest core (`loss_core`), by municipality |
+| `common_core.csv` | The common core, same columns |
+| `hotspot_municipalities.csv` | Area in loss and gain hot spots, and in the common core (`loss_core`), by municipality |
 | `largest_hotspots.csv` | The ten largest of each type and period |
 | `sensitivity.csv` | All the tests |
-| `hotspot_map.png`, `hotspot_map_urban.png` | Maps of the two main scopes |
+| `hotspot_map.png`, `hotspot_map_urban.png` | Maps of the two main scopes; the common core is the darkest tone |
 | `kernel_loss_map.png`, `kernel_radius_test.png` | Kernel density of the losses |

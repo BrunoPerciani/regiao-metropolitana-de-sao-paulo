@@ -25,6 +25,7 @@ import phase_c_ndvi_change as N
 
 CELL = 200                # m
 RADIUS = 1000             # m, main neighbourhood of Gi*
+RADII = (400, 600, 1000, 2000, 3000)       # m, main and test neighbourhoods
 BANDWIDTH = 2000          # m, main radius of the kernel
 ALPHA = 0.05
 MIN_VALID = 0.5           # minimum fraction of valid pixels in a cell
@@ -104,6 +105,13 @@ def hotspots(z, radius=RADIUS, cell=CELL, alpha=ALPHA, correction="fdr", rescale
     out = np.full(z.shape, np.nan)
     out[ok] = np.where((p <= cut) & (np.sign(g[ok]) == np.sign(local[ok])), np.sign(g[ok]), 0)
     return out, g, norm.isf(cut / 2) if cut else np.inf
+
+
+def common_core(z, radii=RADII, cell=CELL):
+    """Cells that are a hot spot of the same sign with every radius (same coding as `hotspots`)."""
+    runs = np.stack([hotspots(z, r, cell)[0] for r in radii])
+    same = (runs == runs[0]).all(axis=0)
+    return np.where(np.isnan(z), np.nan, np.where(same, runs[0], 0))
 
 
 def foci(classes, grid, px, where, delta, limit, kind=LOSS, top=10):
