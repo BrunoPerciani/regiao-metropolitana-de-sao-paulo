@@ -29,6 +29,12 @@ Updates to the data and results of this repository.
 - New (24 Dec 2026): Phase C, step 1 of the re-analysis: MapBiomas Collection 11 transitions
   2000–2010–2022 in six classes (`scripts/robustness/phase_c_*.py`, `notebooks/phase_c/`,
   results in `results/reanalysis/phase_c/`). Preliminary.
+- New (24 Dec 2026): Phase A, steps 6 and 7 (three cuts: whole SPMR, urban area, outside it; 2022
+  priority map with priority 4, ranking and sheet per municipality, concentration curve, robustness
+  map; `summary_A6.md`) and Phase C, steps 2 and 3 (NDVI change above the noise, hot spots of loss
+  and gain with Getis-Ord Gi\* and kernel map; `summary_C2.md`, `summary_C3.md`) plus a reading for
+  urban management (`summary_planning.md`). Notebooks, outputs, figures and summaries are now in
+  English (`summary*.md` replace `resumo*.md`). Preliminary, under review by the author.
 - New (23 Dec 2026): Phase B of the re-analysis, run in Google Earth Engine (`scripts/gee/`).
   Local harmonization coefficients, MapBiomas Collection 11 transitions and checks in
   `results/reanalysis/phase_b/`; harmonized NDVI rasters, MapBiomas Collection 11 raster, the table

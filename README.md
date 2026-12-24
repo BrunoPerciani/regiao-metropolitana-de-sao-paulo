@@ -140,8 +140,10 @@ What is in this repository ([`data/README.md`](data/README.md) describes every c
   the table per grid cell are in release data-v2.0.
 - **Re-analysis, Phase A** (`results/reanalysis/phase_a/`): correlations, thresholds, spatial
   autocorrelation and sensitivity tests on the IBGE grid, with density classes estimated from the
-  data (20.7 and 158.9 inhab/ha) and MapBiomas class 24 as urban mask; summary in Portuguese
-  (`resumo.md`). Preliminary; the published results above are unchanged.
+  data (20.7 and 158.9 inhab/ha) and MapBiomas class 24 as urban mask (`summary.md`, `summary_A5.md`);
+  three cuts (whole SPMR, urban area, outside it) and the 2022 priority map with priority 4
+  (PD ≥ 158.9 inhab/ha and NDVI < 0.3), with ranking, concentration curve, robustness map and a sheet
+  per municipality (`summary_A6.md`). Preliminary; the published results above are unchanged.
 - **Re-analysis, Phase C1** (`results/reanalysis/phase_c/`): MapBiomas Collection 11 land-cover
   transitions 2000–2010–2022 in six classes (matrices, intensity analysis, municipalities, Sankey),
   summary in `summary_C1.md`. Preliminary.
