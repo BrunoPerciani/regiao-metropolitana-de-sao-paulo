@@ -1,0 +1,9 @@
+# Extra packages for scripts/robustness/ and notebooks/phase_a/ (on top of requirements.txt)
+# Tested with Python 3.13 and the versions below
+statsmodels>=0.14
+pygam>=0.12
+libpysal>=4.10
+esda>=2.5
+spreg>=1.4
+pyarrow>=15
+jupyter>=1.0

@@ -1,0 +1,30 @@
+{
+  "stage": "A4",
+  "run_at_utc": "2026-12-24T14:23:49+00:00",
+  "params": {
+    "variants": [
+      "principal",
+      "urbano >= 25%",
+      "urbano >= 75%",
+      "pixels válidos >= 75%",
+      "NDVI com mudança de uso",
+      "NDVI da seca",
+      "NDVI de um ano só",
+      "máscara IBGE (2022)",
+      "1 km"
+    ]
+  },
+  "versions": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.16.3",
+    "statsmodels": "0.15.0",
+    "pygam": "0.12.0",
+    "libpysal": "4.15.1",
+    "esda": "2.10.0",
+    "spreg": "1.9.2",
+    "pyarrow": "27.0.0"
+  }
+}
