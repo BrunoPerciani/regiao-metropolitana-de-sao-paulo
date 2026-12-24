@@ -14,6 +14,9 @@ Updates to the data and results of this repository.
   For the journal version the density classes are < 20.7, 20.7–158.9 and ≥ 158.9 inhab/ha (breaks
   estimated on the grid), replacing 47/95; the urban mask is MapBiomas class 24. Preliminary; the
   published results (47/95, release data-v1.1) are unchanged.
+- New (24 Dec 2026): Phase C, step 1 of the re-analysis: MapBiomas Collection 11 transitions
+  2000–2010–2022 in six classes (`scripts/robustness/phase_c_*.py`, `notebooks/phase_c/`,
+  results in `results/reanalysis/phase_c/`). Preliminary.
 - New (23 Dec 2026): Phase B of the re-analysis, run in Google Earth Engine (`scripts/gee/`).
   Local harmonization coefficients, MapBiomas Collection 11 transitions and checks in
   `results/reanalysis/phase_b/`; harmonized NDVI rasters, MapBiomas Collection 11 raster, the table

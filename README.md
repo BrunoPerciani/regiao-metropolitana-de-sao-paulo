@@ -142,6 +142,9 @@ What is in this repository ([`data/README.md`](data/README.md) describes every c
   autocorrelation and sensitivity tests on the IBGE grid, with density classes estimated from the
   data (20.7 and 158.9 inhab/ha) and MapBiomas class 24 as urban mask; summary in Portuguese
   (`resumo.md`). Preliminary; the published results above are unchanged.
+- **Re-analysis, Phase C1** (`results/reanalysis/phase_c/`): MapBiomas Collection 11 land-cover
+  transitions 2000–2010–2022 in six classes (matrices, intensity analysis, municipalities, Sankey),
+  with a summary in Portuguese (`resumo.md`). Preliminary.
 
 ### Full rasters
 
@@ -232,14 +235,14 @@ The final map layouts (legends, scale bars, insets) were made in QGIS.
 ├── scripts/
 │   ├── population_density.py              PD per census tract, rasterized and sampled
 │   ├── gee/                               Earth Engine and IBGE extraction (re-analysis)
-│   ├── robustness/                        Phase A analyses on the grid (re-analysis)
+│   ├── robustness/                        Phase A and C analyses (re-analysis)
 │   ├── correlation.py                     NDVI × PD correlation by density class
 │   ├── bivariate_maps.py                  Bivariate maps and 2010–2022 change
 │   ├── lulc.py                            LULC regrouped into five classes
 │   └── priority_map.py                    Priority map for green infrastructure
-├── notebooks/phase_a/                     Phase A notebooks, executed (re-analysis)
+├── notebooks/                             Executed notebooks of the re-analysis (phase_a/, phase_c/)
 ├── results/                               Outputs of the scripts (tables, plots, rasters)
-│   └── reanalysis/                        Re-analysis for the journal version (phases A and B)
+│   └── reanalysis/                        Re-analysis for the journal version (phases A, B and C)
 ├── figures/                               Maps and workflow (priority map with updated data)
 ├── docs/methodology.md                    Step-by-step method
 ├── CHANGELOG.md                           Data and results updates
