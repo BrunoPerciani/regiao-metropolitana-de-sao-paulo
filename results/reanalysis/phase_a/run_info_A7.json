@@ -1,0 +1,49 @@
+{
+  "stage": "A7",
+  "run_at_utc": "2026-12-24T15:19:10+00:00",
+  "params": {
+    "matrix": {
+      "11": 2,
+      "12": 3,
+      "13": 4,
+      "21": 1,
+      "22": 2,
+      "23": 3,
+      "31": 1,
+      "32": 1,
+      "33": 2
+    },
+    "pd_classes": [
+      20.7,
+      158.9
+    ],
+    "ndvi_rules": {
+      "NDVI < 0,3 (principal)": [
+        0.3,
+        0.6
+      ],
+      "NDVI < 0,2 (sensibilidade)": [
+        0.2,
+        0.6
+      ],
+      "tercis do NDVI 0.228/0.346 (sensibilidade)": [
+        0.22777,
+        0.3457
+      ]
+    },
+    "base": "2022 urban (class 24 >= 50%), 200 m"
+  },
+  "versions": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.16.3",
+    "statsmodels": "0.15.0",
+    "pygam": "0.12.0",
+    "libpysal": "4.15.1",
+    "esda": "2.10.0",
+    "spreg": "1.9.2",
+    "pyarrow": "27.0.0"
+  }
+}

@@ -15,6 +15,8 @@ The functions they call are here:
 | [`phase_a_data.py`](phase_a_data.py) | Analysis table: filters, NDVI variants, cell coordinates, 1 km aggregation |
 | [`phase_a_stats.py`](phase_a_stats.py) | Correlations; segmented regression (Muggeo 2003); sup-Wald test with wild cluster bootstrap; spatial block bootstrap; block cross-validation; GAM |
 | [`phase_a_spatial.py`](phase_a_spatial.py) | Correlograms by FFT on the grid; range of autocorrelation; Dutilleul modified t-test; Moran's I; spatial error and lag models (GMM) |
+| [`phase_a_breaks.py`](phase_a_breaks.py) | Joint 2010+2022 segmented model, stability of 2 vs 1 breakpoints, split-sample check (step 5) |
+| [`phase_a_cuts.py`](phase_a_cuts.py) | Step 6: the main analysis repeated in three cuts (whole RMSP, urban area only, outside the urban area) |
 | [`common.py`](common.py) | Paths, cache, run log, number formatting |
 
 ## How to run
@@ -22,9 +24,18 @@ The functions they call are here:
 1. `pip install -r requirements.txt -r requirements-robustness.txt`
 2. Download `cells_long.parquet` from Release **data-v2.0** to `data/phase_b/`. You can also set
    the environment variable `RMSP_PHASE_B` to the folder that holds it.
-3. Open the notebooks in VS Code and run them in order (00 to 04). Outputs go to
+3. Open the notebooks in VS Code and run them in order (00 to 07; 02 needs the cache written by 00). Outputs go to
    `results/reanalysis/phase_a/` (or to `RMSP_PHASE_A_OUT`). Slow results are kept in `cache/`
    inside that folder. Delete a file there to compute it again.
+
+Steps 6 and 7 (24/12/2026):
+
+- `06_cidade_e_campo` repeats the analysis for the whole RMSP (city and countryside), the urban
+  area only (main base) and outside the urban area. All three use 200 m cells. The cells that are
+  1 km in the census grid (rural area, 0.4% of the 2010 population) are left out, and a 1 km
+  analysis is a sensitivity test.
+- `07_mapa_prioridade_2022` builds the 2022 priority map with a new grade 4 (PD ≥ 158.9 inhab/ha
+  and NDVI < 0.3) on the urban base. NDVI < 0.2 and the NDVI terciles are sensitivity tests.
 
 The functions were first checked on simulated data with a known answer: a known breakpoint, a
 known autocorrelation range, and independent data, for which N_eff ≈ N. The FFT pair counts were
