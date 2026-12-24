@@ -5,13 +5,13 @@ A2 - threshold in NDVI as a function of x = log(PD):
   * segmented regression with 1 and 2 breakpoints, estimated with the iterative algorithm of
     Muggeo (2003), started from the best point of a grid search;
   * sup-Wald test for a change of slope (largest |t| of the slope-change term over a grid of
-    candidate breakpoints; Davies 1987; Hansen 1996 [conferir]). The p-value comes from a
+    candidate breakpoints; Davies 1987; Hansen 1996 [to be checked]). The p-value comes from a
     wild cluster bootstrap under the linear model, with one Rademacher weight per spatial block
-    (Cameron, Gelbach and Miller 2008 [conferir]); Webb's six-point weights are used when there
+    (Cameron, Gelbach and Miller 2008); Webb's six-point weights are used when there
     are fewer than 50 blocks;
   * 95% confidence intervals of the breakpoints by a spatial block bootstrap of pairs: square
     blocks aligned to the grid are resampled whole, with replacement (Lahiri 2003;
-    Roberts et al. 2017 [conferir]);
+    Roberts et al. 2017);
   * choice of 0, 1 or 2 breakpoints by BIC with the effective sample size of the residuals
     (Dutilleul) and by spatial block cross-validation;
   * GAM (pygam, penalised spline, smoothing by GCV grid search) with the first derivative and its
@@ -49,12 +49,12 @@ def correlations(df: pd.DataFrame, group: pd.Series | None = None, min_n: int = 
     for name, g in groups:
         row = {"group": name, "n": len(g)}
         if len(g) >= min_n:
-            r, pr = stats.pearsonr(g["DP"], g["NDVI"])
-            rho, ps = stats.spearmanr(g["DP"], g["NDVI"])
+            r, pr = stats.pearsonr(g["PD"], g["NDVI"])
+            rho, ps = stats.spearmanr(g["PD"], g["NDVI"])
             row.update(pearson_r=r, pearson_p=pr, spearman_rho=rho, spearman_p=ps,
-                       slope_per_inhab_ha=np.polyfit(g["DP"], g["NDVI"], 1)[0],
-                       slope_per_log_pd=np.polyfit(g["log_DP"], g["NDVI"], 1)[0],
-                       mean_ndvi=g["NDVI"].mean(), median_pd=g["DP"].median())
+                       slope_per_inhab_ha=np.polyfit(g["PD"], g["NDVI"], 1)[0],
+                       slope_per_log_pd=np.polyfit(g["log_PD"], g["NDVI"], 1)[0],
+                       mean_ndvi=g["NDVI"].mean(), median_pd=g["PD"].median())
         rows.append(row)
     out = pd.DataFrame(rows)
     order = {"all": 0, "low": 1, "medium": 2, "high": 3}

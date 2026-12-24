@@ -7,7 +7,7 @@ Phase A, spatial autocorrelation (A3).
   falls below 0.05; used to set the size of the spatial blocks.
 * Effective sample size (Dutilleul N_eff of NDVI x log PD), used in the BIC of A2.
 * Modified t-test for the correlation of two variables (Clifford, Richardson and Hemon 1989;
-  Dutilleul 1993), as formulated in SpatialPack::modified.ttest [conferir]:
+  Dutilleul 1993), as formulated in SpatialPack::modified.ttest [to be checked]:
       var(r) = sum_k n_k I_x(k) I_y(k) / n^2   (lag 0 included: n pairs with I = 1)
       N_eff = 1 + 1 / var(r), capped at n;  F = (N_eff - 2) r^2 / (1 - r^2), df = (1, N_eff - 2)
   Spearman's rho is tested the same way on ranks.
@@ -129,11 +129,11 @@ def modified_tests_by_group(df, group=None, cell=CELL, min_n=30):
             continue
         grid = Grid(g["x"], g["y"], cell)
         for method, vx, vy, naive in (
-                ("pearson", g["DP"].to_numpy(), g["NDVI"].to_numpy(), stats.pearsonr),
-                ("spearman", stats.rankdata(g["DP"]), stats.rankdata(g["NDVI"]), stats.spearmanr)):
+                ("pearson", g["PD"].to_numpy(), g["NDVI"].to_numpy(), stats.pearsonr),
+                ("spearman", stats.rankdata(g["PD"]), stats.rankdata(g["NDVI"]), stats.spearmanr)):
             mt = modified_ttest(grid, vx, vy)
             rows.append({"group": name, "method": method, "n": len(g), "coef": mt["coef"],
-                         "p_naive": float(naive(g["DP"], g["NDVI"])[1]), "n_eff": mt["n_eff"], "n_eff_raw": mt["n_eff_raw"],
+                         "p_naive": float(naive(g["PD"], g["NDVI"])[1]), "n_eff": mt["n_eff"], "n_eff_raw": mt["n_eff_raw"],
                          "p_modified": mt["p_modified"]})
     return pd.DataFrame(rows)
 

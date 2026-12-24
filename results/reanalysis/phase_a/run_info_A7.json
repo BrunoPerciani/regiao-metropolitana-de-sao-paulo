@@ -1,6 +1,6 @@
 {
   "stage": "A7",
-  "run_at_utc": "2026-12-24T15:19:10+00:00",
+  "run_at_utc": "2026-12-24T19:52:44+00:00",
   "params": {
     "matrix": {
       "11": 2,
@@ -18,15 +18,15 @@
       158.9
     ],
     "ndvi_rules": {
-      "NDVI < 0,3 (principal)": [
+      "NDVI < 0.3 (main)": [
         0.3,
         0.6
       ],
-      "NDVI < 0,2 (sensibilidade)": [
+      "NDVI < 0.2 (sensitivity)": [
         0.2,
         0.6
       ],
-      "tercis do NDVI 0.228/0.346 (sensibilidade)": [
+      "NDVI tertiles 0.228/0.346 (sensitivity)": [
         0.22777,
         0.3457
       ]

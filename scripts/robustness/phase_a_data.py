@@ -12,8 +12,8 @@ Main rule (methodology text, sections 3.2.1, 3.2.3 and 3.2.4):
     2010 and in 2022 (decision of 24/12/2026; the IBGE Urbanized Areas in 2022 are a
     sensitivity test, ``urban_source="ibge"``);
   * population > 0 (PD > 0, needed for log PD);
-  * at least 50% valid pixels (``excluir_menos_50pct`` False) and NDVI of the pixels with no
-    land-use change in the window (``ndvi_media_estavel``), with at least 50% valid stable pixels;
+  * at least 50% valid pixels (``exclude_below_50pct`` False) and NDVI of the pixels with no
+    land-use change in the window (``ndvi_mean_stable``), with at least 50% valid stable pixels;
   * NDVI inside [-1, 1].
 
 Every option of the sensitivity tests is a parameter of :func:`analysis_table`.
@@ -28,17 +28,63 @@ import pandas as pd
 CELL = 200.0
 WINDOWS = {2010: "W2010", 2022: "W2022"}
 NDVI_COLUMNS = {
-    "stable": ("ndvi_media_estavel", "frac_validos_estavel"),  # main
-    "all": ("ndvi_media", "frac_validos"),                     # land-use change included
-    "dry": ("ndvi_seca", "frac_validos_seca"),                 # April-September composite
-    "single_year": ("ndvi_ano_unico", "frac_validos"),         # 2010 or 2022 only
-    "window_median": ("ndvi_mediana_janela", "frac_validos"),
+    "stable": ("ndvi_mean_stable", "frac_valid_stable"),  # main
+    "all": ("ndvi_mean", "frac_valid"),                     # land-use change included
+    "dry": ("ndvi_dry", "frac_valid_dry"),                 # April-September composite
+    "single_year": ("ndvi_single_year", "frac_valid"),         # 2010 or 2022 only
+    "window_median": ("ndvi_window_median", "frac_valid"),
 }
 
 
+# Portuguese column names of Release data-v2.0 (and of data/census/grid before the translation)
+# -> English names of the repository glossary. Tables that already use the English names pass
+# through unchanged.
+PT_TO_EN = {
+    'janela': 'window',
+    'ndvi_media_com_agua': 'ndvi_mean_with_water',
+    'ndvi_media_estavel': 'ndvi_mean_stable',
+    'ndvi_media': 'ndvi_mean',
+    'n_pixels_validos': 'n_valid_pixels',
+    'frac_validos_estavel': 'frac_valid_stable',
+    'frac_validos_seca': 'frac_valid_dry',
+    'frac_validos': 'frac_valid',
+    'ndvi_seca': 'ndvi_dry',
+    'ndvi_mediana_janela': 'ndvi_window_median',
+    'ndvi_ano_unico': 'ndvi_single_year',
+    'frac_mudanca': 'frac_change',
+    'frac_silvicultura': 'frac_forest_plantation',
+    'frac_agropecuaria': 'frac_farming',
+    'frac_urbana': 'frac_urban',
+    'frac_agua': 'frac_water',
+    'frac_outras_nao_vegetadas': 'frac_other_non_vegetated',
+    'flag_mudanca': 'change_flag',
+    'excluir_menos_50pct': 'exclude_below_50pct',
+    'dentro_area_urbanizada': 'inside_urbanized_area',
+    'tamanho_celula': 'cell_size_m',
+    'frac_rmsp': 'frac_spmr',
+    'dp_hab_ha': 'pd_inhab_ha',
+    'classe_degurba': 'degurba_class',
+    'frac_area_urbanizada_2019': 'frac_urbanized_area_2019',
+    'frac_area_urbanizada_2022': 'frac_urbanized_area_2022',
+}
+
+
+def to_english(df: pd.DataFrame) -> pd.DataFrame:
+    return df.rename(columns={k: v for k, v in PT_TO_EN.items() if k in df.columns})
+
+
 def read_cells(path: str | Path) -> pd.DataFrame:
+    """Phase B cell table (cells_long), with the English column names."""
     path = Path(path)
-    return pd.read_parquet(path) if path.suffix == ".parquet" else pd.read_csv(path, dtype={"CD_MUN": str})
+    df = pd.read_parquet(path) if path.suffix == ".parquet" else pd.read_csv(path, dtype={"CD_MUN": str})
+    return to_english(df)
+
+
+def read_cells_2010(path: str | Path) -> pd.DataFrame:
+    """ID_UNICO and cell size of the 2010 grid (data/census/grid/cells_2010.csv)."""
+    head = pd.read_csv(path, nrows=0).columns
+    size = "cell_size_m" if "cell_size_m" in head else "tamanho_celula"
+    return to_english(pd.read_csv(path, usecols=["ID_UNICO", size]))
 
 
 def cell_xy(ids: pd.Series) -> pd.DataFrame:
@@ -80,21 +126,21 @@ def analysis_table(cells: pd.DataFrame, year: int, *, cells_2010: pd.DataFrame |
                  outside the urban area) or "all" (whole RMSP, no urban filter); step 6
     keep_zero    keep cells with population 0 (PD = 0, log PD undefined): sensitivity of step 6
     """
-    w = cells[cells["janela"] == WINDOWS[year]].copy()
+    w = cells[cells["window"] == WINDOWS[year]].copy()
     n0 = len(w)
     log = [("cells in the window", n0)]
 
     if only_200_both:
-        w = w[w["tamanho_celula"] == 200]
+        w = w[w["cell_size_m"] == 200]
         if year == 2022 and cells_2010 is not None:
-            ids200 = set(cells_2010.loc[cells_2010["tamanho_celula"] == 200, "ID_UNICO"])
+            ids200 = set(cells_2010.loc[cells_2010["cell_size_m"] == 200, "ID_UNICO"])
             w = w[w["ID_UNICO"].isin(ids200)]
         log.append(("200 m in both censuses", len(w)))
 
     if urban_source == "mapbiomas":
-        frac_urb = w["frac_urbana"]
+        frac_urb = w["frac_urban"]
     elif urban_source == "ibge":
-        frac_urb = w["frac_area_urbanizada_2022"] if year == 2022 else w["frac_urbana"]
+        frac_urb = w["frac_urbanized_area_2022"] if year == 2022 else w["frac_urban"]
     else:
         raise ValueError(urban_source)
     w["frac_urban_mask"] = frac_urb
@@ -116,16 +162,16 @@ def analysis_table(cells: pd.DataFrame, year: int, *, cells_2010: pd.DataFrame |
         log.append(("population > 0", len(w)))
 
     col, frac_col = NDVI_COLUMNS[ndvi]
-    w = w[(w["frac_validos"] >= valid_min) & (w[frac_col] >= valid_min)]
+    w = w[(w["frac_valid"] >= valid_min) & (w[frac_col] >= valid_min)]
     log.append((f"valid pixels >= {valid_min:.0%} ({frac_col})", len(w)))
 
     w["NDVI"] = w[col]
-    w["DP"] = w["dp_hab_ha"].where(w["pop"] > 0, 0.0)
-    w = w[np.isfinite(w["NDVI"]) & w["NDVI"].between(-1, 1) & np.isfinite(w["DP"])]
+    w["PD"] = w["pd_inhab_ha"].where(w["pop"] > 0, 0.0)
+    w = w[np.isfinite(w["NDVI"]) & w["NDVI"].between(-1, 1) & np.isfinite(w["PD"])]
     log.append(("finite NDVI in [-1, 1]", len(w)))
 
     with np.errstate(divide="ignore"):
-        w["log_DP"] = np.log(w["DP"])
+        w["log_PD"] = np.log(w["PD"])
     w[["x", "y"]] = cell_xy(w["ID_UNICO"])
     w = w.reset_index(drop=True)
     w.attrs.update(year=year, ndvi=col, valid_min=valid_min, urban_source=urban_source, area=area,
@@ -145,12 +191,12 @@ def aggregate_1km(cells: pd.DataFrame, year: int, *, ndvi: str = "stable", valid
     area         "urban", "rural" or "all", as in :func:`analysis_table` (step 6)
     native_1km   also take the cells that are already 1 km in the census grid (rural area)
     """
-    w = cells[(cells["janela"] == WINDOWS[year]) & (cells["tamanho_celula"] == 200)].copy()
+    w = cells[(cells["window"] == WINDOWS[year]) & (cells["cell_size_m"] == 200)].copy()
     col, frac_col = NDVI_COLUMNS[ndvi]
     xy = cell_xy(w["ID_UNICO"])
     w["kx"] = np.floor((xy["x"]) / 1000).astype(int)
     w["ky"] = np.floor((xy["y"]) / 1000).astype(int)
-    w["frac_urb"] = w["frac_area_urbanizada_2022"] if (year == 2022 and urban_source == "ibge") else w["frac_urbana"]
+    w["frac_urb"] = w["frac_urbanized_area_2022"] if (year == 2022 and urban_source == "ibge") else w["frac_urban"]
     w["valid_w"] = w[frac_col].fillna(0)
     w["ndvi_w"] = w[col].fillna(0) * w["valid_w"]
     g = w.groupby(["kx", "ky"]).agg(pop=("pop", "sum"), n=("pop", "size"), frac_urb=("frac_urb", "sum"),
@@ -159,19 +205,19 @@ def aggregate_1km(cells: pd.DataFrame, year: int, *, ndvi: str = "stable", valid
     g["frac_urban_mask"] = g["frac_urb"] / 25
     g["frac_valid"] = g["valid"] / 25
     g["NDVI"] = g["ndvi_w"] / g["valid"].where(g["valid"] > 0)
-    g["DP"] = g["pop"] / 100.0
+    g["PD"] = g["pop"] / 100.0
     if native_1km:
-        k = cells[(cells["janela"] == WINDOWS[year]) & (cells["tamanho_celula"] == 1000)].copy()
+        k = cells[(cells["window"] == WINDOWS[year]) & (cells["cell_size_m"] == 1000)].copy()
         kxy = cell_xy(k["ID_UNICO"])
-        fu = k["frac_area_urbanizada_2022"] if (year == 2022 and urban_source == "ibge") else k["frac_urbana"]
+        fu = k["frac_urbanized_area_2022"] if (year == 2022 and urban_source == "ibge") else k["frac_urban"]
         nat = pd.DataFrame({"kx": np.floor(kxy["x"] / 1000).astype(int), "ky": np.floor(kxy["y"] / 1000).astype(int),
                             "pop": k["pop"].to_numpy(), "n": 25, "frac_urban_mask": fu.to_numpy(),
-                            "frac_valid": np.minimum(k["frac_validos"], k[frac_col]).to_numpy(),
+                            "frac_valid": np.minimum(k["frac_valid"], k[frac_col]).to_numpy(),
                             "NDVI": k[col].to_numpy()})
         nat = nat[~nat.set_index(["kx", "ky"]).index.isin(g.set_index(["kx", "ky"]).index)]
         g = pd.concat([g, nat.assign(native=True)], ignore_index=True)
         g["native"] = g["native"].fillna(False).astype(bool)
-        g["DP"] = g["pop"] / 100.0
+        g["PD"] = g["pop"] / 100.0
     if area == "urban":
         keep = g["frac_urban_mask"] >= urban_min
     elif area == "rural":
@@ -179,7 +225,7 @@ def aggregate_1km(cells: pd.DataFrame, year: int, *, ndvi: str = "stable", valid
     else:
         keep = pd.Series(True, index=g.index)
     g = g[keep & (g["pop"] > 0) & (g["frac_valid"] >= valid_min) & g["NDVI"].between(-1, 1)].copy()
-    g["log_DP"] = np.log(g["DP"])
+    g["log_PD"] = np.log(g["PD"])
     g["x"] = g["kx"] * 1000 + 500.0
     g["y"] = g["ky"] * 1000 + 500.0
     g = g.reset_index(drop=True)

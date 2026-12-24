@@ -1,0 +1,21 @@
+limits,class,cells,area_km2,population,pct_population
+"20.7/158.9 (adopted), class 24 mask",low PD,6426,257.04,228347,1.1488530638127712
+"20.7/158.9 (adopted), class 24 mask",medium PD,25846,1033.84,8884719,44.70055067185267
+"20.7/158.9 (adopted), class 24 mask",high PD,11199,447.96000000000004,10763018,54.15059626433457
+"20.7/158.9 (adopted), class 24 mask",(a) high PD and low NDVI,9190,367.6,8828710,44.41875975166939
+"20.7/158.9 (adopted), class 24 mask",(b) priority 3 of the matrix,25170,1006.8000000000001,16284997,81.93262314649103
+"47/95, class 24 mask",low PD,12102,484.08,982869,4.944983126454889
+"47/95, class 24 mask",medium PD,9023,360.92,2559535,12.877461173941507
+"47/95, class 24 mask",high PD,22346,893.84,16333680,82.1775556996036
+"47/95, class 24 mask",(a) high PD and low NDVI,17179,687.16,12865700,64.72955135428086
+"47/95, class 24 mask",(b) priority 3 of the matrix,26655,1066.2,17584298,88.46963013438663
+"20.7/158.9, IBGE mask (sensitivity)",low PD,9877,395.08,317997,1.5940372818761215
+"20.7/158.9, IBGE mask (sensitivity)",medium PD,25942,1037.68,8864080,44.43335625660774
+"20.7/158.9, IBGE mask (sensitivity)",high PD,11205,448.2,10767080,53.97260646151614
+"20.7/158.9, IBGE mask (sensitivity)",(a) high PD and low NDVI,9190,367.6,8828731,44.256160799175625
+"20.7/158.9, IBGE mask (sensitivity)",(b) priority 3 of the matrix,25163,1006.52,16282576,81.62037122671398
+"47/95, IBGE mask (base of the first run)",low PD,15785,631.4,1097747,5.502723749178975
+"47/95, IBGE mask (base of the first run)",medium PD,8930,357.2,2534201,12.703298690766733
+"47/95, IBGE mask (base of the first run)",high PD,22309,892.36,16317209,81.79397756005429
+"47/95, IBGE mask (base of the first run)",(a) high PD and low NDVI,17175,687.0,12863980,64.48382756223734
+"47/95, IBGE mask (base of the first run)",(b) priority 3 of the matrix,26606,1064.24,17561015,88.02885756024678
