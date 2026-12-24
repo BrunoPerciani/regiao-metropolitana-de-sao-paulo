@@ -211,7 +211,7 @@ def concentration_curve(t: pd.DataFrame, level_col: str, path: Path, title: str,
 
 def robustness_map(t: pd.DataFrame, rule_cols: list[str], cells, mun, st, path: Path, title: str, source: str):
     """Priority 4 cells by how many NDVI rules (0.3, 0.2, tertiles) put them in priority 4.
-    The core (all rules) is the safest recommendation."""
+    The strictest core (all rules) is the same as the NDVI < 0.2 rule, because the rules are nested."""
     n4 = sum((t[c] == 4).astype(int) for c in rule_cols)
     d = t.assign(n_rules=n4)[["ID_UNICO", "n_rules"]]
     g = cells.merge(d[d.n_rules > 0], on="ID_UNICO", how="inner")
@@ -221,7 +221,7 @@ def robustness_map(t: pd.DataFrame, rule_cols: list[str], cells, mun, st, path: 
     extent = (xa - pad, ya - pad, xb + pad, yb + pad)
     colors = {1: "#fcbba1", 2: "#fb6a4a", 3: "#99000d"}
     labels = {1: "Priority 4 under 1 of the 3 NDVI rules", 2: "under 2 of the 3 rules",
-              3: "under all 3 rules (robust core)"}
+              3: "under all 3 rules (strictest core)"}
     fig, ax = plt.subplots(figsize=(13, 7.4))
     for k, col in colors.items():
         g[g.n_rules == k].plot(ax=ax, color=col, lw=0, zorder=2.5)
