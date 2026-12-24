@@ -1,0 +1,13 @@
+action,cells,area_km2,population,pct_area,pct_population,test
+act_first,161,6.4400,185593.0000,0.3704,0.9338,main (±0.109)
+old_deficit,9029,361.1600,8643117.0000,20.7702,43.4850,main (±0.109)
+prevent,1733,69.3200,472027.0000,3.9866,2.3748,main (±0.109)
+maintain,32548,1301.9200,10575347.0000,74.8729,53.2064,main (±0.109)
+act_first,832,33.2800,834096.0000,1.9139,4.1965,2 sigma of stable forest (±0.048)
+old_deficit,8358,334.3200,7994614.0000,19.2266,40.2223,2 sigma of stable forest (±0.048)
+prevent,5346,213.8400,1600939.0000,12.2979,8.0546,2 sigma of stable forest (±0.048)
+maintain,28935,1157.4000,9446435.0000,66.5616,47.5266,2 sigma of stable forest (±0.048)
+act_first,3522,140.8800,3218132.0000,8.1020,16.1910,inside a Gi* loss hot spot
+old_deficit,5668,226.7200,5610578.0000,13.0386,28.2278,inside a Gi* loss hot spot
+prevent,12373,494.9200,4145799.0000,28.4627,20.8582,inside a Gi* loss hot spot
+maintain,21908,876.3200,6901575.0000,50.3968,34.7230,inside a Gi* loss hot spot

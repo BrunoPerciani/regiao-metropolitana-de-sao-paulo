@@ -18,11 +18,11 @@ PERIODS = ((2000, 2010), (2010, 2022))
 # Same grouping of the Collection 11 legend as scripts/gee/build_cell_table.py
 CLASSES = {
     "natural": [1, 3, 4, 5, 6, 7, 49, 10, 11, 12, 29, 32, 50, 77, 84],
-    "silvicultura": [9],
-    "agropecuaria": [14, 15, 18, 19, 20, 21, 35, 36, 39, 40, 41, 46, 47, 48, 62],
-    "urbana": [24],
-    "agua": [26, 31, 33],
-    "outras_nao_vegetadas": [22, 23, 25, 30, 75, 91],
+    "forest_plantation": [9],
+    "farming": [14, 15, 18, 19, 20, 21, 35, 36, 39, 40, 41, 46, 47, 48, 62],
+    "urban": [24],
+    "water": [26, 31, 33],
+    "other_non_vegetated": [22, 23, 25, 30, 75, 91],
 }
 NAMES = list(CLASSES)
 K = len(NAMES)
@@ -72,8 +72,8 @@ def matrices(px, periods=PERIODS):
     """{(scope, (first, last)): matrix} for the SPMR, the fixed 2022 urban area and each municipality."""
     out = {}
     for p in periods:
-        out["RMSP", p] = matrix(px, *p)
-        out["area_urbana_2022", p] = matrix(px, *p, where=px["urban_2022"])
+        out["SPMR", p] = matrix(px, *p)
+        out["urban_area_2022", p] = matrix(px, *p, where=px["urban_2022"])
         for i, name in enumerate(px["mun_names"]):
             out[name, p] = matrix(px, *p, where=px["mun"] == i)
     return out
@@ -84,8 +84,8 @@ def long_table(mats):
     rows = []
     for (scope, (a, b)), m in mats.items():
         for i, j in np.argwhere(m > 0):
-            rows.append({"recorte": scope, "periodo": f"{a}-{b}", "de": NAMES[i], "para": NAMES[j], "km2": m[i, j],
-                         "pct_recorte": 100 * m[i, j] / m.sum(), "pct_origem": 100 * m[i, j] / m[i].sum()})
+            rows.append({"scope": scope, "period": f"{a}-{b}", "from": NAMES[i], "to": NAMES[j], "km2": m[i, j],
+                         "pct_scope": 100 * m[i, j] / m.sum(), "pct_from": 100 * m[i, j] / m[i].sum()})
     return pd.DataFrame(rows)
 
 
@@ -93,9 +93,9 @@ def components(m):
     """Gain, loss, persistence, net change and swap per class (Pontius, Shusas & McEachern 2004), km2."""
     keep, start, end = np.diag(m), m.sum(1), m.sum(0)
     gain, loss = end - keep, start - keep
-    return pd.DataFrame({"area_inicial": start, "area_final": end, "persistencia": keep, "ganho": gain, "perda": loss,
-                         "saldo": gain - loss, "troca": 2 * np.minimum(gain, loss), "mudanca_total": gain + loss},
-                        index=pd.Index(NAMES, name="classe"))
+    return pd.DataFrame({"area_start": start, "area_end": end, "persistence": keep, "gain": gain, "loss": loss,
+                         "net": gain - loss, "swap": 2 * np.minimum(gain, loss), "total_change": gain + loss},
+                        index=pd.Index(NAMES, name="class"))
 
 
 def intensity(m, years):
@@ -108,24 +108,24 @@ def intensity(m, years):
     gain, loss, total = end - keep, start - keep, m.sum()
     rate = 100 / years
     s = rate * (total - keep.sum()) / total
-    category = pd.DataFrame({"classe": NAMES, "intensidade_ganho": rate * gain / end,
-                             "intensidade_perda": rate * loss / start, "uniforme_S": s})
+    category = pd.DataFrame({"class": NAMES, "gain_intensity": rate * gain / end,
+                             "loss_intensity": rate * loss / start, "uniform_S": s})
     rows = []
     for n in range(K):
         w = rate * gain[n] / (total - start[n])
         for i in range(K):
             if i != n:
                 r = rate * m[i, n] / start[i]
-                rows.append({"para": NAMES[n], "de": NAMES[i], "km2": m[i, n], "intensidade_R": r,
-                             "uniforme_W": w, "razao_R_W": r / w})
+                rows.append({"to": NAMES[n], "from": NAMES[i], "km2": m[i, n], "intensity_R": r,
+                             "uniform_W": w, "ratio_R_W": r / w})
     return s, category, pd.DataFrame(rows)
 
 
 def original_codes(px, origin, target, first, last):
     """MapBiomas codes behind one grouped transition, km2 (code in the first and in the last year)."""
     w = (px["class"][first] == NAMES.index(origin)) & (px["class"][last] == NAMES.index(target))
-    t = pd.DataFrame({"codigo_inicial": px["code"][first][w], "codigo_final": px["code"][last][w], "km2": px["km2"][w]})
-    t = t.groupby(["codigo_inicial", "codigo_final"], as_index=False).km2.sum()
+    t = pd.DataFrame({"code_start": px["code"][first][w], "code_end": px["code"][last][w], "km2": px["km2"][w]})
+    t = t.groupby(["code_start", "code_end"], as_index=False).km2.sum()
     return t.assign(pct=100 * t.km2 / t.km2.sum()).sort_values("km2", ascending=False, ignore_index=True)
 
 
@@ -136,8 +136,8 @@ def trajectories(px):
     cube = np.bincount(key, px["km2"], K ** 3).reshape(K, K, K)
     rows = []
     for i, j, k in np.argwhere(cube > 0):
-        kind = ("estavel" if i == j == k else "vai_e_volta" if i == k else
-                "mudou_2000_2010" if j == k else "mudou_2010_2022" if i == j else "mudou_duas_vezes")
-        rows.append({"classe_2000": NAMES[i], "classe_2010": NAMES[j], "classe_2022": NAMES[k],
-                     "km2": cube[i, j, k], "tipo": kind})
+        kind = ("stable" if i == j == k else "back_and_forth" if i == k else
+                "changed_2000_2010" if j == k else "changed_2010_2022" if i == j else "changed_twice")
+        rows.append({"class_2000": NAMES[i], "class_2010": NAMES[j], "class_2022": NAMES[k],
+                     "km2": cube[i, j, k], "type": kind})
     return pd.DataFrame(rows).sort_values("km2", ascending=False, ignore_index=True)

@@ -20,20 +20,20 @@ PERIODS = ((2010, 2022), (2000, 2022), (2000, 2010))     # the third one only su
 FLOOR = 0.03
 PIXEL_KM2 = 900 / 1e6
 PD_LIMITS = (20.7, 158.9)
-PD_NAMES = ["sem_populacao", "<20,7", "20,7-158,9", ">=158,9"]
+PD_NAMES = ["no_population", "<20.7", "20.7-158.9", ">=158.9"]
 WINDOWS = {2000: range(1998, 2003), 2010: range(2008, 2013), 2022: range(2020, 2025)}
 FOREST, URBAN = 3, 24
-SCOPES = ("RMSP", "area_urbana_2022", "fora_da_area_urbana")
+SCOPES = ("SPMR", "urban_area_2022", "outside_urban_area")
 
 
 def load(folder):
     """One flat array per variable, for the pixels whose centre is inside the SPMR."""
-    bands = {"janela": "ndvi_window", "seca": "ndvi_dry"}
+    bands = {"window": "ndvi_window", "dry": "ndvi_dry"}
     grids = {}
     for y in T.YEARS:
         with rasterio.open(folder / f"ndvi_W{y}_local.tif") as d:
             transform, shape, crs = d.transform, d.shape, d.crs
-            for key, band in {**bands, "ano_unico": f"ndvi_{y}"}.items():
+            for key, band in {**bands, "single_year": f"ndvi_{y}"}.items():
                 a = d.read(d.descriptions.index(band) + 1)
                 grids[key, y] = np.where(a == d.nodata, np.nan, a / 1e4).astype("float32")
     grid = {"out_shape": shape, "transform": transform}
@@ -42,6 +42,7 @@ def load(folder):
     mun_id = rasterize(zip(mun.geometry, range(1, len(mun) + 1)), dtype="uint8", **grid)
     inside = mun_id > 0
     px = {"ndvi": {k: v[inside] for k, v in grids.items()}, "mun": mun_id[inside] - 1, "mun_names": mun.NM_MUN.tolist(),
+          "mun_codes": mun.CD_MUN.astype(str).tolist(),
           "urban_2022": rasterize(urban.geometry, dtype="uint8", **grid)[inside].astype(bool),
           "inside": inside, "transform": transform, "crs": crs}
 
@@ -74,33 +75,33 @@ def load(folder):
     return px
 
 
-def change(px, period, series="janela"):
+def change(px, period, series="window"):
     """NDVI change and the mask of valid pixels (NDVI in both windows, no water in either map)."""
     a, b = period
     delta = px["ndvi"][series, b] - px["ndvi"][series, a]
-    water = T.NAMES.index("agua")
+    water = T.NAMES.index("water")
     return delta, ~np.isnan(delta) & (px["class"][a] != water) & (px["class"][b] != water)
 
 
 def noise(px, delta, valid):
     """Spread of the change over pseudo-invariant pixels: all together and per original class."""
     rows, ref = [], valid & px["stable"]
-    groups = {"todas": ref, **{int(c): ref & (px["code"][2010] == c) for c in np.unique(px["code"][2010][ref])}}
+    groups = {"all": ref, **{int(c): ref & (px["code"][2010] == c) for c in np.unique(px["code"][2010][ref])}}
     for name, w in groups.items():
         x = delta[w].astype("float64")
         if len(x) >= 1000:
-            rows.append({"classe_mapbiomas": name, "pixels": len(x), "media": x.mean(), "sigma": x.std(ddof=1),
-                         "dois_sigma": 2 * x.std(ddof=1), "p2_5": np.percentile(x, 2.5), "p97_5": np.percentile(x, 97.5)})
+            rows.append({"mapbiomas_class": name, "pixels": len(x), "mean": x.mean(), "sigma": x.std(ddof=1),
+                         "two_sigma": 2 * x.std(ddof=1), "p2_5": np.percentile(x, 2.5), "p97_5": np.percentile(x, 97.5)})
     return pd.DataFrame(rows)
 
 
-def threshold(noise_table, group="todas", floor=FLOOR):
-    return max(float(noise_table.set_index("classe_mapbiomas").dois_sigma[group]), floor)
+def threshold(noise_table, group="all", floor=FLOOR):
+    return max(float(noise_table.set_index("mapbiomas_class").two_sigma[group]), floor)
 
 
 def scope_mask(px, scope):
-    return {"RMSP": np.ones(len(px["mun"]), bool), "area_urbana_2022": px["urban_2022"],
-            "fora_da_area_urbana": ~px["urban_2022"]}[scope]
+    return {"SPMR": np.ones(len(px["mun"]), bool), "urban_area_2022": px["urban_2022"],
+            "outside_urban_area": ~px["urban_2022"]}[scope]
 
 
 def summary(delta, where, limit, centre=0.0):
@@ -108,28 +109,28 @@ def summary(delta, where, limit, centre=0.0):
     x = delta[where].astype("float64")
     n, loss, gain = len(x), (x - centre < -limit).sum(), (x - centre > limit).sum()
     pct = 100 / n if n else np.nan
-    return {"area_valida": n * PIXEL_KM2, "perda": loss * PIXEL_KM2, "ganho": gain * PIXEL_KM2,
-            "saldo": (int(gain) - int(loss)) * PIXEL_KM2, "perda_pct": loss * pct, "ganho_pct": gain * pct,
-            "delta_medio": x.mean() if n else np.nan}
+    return {"valid_area": n * PIXEL_KM2, "loss": loss * PIXEL_KM2, "gain": gain * PIXEL_KM2,
+            "net": (int(gain) - int(loss)) * PIXEL_KM2, "loss_pct": loss * pct, "gain_pct": gain * pct,
+            "mean_change": x.mean() if n else np.nan}
 
 
 def sensitivity(px, period, noise_table):
     """Loss and gain per scope under other thresholds and other NDVI series."""
     delta, valid = change(px, period)
     main = threshold(noise_table)
-    centre = float(noise_table.set_index("classe_mapbiomas").media["todas"])
+    centre = float(noise_table.set_index("mapbiomas_class")["mean"]["all"])
     in_window = px["changed_in_window"][period[0]] | px["changed_in_window"][period[1]]
     other = {}
-    for s in ("seca", "ano_unico"):
+    for s in ("dry", "single_year"):
         d, v = change(px, period, s)
         other[s] = (d, v, threshold(noise(px, d, v)), 0.0)
-    cases = {"principal: maior entre 2 sigma e 0,03": (delta, valid, main, 0.0),
-             "só 2 sigma": (delta, valid, threshold(noise_table, floor=0), 0.0),
-             "só 0,03": (delta, valid, FLOOR, 0.0),
-             "2 sigma da floresta estável": (delta, valid, threshold(noise_table, FOREST), 0.0),
-             "2 sigma da cidade estável": (delta, valid, threshold(noise_table, URBAN), 0.0),
-             "descontando a média dos pixels estáveis": (delta, valid, main, centre),
-             "sem pixels que mudaram de classe na janela": (delta, valid & ~in_window, main, 0.0),
-             "NDVI da estação seca": other["seca"], "NDVI de um só ano": other["ano_unico"]}
-    return pd.DataFrame([{"teste": name, "recorte": s, "limiar": lim, **summary(d, v & scope_mask(px, s), lim, c)}
+    cases = {"main: larger of 2 sigma and 0.03": (delta, valid, main, 0.0),
+             "2 sigma only": (delta, valid, threshold(noise_table, floor=0), 0.0),
+             "0.03 only": (delta, valid, FLOOR, 0.0),
+             "2 sigma of stable forest": (delta, valid, threshold(noise_table, FOREST), 0.0),
+             "2 sigma of stable urban area": (delta, valid, threshold(noise_table, URBAN), 0.0),
+             "minus the mean of stable pixels": (delta, valid, main, centre),
+             "without pixels that changed class in the window": (delta, valid & ~in_window, main, 0.0),
+             "dry-season NDVI": other["dry"], "single-year NDVI": other["single_year"]}
+    return pd.DataFrame([{"test": name, "scope": s, "threshold": lim, **summary(d, v & scope_mask(px, s), lim, c)}
                          for name, (d, v, lim, c) in cases.items() for s in SCOPES])

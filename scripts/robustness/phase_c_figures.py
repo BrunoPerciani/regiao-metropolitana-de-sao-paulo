@@ -12,30 +12,15 @@ from rasterio.warp import Resampling, calculate_default_transform, reproject
 import phase_c_transitions as T
 
 INK, MUTED, OTHER = "#191919", "#666666", "#9a9a9a"
-COLORS = {"natural": "#008a17", "agropecuaria": "#f2a600", "urbana": "#ec4647",
-          "silvicultura": "#6a4ce2", "outras_nao_vegetadas": "#ee7fac", "agua": "#257de0"}
-UPPER = ["natural", "agropecuaria", "urbana"]                       # above the "other transitions" lane
-LOWER = ["silvicultura", "outras_nao_vegetadas", "agua"]            # below it
-OWN_BAND = "silvicultura"                                           # gains always drawn, whatever their size
-TEXT = {
-    "pt": {"natural": "Formação natural", "agropecuaria": "Agropecuária", "urbana": "Área urbanizada",
-           "silvicultura": "Silvicultura", "outras_nao_vegetadas": "Outras não vegetadas", "agua": "Água",
-           "other": "Outras transições", "unit": "km²",
-           "map": ["Formação natural → agropecuária", "Agropecuária → formação natural",
-                   "Expansão urbana (qualquer origem)", "Expansão da silvicultura (qualquer origem)",
-                   "Outras transições", "Urbanizada nas duas datas"]},
-    "en": {"natural": "Natural formations", "agropecuaria": "Agriculture and pasture", "urbana": "Urban area",
-           "silvicultura": "Forest plantation", "outras_nao_vegetadas": "Other non-vegetated", "agua": "Water",
-           "other": "Other transitions", "unit": "km²",
-           "map": ["Natural → agriculture and pasture", "Agriculture and pasture → natural",
-                   "Urban expansion (any origin)", "Forest plantation expansion (any origin)",
-                   "Other transitions", "Urban on both dates"]},
-}
-
-
-def number(x, lang, nd=0):
-    s = f"{x:,.{nd}f}"
-    return s.replace(",", "X").replace(".", ",").replace("X", ".") if lang == "pt" else s
+COLORS = {"natural": "#008a17", "farming": "#f2a600", "urban": "#ec4647",
+          "forest_plantation": "#6a4ce2", "other_non_vegetated": "#ee7fac", "water": "#257de0"}
+UPPER = ["natural", "farming", "urban"]                       # above the "other transitions" lane
+LOWER = ["forest_plantation", "other_non_vegetated", "water"]            # below it
+OWN_BAND = "forest_plantation"                                           # gains always drawn, whatever their size
+LABELS = {"natural": "Natural vegetation", "farming": "Farming", "urban": "Urban area", "forest_plantation": "Forest plantation",
+          "other_non_vegetated": "Other non-vegetated", "water": "Water"}
+MAP_LABELS = ["Natural vegetation → farming", "Farming → natural vegetation", "Urban expansion (any origin)",
+              "Forest plantation expansion (any origin)", "Other transitions", "Urban area on both dates"]
 
 
 def _band(ax, x0, x1, a0, a1, h, **kw):
@@ -82,12 +67,12 @@ def _layout(side, top, upper):
     return pos
 
 
-def sankey(m1, m2, lang="pt", min_share=0.01):
+def sankey(m1, m2, min_share=0.01):
     """Sankey 2000-2010-2022. Persistence is exactly horizontal; transitions below `min_share` of the
     area go through one grey lane, except the gains of forest plantation, shown in their own colour
     and labelled with their sum. Heights are proportional to km2 and flows take the colour of the
     class they turn into. Returns the figure and the flows drawn."""
-    tx, total = TEXT[lang], m1.sum()
+    total = m1.sum()
     threshold = min_share * total
     gap, small_gap, lane = 230, 250, 760
     years, xs, w = T.YEARS, (0.0, 1.0, 2.0), 0.035
@@ -131,26 +116,26 @@ def sankey(m1, m2, lang="pt", min_share=0.01):
             _band(ax, centre + half, x1, yb, b[c]["other"], dst[c]["other"], fc=OTHER, alpha=0.6, zorder=2)
             ya, yb = ya + src[c]["other"], yb + dst[c]["other"]
         ax.add_patch(Rectangle((centre - half, y_lane), 2 * half, grouped, fc=OTHER, alpha=0.6, lw=0, zorder=2))
-        ax.text(centre - 0.07, y_lane + grouped + 45, f"{tx['other']}: {number(grouped, lang)} {tx['unit']}",
+        ax.text(centre - 0.07, y_lane + grouped + 45, f"Other transitions: {grouped:,.0f} km²",
                 ha="center", va="top", fontsize=9, color=INK, zorder=6,
                 bbox={"fc": "white", "ec": "none", "pad": 0.8, "alpha": 0.9})
-        drawn.append({"periodo": f"{years[p]}-{years[p + 1]}", "de": "outras_transicoes", "para": "outras_transicoes",
+        drawn.append({"period": f"{years[p]}-{years[p + 1]}", "from": "other_transitions", "to": "other_transitions",
                       "km2": grouped})
         for c in COLORS:
             for d, v in {**src[c]["up"], **src[c]["down"]}.items():
                 _band(ax, x0, x1, a[c][d], b[d][c], v, fc=COLORS[d], alpha=0.85, zorder=3)
-                drawn.append({"periodo": f"{years[p]}-{years[p + 1]}", "de": c, "para": d, "km2": v})
+                drawn.append({"period": f"{years[p]}-{years[p + 1]}", "from": c, "to": d, "km2": v})
                 if d == OWN_BAND:
                     continue
-                f = 0.30 if d == "agropecuaria" else 0.72             # label near the origin or the destination
+                f = 0.30 if d == "farming" else 0.72             # label near the origin or the destination
                 t = np.linspace(0, 1, 200)
                 bx = x0 + (x1 - x0) * (1.5 * t * (1 - t) ** 2 + 1.5 * t ** 2 * (1 - t) + t ** 3)
                 by = a[c][d] + (b[d][c] - a[c][d]) * (3 * t ** 2 * (1 - t) + t ** 3)
                 k = np.argmin(abs(bx - (x0 + f * (x1 - x0))))
-                ax.text(bx[k], by[k] + v / 2, number(v, lang), ha="center", va="center", fontsize=9.5, color=INK,
+                ax.text(bx[k], by[k] + v / 2, f"{v:,.0f}", ha="center", va="center", fontsize=9.5, color=INK,
                         zorder=6, bbox={"fc": "white", "ec": "none", "pad": 1.6, "alpha": 0.9})
         gains = {**dst[OWN_BAND]["up"], **dst[OWN_BAND]["down"]}
-        ax.text(x1 - 0.075, b[OWN_BAND][next(iter(gains))] - 25, f"+{number(sum(gains.values()), lang)}", ha="right",
+        ax.text(x1 - 0.075, b[OWN_BAND][next(iter(gains))] - 25, f"+{sum(gains.values()):,.0f}", ha="right",
                 va="center", fontsize=9.5, color=INK, zorder=6,
                 bbox={"fc": "white", "ec": "none", "pad": 1.6, "alpha": 0.9})
 
@@ -160,15 +145,15 @@ def sankey(m1, m2, lang="pt", min_share=0.01):
             v = area[k][T.NAMES.index(c)]
             ax.add_patch(Rectangle((x - w, tops[c][k]), 2 * w, v, fc=COLORS[c], lw=0, zorder=5))
             mid = tops[c][k] + v / 2
-            value = f"{number(v, lang)} {tx['unit']} ({number(100 * v / total, lang, 1)}%)"
+            value = f"{v:,.0f} km² ({100 * v / total:.1f}%)"
             if k == 1:
                 inside = c in UPPER
-                ax.text(x, mid if inside else tops[c][k] - 15, number(v, lang), ha="center",
+                ax.text(x, mid if inside else tops[c][k] - 15, f"{v:,.0f}", ha="center",
                         va="center" if inside else "bottom", fontsize=9, zorder=7, color=INK,
                         bbox={"fc": "white", "ec": "none", "pad": 1.4, "alpha": 0.9} if inside else None)
             else:
                 ha, dx = ("right", -w - 0.02) if k == 0 else ("left", w + 0.02)
-                ax.text(x + dx, mid, f"{tx[c]}\n{value}" if c in UPPER else f"{tx[c]}: {value}", ha=ha, va="center", fontsize=9.5, color=INK, linespacing=1.2)
+                ax.text(x + dx, mid, f"{LABELS[c]}\n{value}" if c in UPPER else f"{LABELS[c]}: {value}", ha=ha, va="center", fontsize=9.5, color=INK, linespacing=1.2)
     ax.set_xlim(-0.8, 2.8)
     ax.set_ylim(bottom, -420)
     ax.axis("off")
@@ -176,10 +161,10 @@ def sankey(m1, m2, lang="pt", min_share=0.01):
     return fig, drawn
 
 
-def change_map(px, folder, lang="pt", resolution=60):
+def change_map(px, folder, resolution=60):
     """Two panels (2000-2010 and 2010-2022) with the main transitions, in UTM 23S (EPSG:31983)."""
-    tx, idx = TEXT[lang], {n: i for i, n in enumerate(T.NAMES)}
-    colors = [COLORS["agropecuaria"], COLORS["natural"], COLORS["urbana"], COLORS["silvicultura"], "#6b6b6b", "#dcdcdc"]
+    idx = {n: i for i, n in enumerate(T.NAMES)}
+    colors = [COLORS["farming"], COLORS["natural"], COLORS["urban"], COLORS["forest_plantation"], "#6b6b6b", "#dcdcdc"]
     mun = gpd.read_file(folder / "municipalities_2022.gpkg").to_crs(31983)
     h, w = px["inside"].shape
     b = (px["transform"].c, px["transform"].f + h * px["transform"].e,
@@ -190,7 +175,7 @@ def change_map(px, folder, lang="pt", resolution=60):
     fig, axes = plt.subplots(1, 2, figsize=(13, 5.1), facecolor="white")
     for ax, (first, last) in zip(axes, T.PERIODS):
         a, z = px["class"][first], px["class"][last]
-        nat, agr, urb, silv = (idx[n] for n in ("natural", "agropecuaria", "urbana", "silvicultura"))
+        nat, agr, urb, silv = (idx[n] for n in ("natural", "farming", "urban", "forest_plantation"))
         code = np.select([(a == urb) & (z == urb), a == z, (a == nat) & (z == agr), (a == agr) & (z == nat), z == urb,
                           z == silv], [6, 0, 1, 2, 3, 4], 5).astype("uint8")
         grid, out = np.zeros((h, w), "uint8"), np.zeros((th, tw), "uint8")
@@ -209,7 +194,7 @@ def change_map(px, folder, lang="pt", resolution=60):
         x, y = extent[0] + 6, extent[3] - 12
         ax.annotate("", (x, y + 9), (x, y), arrowprops={"arrowstyle": "-|>", "color": INK})
         ax.text(x, y - 0.5, "N", ha="center", va="top", fontsize=11, color=INK)
-    fig.legend(handles=[Patch(fc=c, label=l) for c, l in zip(colors, tx["map"])], loc="lower center", ncol=3,
+    fig.legend(handles=[Patch(fc=c, label=l) for c, l in zip(colors, MAP_LABELS)], loc="lower center", ncol=3,
                frameon=False, fontsize=10)
     fig.subplots_adjust(0.01, 0.13, 0.99, 0.94, wspace=0.02)
     return fig
