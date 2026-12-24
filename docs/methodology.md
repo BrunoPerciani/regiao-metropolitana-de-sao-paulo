@@ -142,7 +142,7 @@ Details and the run log: [`scripts/gee/README.md`](../scripts/gee/README.md).
 Input: `cells_long.parquet` (release data-v2.0). Base: 200 m cells that are at least 50% urban
 (MapBiomas class 24, in both years), with population and at least 50% valid stable pixels.
 **Density classes:** < 20.7, 20.7–158.9 and ≥ 158.9 inhab/ha, the breaks estimated on the grid that
-are common to 2010 and 2022 (notebook `05_escolha_das_classes`). They replace the 47/95 limits used in the GEOINFO 2026 and
+are common to 2010 and 2022 (notebook `05_choice_of_classes`). They replace the 47/95 limits used in the GEOINFO 2026 and
 SBSR 2027 papers (steps 5–8 above, release data-v1.1), which do not appear as breaks in the grid
 data. The IBGE Urbanized Areas mask (2022) and the 47/95 classes are kept as sensitivity tests.
 The fixed urban area used in the land-cover change analyses (Phase C) is the IBGE Urbanized Areas
@@ -151,8 +151,19 @@ The steps are correlations by density class, tertile and DEGURBA stratum, with
 p-values corrected for spatial autocorrelation (Dutilleul); a search for thresholds (segmented
 regression with block bootstrap, GAM); Moran's I of the residuals and spatial error and lag
 models; and sensitivity tests (urban cut-off, valid pixels, NDVI variant, mask source, 1 km).
-Results and open points: [`results/reanalysis/phase_a/resumo.md`](../results/reanalysis/phase_a/resumo.md)
-(in Portuguese). They are preliminary until the journal manuscript is closed.
+Results and open points: [`results/reanalysis/phase_a/summary.md`](../results/reanalysis/phase_a/summary.md)
+and [`summary_A5.md`](../results/reanalysis/phase_a/summary_A5.md). They are preliminary until the
+journal manuscript is closed.
+
+**Phase A, steps 6 and 7 (cuts and 2022 priority map)** → notebooks
+[`06_city_and_countryside`](../notebooks/phase_a/06_city_and_countryside.ipynb) and
+[`07_priority_map_2022`](../notebooks/phase_a/07_priority_map_2022.ipynb). The same method is run
+on 200 m cells in three cuts: the whole SPMR, the urban area (at least 50% of the cell in MapBiomas
+class 24 of the year) and the land outside it. The 2022 priority map adds a fourth level, priority 4
+(PD ≥ 158.9 inhab/ha and NDVI < 0.3); NDVI 0.2 and PD tertiles are sensitivity tests. Results by
+municipality (share of area and population in priority) and a robustness map:
+[`summary_A6.md`](../results/reanalysis/phase_a/summary_A6.md). `scripts/priority_map.py` stays as
+used in the published papers (47/95, three levels).
 
 **Phase C, step 1 (land-cover transitions), run on 24 December 2026** →
 [`scripts/robustness/phase_c_*.py`](../scripts/robustness) and
@@ -162,7 +173,27 @@ by pixel for 2000–2010 and 2010–2022 over the whole SPMR (7,946.92 km²): tr
 losses and swaps, intensity analysis, trajectories 2000–2010–2022, results per municipality and a
 Sankey diagram. Silviculture is kept apart from native vegetation, which the published papers grouped
 together. Results and cautions (MapBiomas mosaic class 21, back-and-forth changes):
-[`results/reanalysis/phase_c/resumo.md`](../results/reanalysis/phase_c/resumo.md) (in Portuguese).
+[`results/reanalysis/phase_c/summary_C1.md`](../results/reanalysis/phase_c/summary_C1.md).
+
+**Phase C, steps 2 and 3 (NDVI change and hot spots), 24 December 2026; preliminary, under review** →
+notebooks [`02_ndvi_change`](../notebooks/phase_c/02_ndvi_change.ipynb) and
+[`03_loss_hotspots`](../notebooks/phase_c/03_loss_hotspots.ipynb). C2 compares the harmonized mean
+NDVI of the 5-year windows at 30 m and counts only changes larger than the greater of 2σ of
+pseudo-invariant pixels and 0.03 (±0.109 for 2010–2022, ±0.145 for 2000–2022); water pixels in either
+year are left out. Results are given for the whole SPMR, the IBGE Urbanized Area 2022 and the land
+outside it: [`summary_C2.md`](../results/reanalysis/phase_c/summary_C2.md). C3 applies Getis-Ord
+Gi\* to the mean NDVI change of the 200 m cells (1 km neighbourhood, two-sided test at 5% with FDR
+correction). The main result is the core of loss hot spots common to every neighbourhood radius
+from 400 m to 3 km (`C3_common_core.csv`); the 1 km radius is reported beside it. Shares are of the
+valid area (7,672.3 km² in the SPMR), not of the whole 7,946.95 km². A kernel density of the losses
+(2 km radius) is only a visual complement:
+[`summary_C3.md`](../results/reanalysis/phase_c/summary_C3.md).
+
+**Reading for urban management** → notebook
+[`04_planning_view`](../notebooks/phase_c/04_planning_view.ipynb). It arranges C1, C2 and the 2022
+priority map by the questions of a planner (priority × NDVI change, what was behind the loss, results
+per municipality), with no new method, data or threshold:
+[`summary_planning.md`](../results/reanalysis/phase_c/summary_planning.md).
 
 ## Software
 

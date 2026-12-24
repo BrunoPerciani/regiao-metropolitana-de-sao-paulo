@@ -140,11 +140,18 @@ What is in this repository ([`data/README.md`](data/README.md) describes every c
   the table per grid cell are in release data-v2.0.
 - **Re-analysis, Phase A** (`results/reanalysis/phase_a/`): correlations, thresholds, spatial
   autocorrelation and sensitivity tests on the IBGE grid, with density classes estimated from the
-  data (20.7 and 158.9 inhab/ha) and MapBiomas class 24 as urban mask; summary in Portuguese
-  (`resumo.md`). Preliminary; the published results above are unchanged.
+  data (20.7 and 158.9 inhab/ha) and MapBiomas class 24 as urban mask (`summary.md`, `summary_A5.md`);
+  three cuts (whole SPMR, urban area, outside it) and the 2022 priority map with priority 4
+  (PD ≥ 158.9 inhab/ha and NDVI < 0.3), with ranking, concentration curve, robustness map and a sheet
+  per municipality (`summary_A6.md`). Preliminary; the published results above are unchanged.
 - **Re-analysis, Phase C1** (`results/reanalysis/phase_c/`): MapBiomas Collection 11 land-cover
   transitions 2000–2010–2022 in six classes (matrices, intensity analysis, municipalities, Sankey),
-  with a summary in Portuguese (`resumo.md`). Preliminary.
+  summary in `summary_C1.md`. Preliminary.
+- **Re-analysis, Phase C2 and C3** (`results/reanalysis/phase_c/`): NDVI change 2000–2022 and
+  2010–2022 above the noise of the harmonized series (`summary_C2.md`), hot spots of NDVI loss and
+  gain with Getis-Ord Gi\* and a kernel map of the losses (`summary_C3.md`), and a reading for urban
+  management that crosses the 2022 priority map with the NDVI change (`summary_planning.md`).
+  Preliminary, still under review by the author.
 
 ### Full rasters
 
@@ -153,6 +160,8 @@ are larger than GitHub allows in a repository. They are published as files attac
 repository's [Releases](https://github.com/BrunoPerciani/regiao-metropolitana-de-sao-paulo/releases)
 (GeoTIFF, EPSG:31983), with a description of each file and SHA-256 checksums:
 
+- **data-v2.1** (re-analysis, English column names): the table per grid cell (`cells_long`) and the
+  IBGE cell polygons with column and class names in English; values identical to data-v2.0.
 - **data-v2.0** (re-analysis for the journal version, in progress): harmonized Landsat NDVI for the
   windows 1998–2002, 2008–2012 and 2020–2024, MapBiomas Collection 11 (1998–2024), the table per
   IBGE grid cell and window, and the IBGE cell polygons and Urbanized Areas.

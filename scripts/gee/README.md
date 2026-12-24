@@ -30,7 +30,7 @@ python scripts/gee/build_cell_table.py --gee gee_exports --ibge ibge_rmsp --out 
 ```
 
 NDVI bands are integers: divide by 10,000. No data is −32768. In the cell table, water pixels (MapBiomas
-water classes in the map year) are left out of the NDVI and count as not valid; `frac_agua` keeps
+water classes in the map year) are left out of the NDVI and count as not valid; `frac_water` keeps
 their share.
 
 ## Run log (Earth Engine, 23 Dec 2026)
@@ -115,3 +115,28 @@ effect per cell was not tested.
 The 2010 grid holds fewer people than the census: IBGE states that records without location are
 not represented in it, and that part of the 2010 population was allocated by disaggregation
 instead of address (IBGE 2016, *Grade Estatística*).
+
+## Column names (since 24 Dec 2026)
+
+The outputs use English names. Release data-v2.0 has the earlier Portuguese names; data-v2.1 has the
+English ones, with the same values.
+
+| Earlier (data-v2.0) | Now | Earlier (data-v2.0) | Now |
+|---|---|---|---|
+| `janela` | `window` | `ndvi_mediana_janela` | `ndvi_window_median` |
+| `tamanho_celula` | `cell_size_m` | `ndvi_ano_unico` | `ndvi_single_year` |
+| `frac_rmsp` | `frac_spmr` | `frac_mudanca` | `frac_change` |
+| `dp_hab_ha` | `pd_inhab_ha` | `frac_silvicultura` | `frac_forest_plantation` |
+| `classe_degurba` | `degurba_class` | `frac_agropecuaria` | `frac_farming` |
+| `frac_area_urbanizada_<year>` | `frac_urbanized_area_<year>` | `frac_urbana` | `frac_urban` |
+| `ndvi_media` | `ndvi_mean` | `frac_agua` | `frac_water` |
+| `n_pixels_validos` | `n_valid_pixels` | `frac_outras_nao_vegetadas` | `frac_other_non_vegetated` |
+| `ndvi_media_com_agua` | `ndvi_mean_with_water` | `flag_mudanca` | `change_flag` |
+| `frac_validos` | `frac_valid` | `excluir_menos_50pct` | `exclude_below_50pct` |
+| `ndvi_media_estavel` | `ndvi_mean_stable` | `dentro_area_urbanizada` | `inside_urbanized_area` |
+| `frac_validos_estavel` | `frac_valid_stable` | `recorte`, `periodo`, `de`, `para` | `scope`, `period`, `from`, `to` |
+| `ndvi_seca` | `ndvi_dry` | `pct_recorte`, `pct_origem` | `pct_scope`, `pct_from` |
+| `frac_validos_seca` | `frac_valid_dry` | `RMSP`, `area_urbana_2022` | `SPMR`, `urban_area_2022` |
+
+Classes: `natural`, `forest_plantation` (silvicultura), `farming` (agropecuária), `urban`, `water`,
+`other_non_vegetated`; `not_observed` for pixels outside the MapBiomas data.
