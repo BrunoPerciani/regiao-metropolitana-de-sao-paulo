@@ -1,0 +1,38 @@
+{
+  "W2000": {
+    "cells": 135569,
+    "cells_below_50pct": 3176,
+    "class_fractions_sum_min": 0.9607,
+    "cells_below_50pct_because_of_water": 3173,
+    "changed_pixels_pct": 9.27
+  },
+  "W2010": {
+    "cells": 135569,
+    "cells_below_50pct": 3176,
+    "class_fractions_sum_min": 0.9607,
+    "cells_below_50pct_because_of_water": 3173,
+    "changed_pixels_pct": 7.68
+  },
+  "W2022": {
+    "cells": 143209,
+    "cells_below_50pct": 3335,
+    "class_fractions_sum_min": 0.9607,
+    "cells_below_50pct_because_of_water": 3334,
+    "changed_pixels_pct": 6.57
+  },
+  "transitions_km2": {
+    "RMSP": {
+      "2000-2010": 7946.92,
+      "2010-2022": 7946.92
+    },
+    "area_urbana_2022": {
+      "2000-2010": 2227.71,
+      "2010-2022": 2227.71
+    }
+  },
+  "expected_km2": {
+    "area_rmsp_km2": 7946.95,
+    "urban_mask_2019_km2": 2161.72,
+    "urban_mask_2022_km2": 2227.41
+  }
+}

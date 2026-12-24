@@ -113,6 +113,31 @@ every pixel that has a code in both gets the same code; the script assigns a cod
 pixels (0.05%) at the edge of the NDVI data, 13 of them high priority. The GEOINFO 2026 map (Figure 6) was made with the earlier
 2022 population density layer (data-v1.0).
 
+## 9. Re-analysis for the journal version (in progress) → [`scripts/gee/`](../scripts/gee)
+
+Steps 1–8 describe the published papers. For the journal version the method is being revised
+(population on the IBGE Statistical Grid, harmonized NDVI, MapBiomas Collection 11, urban mask from
+the IBGE Urbanized Areas). Phase B, the data extraction, was run on 23 December 2026:
+
+1. **NDVI.** Landsat-5, 7, 8 and 9 Collection 2 surface reflectance in Google Earth Engine, five-year windows 1998–2002,
+   2008–2012 and 2020–2024 (centred on 2000, 2010 and 2022). Landsat-5/7 red and NIR are
+   harmonized to Landsat-8/9 with coefficients fitted locally on Landsat-7 × Landsat-8 pairs 8 days
+   apart on the same path/row, 2013–2016 (OLS; red −0.00139 + 0.94126x, NIR −0.00172 + 1.03858x;
+   [`coefficients.csv`](../results/reanalysis/phase_b/harmonization/coefficients.csv)).
+   Versions without correction and with the Roy et al. (2016) coefficients are kept for comparison.
+   The same coefficients are applied to Landsat-5 TM. A Landsat-5 × Landsat-7 test (pairs 8 days
+   apart) showed that, after harmonization, TM reads forest 0.032–0.036 lower than ETM+ and urban
+   land 0.007–0.008 higher; Landsat-5 was kept and this difference is reported as a limitation.
+2. **Land cover.** MapBiomas Collection 11, 1998–2024; transitions 2000–2010 and 2010–2022 in
+   [`transitions.csv`](../results/reanalysis/phase_b/transitions.csv).
+3. **Table per grid cell.** For each IBGE cell ([`data/census/grid/`](../data/census/grid)) and
+   window: mean NDVI without water pixels, share of valid pixels, land-cover fractions and change
+   flag. Cells with fewer than 50% valid pixels are flagged for exclusion (2.3% of the cells, almost
+   all water). Checks in [`checks.json`](../results/reanalysis/phase_b/checks.json).
+
+The analyses on this table (correlation by density class, scale test at 1 km, urban mask) have not
+been run yet. Details and the run log: [`scripts/gee/README.md`](../scripts/gee/README.md).
+
 ## Software
 
 QGIS (processing and maps); Python with pandas, NumPy, SciPy, scikit-learn, Matplotlib and
