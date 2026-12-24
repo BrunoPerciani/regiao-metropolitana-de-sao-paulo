@@ -142,7 +142,7 @@ Details and the run log: [`scripts/gee/README.md`](../scripts/gee/README.md).
 Input: `cells_long.parquet` (release data-v2.0). Base: 200 m cells that are at least 50% urban
 (MapBiomas class 24, in both years), with population and at least 50% valid stable pixels.
 **Density classes:** < 20.7, 20.7–158.9 and ≥ 158.9 inhab/ha, the breaks estimated on the grid that
-are common to 2010 and 2022 (step 5). They replace the 47/95 limits used in the GEOINFO 2026 and
+are common to 2010 and 2022 (notebook `05_escolha_das_classes`). They replace the 47/95 limits used in the GEOINFO 2026 and
 SBSR 2027 papers (steps 5–8 above, release data-v1.1), which do not appear as breaks in the grid
 data. The IBGE Urbanized Areas mask (2022) and the 47/95 classes are kept as sensitivity tests.
 The fixed urban area used in the land-cover change analyses (Phase C) is the IBGE Urbanized Areas
