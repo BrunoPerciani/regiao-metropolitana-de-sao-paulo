@@ -6,11 +6,15 @@
  * Run, then start the exports in the "Tasks" tab. Files go to Google Drive, folder DRIVE_FOLDER.
  *
  *   STEP 0  inventory   scenes per sensor and window, native pixel grid, MapBiomas versions
- *   STEP 1  pairs       Landsat-7 x Landsat-8 pixel pairs (2013-2016, up to 1 day apart)
+ *   STEP 1  pairs       Landsat-7 x Landsat-8 pixel pairs (2013-2016, 8 days apart, same path/row)
  *                       -> run fit_harmonization.py and copy its red/nir values to LOCAL below
  *   STEP 2  ndvi        annual and window NDVI (HARMONIZATION = 'local' is the main result;
  *                       'roy' and 'none' export the window mean only, for comparison)
  *   STEP 3  mapbiomas   annual land-cover classes, 1998-2024, on the native MapBiomas grid
+ *   STEP 5  pairsTM     test: Landsat-5 x Landsat-7 pairs 8 days apart (1999-2002 and 2008-2011), to
+ *                       check the assumption that TM and ETM+ are equivalent
+ *   STEP 4  pairs1day   design discarded on 23 Dec 2026: pairs up to 1 day apart, which exist only
+ *                       in the overlap of paths 218 and 219 (east, 10% of the area, no urban land)
  *
  * No boundary or census layer is uploaded: statistics per IBGE grid cell are computed
  * afterwards by build_cell_table.py, with the exact fraction of each pixel inside the cell.
@@ -22,7 +26,7 @@ var HARMONIZATION = 'local';            // STEP 2: 'local', 'roy' or 'none'
 var DRIVE_FOLDER = 'GEE_RMSP_FaseB';
 
 // OLI = intercept + slope * (TM or ETM+), surface reflectance, ordinary least squares.
-var LOCAL = {red: null, nir: null};     // [intercept, slope], from fit_harmonization.py
+var LOCAL = {red: [-0.00139, 0.94126], nir: [-0.00172, 1.03858]};   // from fit_harmonization.py
 var ROY = {red: [0.0061, 0.9047], nir: [0.0412, 0.8462]};   // Roy et al. (2016), Table 2
 
 var MIN_OBS = 3;                        // valid observations per year
@@ -211,7 +215,7 @@ function ndviOf(sensor, coef) {
       sr = sr.multiply(ee.Image.constant([coef.red[1], coef.nir[1]]))
         .add(ee.Image.constant([coef.red[0], coef.nir[0]]));
     }
-    return sr.normalizedDifference(['nir', 'red']).rename('ndvi')
+    return sr.normalizedDifference(['nir', 'red']).rename('ndvi').toFloat()
       .set('system:time_start', img.get('system:time_start'));
   };
 }
@@ -267,7 +271,7 @@ function sameClass(first, last) {       // 1 where the class never changed
 // ---------------------------------------------------------------- exports
 function exportImage(img, name, nodata) {
   Export.image.toDrive({
-    image: img.unmask(nodata).clip(AOI), description: name, fileNamePrefix: name, folder: DRIVE_FOLDER,
+    image: img.clip(AOI).unmask(nodata, false), description: name, fileNamePrefix: name, folder: DRIVE_FOLDER,
     region: AOI, crs: CRS, crsTransform: TRANSFORM, maxPixels: 1e10,
     formatOptions: {noData: nodata}
   });
@@ -303,7 +307,7 @@ function inventory() {
   });
   exportTable(rows, 'scenes', ['period', 'sensor', 'scene', 'date', 'path', 'row', 'cloud_cover',
     'utm_zone', 'processing_software']);
-  print('Native Landsat grid (origin must be 15 mod 30)',
+  print('Native Landsat grid (origin mod 30: x = 15; y = 15 in zone 23N or 25 in zone 23S)',
     scenes('L8', '2022-01-01', '2023-01-01').first().select('SR_B4').projection());
   print('MapBiomas collections in the catalogue',
     ee.ImageCollection(MAPBIOMAS).aggregate_histogram('collection_id'));
@@ -315,38 +319,40 @@ function inventory() {
 }
 
 // ---------------------------------------------------------------- STEP 1
+// Same path/row, 8 days before and after: same view geometry, and the whole SPMR is covered.
+// Random points where the MapBiomas class did not change in 2013-2016.
 function pairs() {
-  var l7 = scenes('L7', '2013-01-01', '2017-01-02').map(reflectance('L7'));
-  var l8 = scenes('L8', '2013-01-01', '2017-01-01').map(reflectance('L8'));
-  var stable = sameClass(2013, 2016);
-  var invariant = sameClass(LULC_YEARS[0], LULC_YEARS[1]).unmask(0).rename('invariant');
-  var extra = lulc(2015, 2015).rename('class').addBands(invariant);
-  var days = l8.aggregate_array('system:time_start')
-    .map(function (t) { return ee.Date(t).format('YYYY-MM-dd'); }).distinct();
-
-  var samples = ee.FeatureCollection([-1, 0, 1].map(function (offset) {
-    var dated = ee.FeatureCollection(days.map(function (d) {
-      var day8 = ee.Date(d);
-      var day7 = day8.advance(offset, 'day');
-      return ee.Feature(null, {
-        d8: d, d7: day7.format('YYYY-MM-dd'),
-        n7: l7.filterDate(day7, day7.advance(1, 'day')).size()
+  var grid = ee.Projection(CRS, TRANSFORM);
+  var points = lulc(2015, 2015).rename('class').updateMask(sameClass(2013, 2016))
+    .addBands(sameClass(LULC_YEARS[0], LULC_YEARS[1]).unmask(0).rename('invariant'))
+    .sampleRegions({
+      collection: ee.FeatureCollection.randomPoints(AOI, 4500, 2026),
+      scale: 30, projection: grid, geometries: true
+    });
+  var l7 = scenes('L7', '2013-01-01', '2017-01-10');
+  var l8 = scenes('L8', '2013-01-01', '2017-01-01').filter(ee.Filter.inList('WRS_PATH', [218, 219]));
+  var empty = ee.Image.constant([0, 0]).toFloat().rename(['red', 'nir']).selfMask();
+  var samples = ee.FeatureCollection([-8, 8].map(function (offset) {
+    return ee.FeatureCollection(l8.map(function (img8) {
+      var day7 = img8.date().advance(offset, 'day');
+      var same = l7.filter(ee.Filter.eq('WRS_PATH', img8.get('WRS_PATH')))
+        .filter(ee.Filter.eq('WRS_ROW', img8.get('WRS_ROW')))
+        .filterDate(day7.advance(-1, 'day'), day7.advance(1, 'day'))
+        .map(reflectance('L7')).map(function (i) { return ee.Image(i).toFloat(); });
+      var img = same.merge(ee.ImageCollection([empty])).mosaic().rename(['red7', 'nir7'])
+        .addBands(ee.Image(reflectance('L8')(img8)).toFloat().rename(['red8', 'nir8']))
+        .multiply(10000).round().toInt16();          // reflectance x 10,000
+      return img.sampleRegions({
+        collection: points.filterBounds(img8.geometry()), scale: 30, projection: grid,
+        properties: ['class', 'invariant'], geometries: false
+      }).map(function (f) {
+        return f.set({off: offset, date_l8: img8.date().format('YYYYMMdd'),
+          path: img8.get('WRS_PATH'), row: img8.get('WRS_ROW')});
       });
-    })).filter(ee.Filter.gt('n7', 0));
-    return dated.map(function (f) {
-      var day8 = ee.Date(f.get('d8'));
-      var day7 = ee.Date(f.get('d7'));
-      var img = l7.filterDate(day7, day7.advance(1, 'day')).mosaic().rename(['red7', 'nir7'])
-        .addBands(l8.filterDate(day8, day8.advance(1, 'day')).mosaic().rename(['red8', 'nir8']))
-        .updateMask(stable).addBands(extra);
-      return img.sample({
-        region: AOI, projection: ee.Projection(CRS, TRANSFORM), numPixels: 50000, seed: 2026,
-        dropNulls: true, tileScale: 4
-      }).map(function (s) { return s.set({date_l7: f.get('d7'), date_l8: f.get('d8')}); });
-    }).flatten();
+    })).flatten();
   })).flatten();
-  exportTable(samples, 'pairs_l7_l8_2013_2016',
-    ['date_l7', 'date_l8', 'red7', 'nir7', 'red8', 'nir8', 'class', 'invariant']);
+  exportTable(samples, 'pairs_l7_l8_8days_2013_2016',
+    ['off', 'date_l8', 'path', 'row', 'red7', 'nir7', 'red8', 'nir8', 'class', 'invariant']);
 }
 
 // ---------------------------------------------------------------- STEP 2
@@ -403,4 +409,77 @@ function exportMapbiomas() {
     });
 }
 
-[inventory, pairs, ndvi, exportMapbiomas][STEP]();
+// ---------------------------------------------------------------- STEP 4 (discarded design, kept for the record)
+function pairs1day() {
+  var l7 = scenes('L7', '2013-01-01', '2017-01-02').map(reflectance('L7'));
+  var l8 = scenes('L8', '2013-01-01', '2017-01-01').map(reflectance('L8'));
+  var stable = sameClass(2013, 2016);
+  var invariant = sameClass(LULC_YEARS[0], LULC_YEARS[1]).unmask(0).rename('invariant');
+  var extra = lulc(2015, 2015).rename('class').addBands(invariant);
+  var days = l8.aggregate_array('system:time_start')
+    .map(function (t) { return ee.Date(t).format('YYYY-MM-dd'); }).distinct();
+
+  var samples = ee.FeatureCollection([-1, 0, 1].map(function (offset) {
+    var dated = ee.FeatureCollection(days.map(function (d) {
+      var day8 = ee.Date(d);
+      var day7 = day8.advance(offset, 'day');
+      return ee.Feature(null, {
+        d8: d, d7: day7.format('YYYY-MM-dd'),
+        n7: l7.filterDate(day7, day7.advance(1, 'day')).size()
+      });
+    })).filter(ee.Filter.gt('n7', 0));
+    return dated.map(function (f) {
+      var day8 = ee.Date(f.get('d8'));
+      var day7 = ee.Date(f.get('d7'));
+      var img = l7.filterDate(day7, day7.advance(1, 'day')).mosaic().rename(['red7', 'nir7'])
+        .addBands(l8.filterDate(day8, day8.advance(1, 'day')).mosaic().rename(['red8', 'nir8']))
+        .updateMask(stable).addBands(extra);
+      return img.sample({
+        region: AOI, projection: ee.Projection(CRS, TRANSFORM), numPixels: 50000, seed: 2026,
+        dropNulls: true, tileScale: 4
+      }).map(function (s) { return s.set({date_l7: f.get('d7'), date_l8: f.get('d8')}); });
+    }).flatten();
+  })).flatten();
+  exportTable(samples, 'pairs_l7_l8_2013_2016',
+    ['date_l7', 'date_l8', 'red7', 'nir7', 'red8', 'nir8', 'class', 'invariant']);
+}
+
+// ---------------------------------------------------------------- STEP 5 (test TM x ETM+)
+function pairsTM() {
+  var grid = ee.Projection(CRS, TRANSFORM);
+  var points = lulc(2015, 2015).rename('class').updateMask(sameClass(LULC_YEARS[0], LULC_YEARS[1]))
+    .sampleRegions({
+      collection: ee.FeatureCollection.randomPoints(AOI, 4500, 2026),
+      scale: 30, projection: grid, geometries: true
+    });
+  var empty = ee.Image.constant([0, 0]).toFloat().rename(['red', 'nir']).selfMask();
+  var parts = [];
+  [[1999, 2002], [2008, 2011]].forEach(function (p) {
+    var l7 = scenes('L7', p[0] + '-01-01', (p[1] + 1) + '-01-10');
+    var l5 = scenes('L5', p[0] + '-01-01', (p[1] + 1) + '-01-01')
+      .filter(ee.Filter.inList('WRS_PATH', [218, 219]));
+    [-8, 8].forEach(function (offset) {
+      parts.push(ee.FeatureCollection(l5.map(function (img5) {
+        var day7 = img5.date().advance(offset, 'day');
+        var same = l7.filter(ee.Filter.eq('WRS_PATH', img5.get('WRS_PATH')))
+          .filter(ee.Filter.eq('WRS_ROW', img5.get('WRS_ROW')))
+          .filterDate(day7.advance(-1, 'day'), day7.advance(1, 'day'))
+          .map(reflectance('L7')).map(function (i) { return ee.Image(i).toFloat(); });
+        return same.merge(ee.ImageCollection([empty])).mosaic().rename(['red7', 'nir7'])
+          .addBands(ee.Image(reflectance('L5')(img5)).toFloat().rename(['red5', 'nir5']))
+          .multiply(10000).round().toInt16()
+          .sampleRegions({
+            collection: points.filterBounds(img5.geometry()), scale: 30, projection: grid,
+            properties: ['class'], geometries: false
+          }).map(function (f) {
+            return f.set({off: offset, date_l5: img5.date().format('YYYYMMdd'),
+              path: img5.get('WRS_PATH'), row: img5.get('WRS_ROW')});
+          });
+      })).flatten());
+    });
+  });
+  exportTable(ee.FeatureCollection(parts).flatten(), 'pairs_l5_l7_8days',
+    ['off', 'date_l5', 'path', 'row', 'red7', 'nir7', 'red5', 'nir5', 'class']);
+}
+
+[inventory, pairs, ndvi, exportMapbiomas, pairs1day, pairsTM][STEP]();

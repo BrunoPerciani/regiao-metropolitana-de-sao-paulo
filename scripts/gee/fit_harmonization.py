@@ -3,9 +3,11 @@ Local Landsat-7 -> Landsat-8 coefficients for the SPMR, from the pairs exported 
 landsat_mapbiomas_export.js.
 
 Usage:
-    python scripts/gee/fit_harmonization.py pairs_l7_l8_2013_2016.csv --out harmonization
+    python scripts/gee/fit_harmonization.py pairs_l7_l8_8days_2013_2016.csv --out harmonization
 
-Fits OLI = intercept + slope * ETM+ by ordinary least squares, per band. Confidence intervals
+Fits OLI = intercept + slope * ETM+ by ordinary least squares, per band, without the pixels that
+differ by 0.05 or more in red or 0.10 or more in NIR (residual cloud, shadow or real change).
+The checks use all pixels. The Landsat-5 receives the same coefficients (TM taken as ETM+). Confidence intervals
 come from a bootstrap over pairs of dates (not pixels), because pixels of the same pair share
 the same atmosphere and geometry. The reduced major axis (RMA) fit and the coefficients of
 Roy et al. (2016) are reported for comparison only.
@@ -14,8 +16,9 @@ Outputs (in --out):
     coefficients.json   values to copy to LOCAL in the Earth Engine script
     coefficients.csv    local OLS, local RMA and Roy et al. (2016), side by side
     ndvi_check.csv      NDVI difference (Landsat-7 minus Landsat-8) before and after, for all
-                        pixels and for the pseudo-invariant ones (same class 1998-2024), with
-                        the coefficients fitted on the other pairs (leave-pairs-out, 10 folds)
+                        pixels, the pseudo-invariant ones (same class 1998-2024) and each
+                        MapBiomas class, with the coefficients fitted on the other pairs
+                        (leave-pairs-out, 10 folds)
 """
 import argparse
 import json
@@ -24,6 +27,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+MAX_DIFF = {"red": 0.05, "nir": 0.10}
 ROY = {"red": (0.0061, 0.9047), "nir": (0.0412, 0.8462)}   # Roy et al. (2016), Table 2, OLS
 
 
@@ -69,18 +73,22 @@ def main():
     rng = np.random.default_rng(2026)
 
     df = pd.read_csv(args.pairs).dropna(subset=["red7", "nir7", "red8", "nir8"])
-    df["pair"] = df.date_l7 + "_" + df.date_l8
+    cols = ["red7", "nir7", "red8", "nir8"]
+    df[cols] = df[cols] / 10000                     # exported as integers
+    df["pair"] = df.off.astype(str) + "_" + df.date_l8.astype(str) + "_" + df.path.astype(str)
+    df["keep"] = ((df.red7 - df.red8).abs() < MAX_DIFF["red"]) & ((df.nir7 - df.nir8).abs() < MAX_DIFF["nir"])
     pairs = df.pair.unique()
     if len(pairs) < 10:
         raise SystemExit(f"Only {len(pairs)} pairs of dates: too few to fit and check.")
     print(f"{len(df)} pixels, {len(pairs)} pairs of dates, "
-          f"{(df.invariant == 1).sum()} pseudo-invariant pixels")
+          f"{(df.invariant == 1).sum()} pseudo-invariant pixels; fit on {df.keep.sum()} pixels")
+    fit = df[df.keep]
 
     rows, coef = [], {}
     for band in ("red", "nir"):
-        x, y = df[f"{band}7"], df[f"{band}8"]
+        x, y = fit[f"{band}7"], fit[f"{band}8"]
         a, b = ols(x, y)
-        lo, hi = bootstrap(df, band, args.bootstrap, rng)
+        lo, hi = bootstrap(fit, band, args.bootstrap, rng)
         coef[band] = [round(float(a), 5), round(float(b), 5)]
         rows.append({"band": band, "fit": "local OLS", "intercept": a, "slope": b,
                      "intercept_lo": lo[0], "intercept_hi": hi[0], "slope_lo": lo[1],
@@ -91,18 +99,19 @@ def main():
                      "intercept": ROY[band][0], "slope": ROY[band][1]})
     pd.DataFrame(rows).round(5).to_csv(args.out / "coefficients.csv", index=False)
     (args.out / "coefficients.json").write_text(json.dumps(
-        {**coef, "pixels": len(df), "pairs_of_dates": len(pairs)}, indent=2))
+        {**coef, "pixels": len(fit), "pairs_of_dates": int(fit.pair.nunique())}, indent=2))
 
     # Out-of-sample correction: each fold of pairs is corrected with the other pairs.
     fold = df.pair.map(dict(zip(rng.permutation(pairs), np.arange(len(pairs)) % 10)))
     for band in ("red", "nir"):
         df[f"{band}_local"] = np.nan
         for k in range(10):
-            a, b = ols(*(df.loc[fold != k, f"{band}{s}"] for s in (7, 8)))
+            a, b = ols(*(df.loc[(fold != k) & df.keep, f"{band}{s}"] for s in (7, 8)))
             df.loc[fold == k, f"{band}_local"] = a + b * df.loc[fold == k, f"{band}7"]
         df[f"{band}_roy"] = ROY[band][0] + ROY[band][1] * df[f"{band}7"]
     out = []
-    for group, d in (("all", df), ("pseudo-invariant", df[df.invariant == 1])):
+    for group, d in (("all", df), ("pseudo-invariant", df[df.invariant == 1]),
+                     *((f"class {c}", g) for c, g in df.groupby("class") if len(g) >= 500)):
         if len(d):
             for name, s in (("none", "7"), ("local", "_local"), ("Roy", "_roy")):
                 out.append({"pixels": group, **check(d, name, d[f"red{s}"], d[f"nir{s}"])})
