@@ -172,7 +172,10 @@ pseudo-invariant pixels and 0.03 (±0.109 for 2010–2022, ±0.145 for 2000–20
 year are left out. Results are given for the whole SPMR, the IBGE Urbanized Area 2022 and the land
 outside it: [`summary_C2.md`](../results/reanalysis/phase_c/summary_C2.md). C3 applies Getis-Ord
 Gi\* to the mean NDVI change of the 200 m cells (1 km neighbourhood, two-sided test at 5% with FDR
-correction); a kernel density of the losses (2 km radius) is only a visual complement:
+correction). The main result is the core of loss hot spots common to every neighbourhood radius
+from 400 m to 3 km (`C3_common_core.csv`); the 1 km radius is reported beside it. Shares are of the
+valid area (7,672.3 km² in the SPMR), not of the whole 7,946.95 km². A kernel density of the losses
+(2 km radius) is only a visual complement:
 [`summary_C3.md`](../results/reanalysis/phase_c/summary_C3.md).
 
 **Reading for urban management** → notebook
