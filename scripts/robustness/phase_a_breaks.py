@@ -130,7 +130,7 @@ def split_sample(df, blocks, thresholds_fixed=(47.0, 95.0), repeats=50, rng=None
     """Breakpoints from half of the blocks; correlations per class in the other half."""
     rng = rng or np.random.default_rng(0)
     nb = blocks.max() + 1
-    x, y = df["log_DP"].to_numpy(), df["NDVI"].to_numpy()
+    x, y = df["log_PD"].to_numpy(), df["NDVI"].to_numpy()
     rows = []
     for r in range(repeats):
         half = rng.permutation(nb) < nb // 2
@@ -139,7 +139,7 @@ def split_sample(df, blocks, thresholds_fixed=(47.0, 95.0), repeats=50, rng=None
         lims = tuple(np.exp(psi))
         t = df[test]
         for name, th in (("estimated breaks", lims), ("47/95", thresholds_fixed)):
-            c = S.correlations(t, S.pd_class(t["DP"], th))
+            c = S.correlations(t, S.pd_class(t["PD"], th))
             for _, row in c.iterrows():
                 rows.append({"repeat": r, "classes": name, "lim_1": th[0], "lim_2": th[1], "group": row["group"],
                              "n": row["n"], "pearson_r": row.get("pearson_r"), "spearman_rho": row.get("spearman_rho"),

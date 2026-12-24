@@ -19,12 +19,20 @@ PACKAGES = ["numpy", "pandas", "scipy", "statsmodels", "pygam", "libpysal", "esd
 
 def paths():
     """Input and output folders. Override with the environment variables
-    RMSP_PHASE_B (folder with cells_long.parquet, from Release data-v2.0) and RMSP_PHASE_A_OUT."""
+    RMSP_PHASE_B (folder with cells_long.parquet, from Release data-v2.0), RMSP_IBGE (folder with
+    cells_2022.parquet and municipalities_2022.gpkg, Release data-v2.0), RMSP_STATE (optional:
+    municipalities of the state of Sao Paulo, IBGE, for the map background and the sea) and
+    RMSP_PHASE_A_OUT."""
     phase_b = Path(os.environ.get("RMSP_PHASE_B", REPO / "data" / "phase_b"))
     out = Path(os.environ.get("RMSP_PHASE_A_OUT", REPO / "results" / "reanalysis" / "phase_a"))
     out.mkdir(parents=True, exist_ok=True)
     (out / "cache").mkdir(exist_ok=True)
+    ibge = Path(os.environ.get("RMSP_IBGE", REPO / "data" / "ibge"))
     return {"cells": phase_b / "cells_long.parquet",
+            "cells_geom_2022": ibge / "cells_2022.parquet",
+            "municipalities": ibge / "municipalities_2022.gpkg",
+            "phase_c": Path(os.environ.get("RMSP_PHASE_C", REPO / "results" / "reanalysis" / "phase_c")),
+            "state": Path(os.environ["RMSP_STATE"]) if os.environ.get("RMSP_STATE") else None,
             "cells_2010": REPO / "data" / "census" / "grid" / "cells_2010.csv",
             "out": out, "cache": out / "cache"}
 

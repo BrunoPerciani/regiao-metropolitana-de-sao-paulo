@@ -1,0 +1,7 @@
+cut,year,sup_abs_t,p_bootstrap,B,n_blocks,weights
+whole SPMR,2010,62.074744566870116,0.001,999,34,Webb
+urban area only,2010,50.7250001345776,0.001,999,36,Webb
+outside the urban area,2010,18.05114418738006,0.001,999,29,Webb
+whole SPMR,2022,68.45012564217384,0.001,999,38,Webb
+urban area only,2022,49.25729741016484,0.001,999,41,Webb
+outside the urban area,2022,18.665402913771096,0.001,999,42,Webb
