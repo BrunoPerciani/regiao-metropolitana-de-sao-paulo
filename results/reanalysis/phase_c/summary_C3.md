@@ -57,7 +57,8 @@ Cajamar (28.0), Itaquaquecetuba (26.9) and Santana de Parnaíba (24.6).
 
 ## Choices
 
-The plan set Gi\* on the cells with FDR. These details were needed to run it and were accepted by Bruno on 24 December 2026:
+The plan set Gi\* on the cells with FDR. These details were needed to run it. Bruno accepted the 1 km
+neighbourhood and the 2 km kernel on 24 December 2026:
 
 - neighbourhood of **1 km** (tests: 400 m, 600 m, 2 and 3 km);
 - in the rural 1 km cells of the Grid, the 200 m lattice goes on, so all units have the same size (test: without that area);
