@@ -196,9 +196,9 @@ def concentration_curve(t: pd.DataFrame, level_col: str, path: Path, title: str,
     ax.plot([0, area[-1]], [0, tot4 / 1e6], color="grey", ls=":", lw=1, label="uniform population")
     for r in rows[:-1]:
         ax.plot([r["area_km2"]] * 2, [0, r["population"] / 1e6], color="k", lw=0.6, ls="--")
-        ax.text(r["area_km2"], r["population"] / 1e6, f"  {r['area_km2']:.0f} km²: {r['population']/1e6:.2f} M "
-                f"({r['pct_priority4_population']:.0f}%)", fontsize=8, va="bottom", ha="right",
-                bbox=dict(facecolor="white", edgecolor="none", alpha=0.8, pad=1))
+        ax.text(r["area_km2"] + 0.015 * area[-1], r["population"] / 1e6, f"{r['area_km2']:.0f} km²: {r['population']/1e6:.2f} M "
+                f"({r['pct_priority4_population']:.0f}%)", fontsize=8, va="top", ha="left",
+                bbox=dict(facecolor="white", edgecolor="none", alpha=0.9, pad=1), zorder=5)
     ax.set_xlabel("Area of priority 4 cells acted on, densest first (km²)")
     ax.set_ylabel("Population reached (millions)")
     ax.set_title(title, fontsize=10, loc="left"); ax.legend(frameon=False, loc="lower right")
