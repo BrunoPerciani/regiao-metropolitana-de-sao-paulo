@@ -125,6 +125,9 @@ the IBGE Urbanized Areas). Phase B, the data extraction, was run on 23 December 
    apart on the same path/row, 2013–2016 (OLS; red −0.00139 + 0.94126x, NIR −0.00172 + 1.03858x;
    [`coefficients.csv`](../results/reanalysis/phase_b/harmonization/coefficients.csv)).
    Versions without correction and with the Roy et al. (2016) coefficients are kept for comparison.
+   The same coefficients are applied to Landsat-5 TM. A Landsat-5 × Landsat-7 test (pairs 8 days
+   apart) showed that, after harmonization, TM reads forest 0.032–0.036 lower than ETM+ and urban
+   land 0.007–0.008 higher; Landsat-5 was kept and this difference is reported as a limitation.
 2. **Land cover.** MapBiomas Collection 11, 1998–2024; transitions 2000–2010 and 2010–2022 in
    [`transitions.csv`](../results/reanalysis/phase_b/transitions.csv).
 3. **Table per grid cell.** For each IBGE cell ([`data/census/grid/`](../data/census/grid)) and
