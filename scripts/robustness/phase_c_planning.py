@@ -16,10 +16,12 @@ import phase_c_transitions as T
 from phase_c_change_figures import INK, _clean
 from phase_c_hotspot_figures import base
 
-ACTIONS = ["act_first", "old_deficit", "prevent", "maintain"]
-ACTION_LABELS = {"act_first": "Act first: priority 4, NDVI fell", "old_deficit": "Old deficit: priority 4, no loss",
-                 "prevent": "Prevent: priorities 1–3, NDVI fell", "maintain": "Maintain: priorities 1–3, no loss"}
-ACTION_COLORS = {"act_first": "#ec4647", "old_deficit": "#6a4ce2", "prevent": "#f2a600", "maintain": "#dcdcdc"}
+ACTIONS = ["recent_loss", "old_deficit", "moderate_deficit", "prevent", "maintain"]
+ACTION_LABELS = {"recent_loss": "Priority 4 with recent loss", "old_deficit": "Old deficit: priority 4, no loss",
+                 "moderate_deficit": "Moderate deficit: priority 3, no loss",
+                 "prevent": "Prevent: priorities 1–3 with recent loss", "maintain": "Maintain: priorities 1–2, no loss"}
+ACTION_COLORS = {"recent_loss": "#ec4647", "old_deficit": "#6a4ce2", "moderate_deficit": "#c3b8f4", "prevent": "#f2a600",
+                 "maintain": "#dcdcdc"}
 DRIVERS = ["became_urban", "already_urban", "natural_lost", "other_land"]
 DRIVER_LABELS = {"became_urban": "Became urban in the period", "already_urban": "Already urban in 2010",
                  "natural_lost": "Natural vegetation replaced by other uses (not urban)", "other_land": "Other land"}
@@ -38,9 +40,10 @@ def priority_cells(path, grid, change_, valid):
 
 
 def action(cells, limit):
-    """Priority 4 or not x mean NDVI change of the cell below -limit or not. Cells without change: no loss."""
-    top, lost = cells.priority == 4, cells.change < -limit
-    return pd.Series(np.select([top & lost, top, lost], ACTIONS[:3], ACTIONS[3]), cells.index)
+    """Priority level x mean NDVI change of the cell below -limit or not. Cells without a valid change: no loss."""
+    lost = cells.change < -limit
+    top, third = cells.priority == 4, cells.priority == 3
+    return pd.Series(np.select([top & lost, top, third & ~lost, lost], ACTIONS[:4], ACTIONS[4]), cells.index)
 
 
 def action_table(cells, by):
@@ -50,20 +53,20 @@ def action_table(cells, by):
 
 
 def action_map(cells, grid, folder):
-    fig, (ax,), extent = base(1, grid, folder, [""], (9, 6.6))
+    fig, (ax,), extent = base(1, grid, folder, [""], (9, 7.0))
     step = grid["cell"] / 1000
     for k in reversed(ACTIONS):
         t = cells[cells.action == k]
         a = np.full((*grid["shape"], 4), 0.0)
         a[t.row, t.col] = [int(ACTION_COLORS[k][i:i + 2], 16) / 255 for i in (1, 3, 5)] + [1.0]
         ax.imshow(a, extent=extent, interpolation="nearest", zorder=1 + ACTIONS[::-1].index(k) * 0.1)
-    t = cells[cells.action == "act_first"]                                # too small to see without a ring
-    ax.scatter(extent[0] + (t.col + 0.5) * step, extent[3] - (t.row + 0.5) * step, s=26, fc="none", ec=ACTION_COLORS["act_first"], lw=0.8, zorder=4)
+    t = cells[cells.action == "recent_loss"]                                # too small to see without a ring
+    ax.scatter(extent[0] + (t.col + 0.5) * step, extent[3] - (t.row + 0.5) * step, s=26, fc="none", ec=ACTION_COLORS["recent_loss"], lw=0.8, zorder=4)
     s = cells.groupby("action").agg(n=("pop", "size"), p=("pop", "sum"))
     handles = [Line2D([], [], marker="s", ls="", ms=9, color=ACTION_COLORS[k],
                       label=f"{ACTION_LABELS[k]}\n{s.n[k] * step ** 2:,.0f} km², {s.p[k] / 1e6:.2f} million people") for k in ACTIONS]
     fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, fontsize=10, columnspacing=3)
-    fig.subplots_adjust(0.01, 0.17, 0.99, 0.99)
+    fig.subplots_adjust(0.01, 0.22, 0.99, 0.99)
     return fig
 
 

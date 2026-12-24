@@ -7,17 +7,20 @@ Notebook: `notebooks/phase_c/04_planning_view.ipynb`. Functions: `scripts/robust
 
 | Group | Rule | Area (km²) | People | % of the people |
 |---|---|---:|---:|---:|
-| Act first | Priority 4 and NDVI fell | 6.4 | 185,593 | 0.9% |
+| Priority 4 with recent loss | Priority 4 and NDVI fell | 6.4 | 185,593 | 0.9% |
 | Old deficit | Priority 4, no loss | 361.2 | 8,643,117 | 43.5% |
+| Moderate deficit | Priority 3, no loss | 622.4 | 7,222,365 | 36.3% |
 | Prevent | Priorities 1–3 and NDVI fell | 69.3 | 472,027 | 2.4% |
-| Maintain | Priorities 1–3, no loss | 1,301.9 | 10,575,347 | 53.2% |
+| Maintain | Priorities 1–2, no loss | 679.5 | 3,352,982 | 16.9% |
 
 "NDVI fell" means that the mean change of the 200 m cell passes the C2 threshold (−0.109). Only inhabited urban cells.
 
 - **The problem of the priority areas is mostly an old deficit.** Of the 8.8 million people in priority 4, 98% live in cells without
   recent loss. They need new trees and green areas; stopping the loss is not enough.
+- **Another 7.2 million people live in a moderate deficit** (priority 3, no recent loss): old and moderate deficit together hold 80% of
+  the people in the urban cells.
 - **Recent loss is mostly outside priority 4**, in 69.3 km² where prevention still works.
-- **This holds with a lower threshold, but less strongly.** With 2σ of stable forest (0.048), "act first" goes to 33.3 km²
+- **This holds with a lower threshold, but less strongly.** With 2σ of stable forest (0.048), "Priority 4 with recent loss" goes to 33.3 km²
   and 834,096 people, and the old deficit still has 91% of the people in priority 4.
 - With the Gi\* hot spots in place of the threshold, 3.2 million people in priority 4 live inside a loss hot spot. The fall there is
   small on average (−0.030), so this is a list to watch, not of proven loss.

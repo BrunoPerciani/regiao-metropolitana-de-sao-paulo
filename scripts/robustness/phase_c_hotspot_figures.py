@@ -37,10 +37,12 @@ def base(n, grid, folder, titles, size):
     return fig, axes[0], extent
 
 
-def hotspot_map(classes, grid, folder, core, labels=None):
-    """`classes`: {title: array of -1, 0, 1}. `core`: {title: cells common to all radii}, whose losses are darker. `labels`: {title: table of `foci`} to number the largest ones."""
+def hotspot_map(classes, grid, folder, core, labels=None, gains=False):
+    """`classes`: {title: array of -1, 0, 1}. `core`: {title: cells common to all radii}, whose losses are darker. `labels`: {title: table of `foci`} to number the largest ones.
+    Gain hot spots are weak in the severe test, so they are drawn only when `gains` is True (supplement)."""
     fig, axes, extent = base(len(classes), grid, folder, classes, (6.5 * len(classes), 5.0))
     for ax, (title, a) in zip(axes, classes.items()):
+        a = a if gains else np.where(a == H.GAIN, H.NOT_SIGNIFICANT, a)
         a = np.where((a == H.LOSS) & (core[title] == H.LOSS), -2, a)
         ax.imshow(np.ma.masked_invalid(a), cmap=ListedColormap([CORE, LOSS, NEUTRAL, GAIN]), vmin=-2.5, vmax=1.5,
                   extent=extent, interpolation="nearest")
@@ -48,8 +50,11 @@ def hotspot_map(classes, grid, folder, core, labels=None):
             ax.text(extent[0] + (r.col + 0.5) * grid["cell"] / 1000, extent[3] - (r.row + 0.5) * grid["cell"] / 1000,
                     r.focus, ha="center", va="center", fontsize=8.5, color=INK, zorder=5,
                     bbox={"boxstyle": "circle,pad=0.18", "fc": "white", "ec": INK, "lw": 0.6})
-    fig.legend(handles=[Patch(fc=CORE, label="Loss hot spot with every radius (400 m to 3 km)"), Patch(fc=LOSS, label="Loss hot spot, radius of 1 km"), Patch(fc=GAIN, label="Gain hot spot, radius of 1 km"),
-                        Patch(fc=NEUTRAL, label="Not significant")], loc="lower center", ncol=4, frameon=False, fontsize=9.5)
+    handles = [Patch(fc=CORE, label="Loss hot spot with every radius (400 m to 3 km)"), Patch(fc=LOSS, label="Loss hot spot, radius of 1 km")]
+    if gains:
+        handles.append(Patch(fc=GAIN, label="Gain hot spot, radius of 1 km"))
+    handles.append(Patch(fc=NEUTRAL, label="Not significant" if gains else "Not a loss hot spot"))
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, fontsize=9.5)
     fig.subplots_adjust(0.01, 0.09, 0.99, 0.94, wspace=0.02)
     return fig
 

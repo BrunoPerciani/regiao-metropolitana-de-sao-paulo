@@ -51,13 +51,13 @@ Cajamar (28.0), Itaquaquecetuba (26.9) and Santana de Parnaíba (24.6).
    the threshold and the mean change is −0.036.
 4. **Gain hot spots are weak.** Their mean change in 2010–2022 is +0.026 and only 34 km² pass the severe test. In the urban area,
    the large one over central São Paulo has a small change: it stands out because the rest of the city fell. In 2000–2022
-   part of the gain may be the rise without a known cause (C2, caution 4). Do not present them as proven recovery of vegetation.
+   part of the gain may be the rise without a known cause (C2, caution 4). Do not present them as proven recovery of vegetation. They are only in the supplementary maps.
 5. **Each scope has its own reference.** The mean of the urban area is lower than that of the SPMR, so the two maps differ.
 6. **The kernel map has no significance**, and its look depends on the radius (`C3_kernel_radius_test.png`).
 
 ## Choices
 
-The plan set Gi\* on the cells with FDR. These details were needed to run it and can be revised:
+The plan set Gi\* on the cells with FDR. These details were needed to run it and were accepted by Bruno on 24 December 2026:
 
 - neighbourhood of **1 km** (tests: 400 m, 600 m, 2 and 3 km);
 - in the rural 1 km cells of the Grid, the 200 m lattice goes on, so all units have the same size (test: without that area);
@@ -101,5 +101,6 @@ The Benjamini-Yekutieli correction, used only as a test, is Benjamini & Yekutiel
 | `hotspot_municipalities.csv` | Area in loss and gain hot spots, and in the common core (`loss_core`), by municipality |
 | `largest_hotspots.csv` | The ten largest of each type and period |
 | `sensitivity.csv` | All the tests |
-| `hotspot_map.png`, `hotspot_map_urban.png` | Maps of the two main scopes; the common core is the darkest tone |
+| `hotspot_map.png`, `hotspot_map_urban.png` | Maps of the two main scopes; loss only, the common core is the darkest tone |
+| `hotspot_map_with_gain.png`, `hotspot_map_urban_with_gain.png` | The same with the gain hot spots (supplement) |
 | `kernel_loss_map.png`, `kernel_radius_test.png` | Kernel density of the losses |
