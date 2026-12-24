@@ -135,8 +135,24 @@ the IBGE Urbanized Areas). Phase B, the data extraction, was run on 23 December 
    flag. Cells with fewer than 50% valid pixels are flagged for exclusion (2.3% of the cells, almost
    all water). Checks in [`checks.json`](../results/reanalysis/phase_b/checks.json).
 
-The analyses on this table (correlation by density class, scale test at 1 km, urban mask) have not
-been run yet. Details and the run log: [`scripts/gee/README.md`](../scripts/gee/README.md).
+Details and the run log: [`scripts/gee/README.md`](../scripts/gee/README.md).
+
+**Phase A (analyses on the grid), run on 24 December 2026** →
+[`scripts/robustness/`](../scripts/robustness) and [`notebooks/phase_a/`](../notebooks/phase_a).
+Input: `cells_long.parquet` (release data-v2.0). Base: 200 m cells that are at least 50% urban
+(MapBiomas class 24, in both years), with population and at least 50% valid stable pixels.
+**Density classes:** < 20.7, 20.7–158.9 and ≥ 158.9 inhab/ha, the breaks estimated on the grid that
+are common to 2010 and 2022 (notebook `05_escolha_das_classes`). They replace the 47/95 limits used in the GEOINFO 2026 and
+SBSR 2027 papers (steps 5–8 above, release data-v1.1), which do not appear as breaks in the grid
+data. The IBGE Urbanized Areas mask (2022) and the 47/95 classes are kept as sensitivity tests.
+The fixed urban area used in the land-cover change analyses (Phase C) is the IBGE Urbanized Areas
+of 2022; the correlations use MapBiomas class 24.
+The steps are correlations by density class, tertile and DEGURBA stratum, with
+p-values corrected for spatial autocorrelation (Dutilleul); a search for thresholds (segmented
+regression with block bootstrap, GAM); Moran's I of the residuals and spatial error and lag
+models; and sensitivity tests (urban cut-off, valid pixels, NDVI variant, mask source, 1 km).
+Results and open points: [`results/reanalysis/phase_a/resumo.md`](../results/reanalysis/phase_a/resumo.md)
+(in Portuguese). They are preliminary until the journal manuscript is closed.
 
 ## Software
 

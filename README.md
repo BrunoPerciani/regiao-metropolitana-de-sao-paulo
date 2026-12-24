@@ -138,6 +138,10 @@ What is in this repository ([`data/README.md`](data/README.md) describes every c
 - **Re-analysis, Phase B** (`results/reanalysis/phase_b/`): local Landsat-7 → Landsat-8 harmonization
   coefficients, MapBiomas Collection 11 transitions and data checks. The harmonized NDVI rasters and
   the table per grid cell are in release data-v2.0.
+- **Re-analysis, Phase A** (`results/reanalysis/phase_a/`): correlations, thresholds, spatial
+  autocorrelation and sensitivity tests on the IBGE grid, with density classes estimated from the
+  data (20.7 and 158.9 inhab/ha) and MapBiomas class 24 as urban mask; summary in Portuguese
+  (`resumo.md`). Preliminary; the published results above are unchanged.
 
 ### Full rasters
 
@@ -167,6 +171,9 @@ repository's [Releases](https://github.com/BrunoPerciani/regiao-metropolitana-de
    The same limits are used for both years so they can be compared; they are consistent with
    the densities reported for suburban (up to about 100 inhab/ha) and urban fabrics
    (Pozzi & Small, 2002). See [`CHANGELOG.md`](CHANGELOG.md) for their origin.
+   These are the limits of the GEOINFO 2026 and SBSR 2027 papers. The re-analysis for the journal
+   version uses classes estimated on the IBGE grid (< 20.7, 20.7–158.9 and ≥ 158.9 inhab/ha; see
+   [`docs/methodology.md`](docs/methodology.md), section 9).
    Within each class, Pearson's *r* and Spearman's *ρ* are computed (α = 0.05). The straight
    line in the scatterplots is a descriptive trend, not a causal model.
 5. **LULC**: MapBiomas classes regrouped into native vegetation, agriculture and pasture,
@@ -225,11 +232,14 @@ The final map layouts (legends, scale bars, insets) were made in QGIS.
 ├── scripts/
 │   ├── population_density.py              PD per census tract, rasterized and sampled
 │   ├── gee/                               Earth Engine and IBGE extraction (re-analysis)
+│   ├── robustness/                        Phase A analyses on the grid (re-analysis)
 │   ├── correlation.py                     NDVI × PD correlation by density class
 │   ├── bivariate_maps.py                  Bivariate maps and 2010–2022 change
 │   ├── lulc.py                            LULC regrouped into five classes
 │   └── priority_map.py                    Priority map for green infrastructure
+├── notebooks/phase_a/                     Phase A notebooks, executed (re-analysis)
 ├── results/                               Outputs of the scripts (tables, plots, rasters)
+│   └── reanalysis/                        Re-analysis for the journal version (phases A and B)
 ├── figures/                               Maps and workflow (priority map with updated data)
 ├── docs/methodology.md                    Step-by-step method
 ├── CHANGELOG.md                           Data and results updates
