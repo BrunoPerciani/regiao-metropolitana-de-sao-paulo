@@ -1,0 +1,31 @@
+{
+  "stage": "A6",
+  "run_at_utc": "2026-12-24T15:53:31+00:00",
+  "params": {
+    "cuts": {
+      "all": "RMSP inteira",
+      "urban": "só área urbana",
+      "rural": "fora da área urbana"
+    },
+    "unit": "200 m (both censuses); 1 km cells out (1 km = test)",
+    "classes": [
+      20.7,
+      158.9
+    ],
+    "B": 999,
+    "split_repeats": 50
+  },
+  "versions": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.16.3",
+    "statsmodels": "0.15.0",
+    "pygam": "0.12.0",
+    "libpysal": "4.15.1",
+    "esda": "2.10.0",
+    "spreg": "1.9.2",
+    "pyarrow": "27.0.0"
+  }
+}

@@ -42,11 +42,19 @@ def read_cells(path: str | Path) -> pd.DataFrame:
 
 
 def cell_xy(ids: pd.Series) -> pd.DataFrame:
-    """Cell centre (Albers, m). The IBGE code gives the west edge (E x 100 m) and north edge (N x 100 m)."""
+    """Cell centre (Albers, m), from the IBGE code.
+
+    200 m cells (200ME56990N86542): E and N in units of 100 m, taken as the west and north edges.
+    1 km cells (1KME5695N8656): E and N in units of 1 km; with N as the south edge, the 1 km cells
+    tile exactly with the 200 m cells (no overlap with the 200 m cells of 2010, and every 200 m
+    cell of 2022 that was 1 km in 2010 falls inside that 1 km cell; checked on 24/12/2026).
+    """
     p = ids.str.extract(r"^(?P<size>200M|1KM)E(?P<e>\d+)N(?P<n>\d+)$")
-    west = p["e"].astype(float) * 100
-    north = p["n"].astype(float) * 100
-    size = np.where(p["size"] == "1KM", 1000.0, 200.0)
+    km = (p["size"] == "1KM").to_numpy()
+    e, n = p["e"].astype(float).to_numpy(), p["n"].astype(float).to_numpy()
+    west = np.where(km, e * 1000, e * 100)
+    north = np.where(km, n * 1000 + 1000, n * 100)
+    size = np.where(km, 1000.0, 200.0)
     return pd.DataFrame({"x": west + size / 2, "y": north - size / 2}, index=ids.index)
 
 
@@ -59,7 +67,8 @@ def grid_index(x: pd.Series, y: pd.Series, cell: float = CELL):
 
 def analysis_table(cells: pd.DataFrame, year: int, *, cells_2010: pd.DataFrame | None = None,
                    ndvi: str = "stable", valid_min: float = 0.5, urban_min: float | None = None,
-                   urban_source: str = "mapbiomas", only_200_both: bool = True) -> pd.DataFrame:
+                   urban_source: str = "mapbiomas", only_200_both: bool = True,
+                   area: str = "urban", min_pop: float = 0.0, keep_zero: bool = False) -> pd.DataFrame:
     """Cells used in the NDVI x PD analysis of one census year.
 
     ndvi         key of NDVI_COLUMNS ("stable" = main)
@@ -67,6 +76,9 @@ def analysis_table(cells: pd.DataFrame, year: int, *, cells_2010: pd.DataFrame |
     urban_min    minimum urban fraction of the cell; None = the 50% rule of the Phase B table
     urban_source "mapbiomas" (class 24 of the year, main) or "ibge" (IBGE Urbanized Areas in
                  2022, class 24 in 2010: sensitivity test)
+    area         "urban" (urban fraction >= urban_min, main), "rural" (urban fraction < urban_min:
+                 outside the urban area) or "all" (whole RMSP, no urban filter); step 6
+    keep_zero    keep cells with population 0 (PD = 0, log PD undefined): sensitivity of step 6
     """
     w = cells[cells["janela"] == WINDOWS[year]].copy()
     n0 = len(w)
@@ -86,37 +98,52 @@ def analysis_table(cells: pd.DataFrame, year: int, *, cells_2010: pd.DataFrame |
     else:
         raise ValueError(urban_source)
     w["frac_urban_mask"] = frac_urb
-    w = w[frac_urb >= (0.5 if urban_min is None else urban_min)]
-    log.append((f"urban fraction >= {0.5 if urban_min is None else urban_min:.0%} ({urban_source})", len(w)))
+    umin = 0.5 if urban_min is None else urban_min
+    if area == "urban":
+        w = w[frac_urb >= umin]
+        log.append((f"urban fraction >= {umin:.0%} ({urban_source})", len(w)))
+    elif area == "rural":
+        w = w[frac_urb < umin]
+        log.append((f"urban fraction < {umin:.0%} ({urban_source})", len(w)))
+    elif area != "all":
+        raise ValueError(area)
 
-    w = w[w["pop"] > 0]
-    log.append(("population > 0", len(w)))
+    if keep_zero:
+        w = w[w["pop"] >= 0]
+        log.append(("population >= 0 (zeros kept)", len(w)))
+    else:
+        w = w[w["pop"] > min_pop]
+        log.append(("population > 0", len(w)))
 
     col, frac_col = NDVI_COLUMNS[ndvi]
     w = w[(w["frac_validos"] >= valid_min) & (w[frac_col] >= valid_min)]
     log.append((f"valid pixels >= {valid_min:.0%} ({frac_col})", len(w)))
 
     w["NDVI"] = w[col]
-    w = w[np.isfinite(w["NDVI"]) & w["NDVI"].between(-1, 1) & np.isfinite(w["dp_hab_ha"])]
+    w["DP"] = w["dp_hab_ha"].where(w["pop"] > 0, 0.0)
+    w = w[np.isfinite(w["NDVI"]) & w["NDVI"].between(-1, 1) & np.isfinite(w["DP"])]
     log.append(("finite NDVI in [-1, 1]", len(w)))
 
-    w["DP"] = w["dp_hab_ha"]
-    w["log_DP"] = np.log(w["DP"])
+    with np.errstate(divide="ignore"):
+        w["log_DP"] = np.log(w["DP"])
     w[["x", "y"]] = cell_xy(w["ID_UNICO"])
     w = w.reset_index(drop=True)
-    w.attrs.update(year=year, ndvi=col, valid_min=valid_min, urban_source=urban_source,
+    w.attrs.update(year=year, ndvi=col, valid_min=valid_min, urban_source=urban_source, area=area,
                    urban_min=0.5 if urban_min is None else urban_min, filter_log=log)
     return w
 
 
 def aggregate_1km(cells: pd.DataFrame, year: int, *, ndvi: str = "stable", valid_min: float = 0.5,
-                  urban_min: float = 0.5, urban_source: str = "mapbiomas") -> pd.DataFrame:
+                  urban_min: float = 0.5, urban_source: str = "mapbiomas", area: str = "urban",
+                  native_1km: bool = False) -> pd.DataFrame:
     """MAUP test: 200 m cells of the window summed to 1 km cells.
 
     Population is summed (PD = pop / 100 ha, over the 200 m cells present); NDVI is the mean of
     the 200 m cells weighted by their number of valid pixels; the urban fraction is the mean
     over the 25 sub-cells (missing sub-cells count as 0). A 1 km cell enters if its urban
     fraction, valid fraction and population follow the same rules as the 200 m cells.
+    area         "urban", "rural" or "all", as in :func:`analysis_table` (step 6)
+    native_1km   also take the cells that are already 1 km in the census grid (rural area)
     """
     w = cells[(cells["janela"] == WINDOWS[year]) & (cells["tamanho_celula"] == 200)].copy()
     col, frac_col = NDVI_COLUMNS[ndvi]
@@ -133,8 +160,25 @@ def aggregate_1km(cells: pd.DataFrame, year: int, *, ndvi: str = "stable", valid
     g["frac_valid"] = g["valid"] / 25
     g["NDVI"] = g["ndvi_w"] / g["valid"].where(g["valid"] > 0)
     g["DP"] = g["pop"] / 100.0
-    g = g[(g["frac_urban_mask"] >= urban_min) & (g["pop"] > 0) & (g["frac_valid"] >= valid_min)
-          & g["NDVI"].between(-1, 1)].copy()
+    if native_1km:
+        k = cells[(cells["janela"] == WINDOWS[year]) & (cells["tamanho_celula"] == 1000)].copy()
+        kxy = cell_xy(k["ID_UNICO"])
+        fu = k["frac_area_urbanizada_2022"] if (year == 2022 and urban_source == "ibge") else k["frac_urbana"]
+        nat = pd.DataFrame({"kx": np.floor(kxy["x"] / 1000).astype(int), "ky": np.floor(kxy["y"] / 1000).astype(int),
+                            "pop": k["pop"].to_numpy(), "n": 25, "frac_urban_mask": fu.to_numpy(),
+                            "frac_valid": np.minimum(k["frac_validos"], k[frac_col]).to_numpy(),
+                            "NDVI": k[col].to_numpy()})
+        nat = nat[~nat.set_index(["kx", "ky"]).index.isin(g.set_index(["kx", "ky"]).index)]
+        g = pd.concat([g, nat.assign(native=True)], ignore_index=True)
+        g["native"] = g["native"].fillna(False).astype(bool)
+        g["DP"] = g["pop"] / 100.0
+    if area == "urban":
+        keep = g["frac_urban_mask"] >= urban_min
+    elif area == "rural":
+        keep = g["frac_urban_mask"] < urban_min
+    else:
+        keep = pd.Series(True, index=g.index)
+    g = g[keep & (g["pop"] > 0) & (g["frac_valid"] >= valid_min) & g["NDVI"].between(-1, 1)].copy()
     g["log_DP"] = np.log(g["DP"])
     g["x"] = g["kx"] * 1000 + 500.0
     g["y"] = g["ky"] * 1000 + 500.0
