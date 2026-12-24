@@ -139,7 +139,8 @@ What is in this repository ([`data/README.md`](data/README.md) describes every c
   coefficients, MapBiomas Collection 11 transitions and data checks. The harmonized NDVI rasters and
   the table per grid cell are in release data-v2.0.
 - **Re-analysis, Phase A** (`results/reanalysis/phase_a/`): correlations, thresholds, spatial
-  autocorrelation and sensitivity tests on the IBGE grid, with a summary in Portuguese
+  autocorrelation and sensitivity tests on the IBGE grid, with density classes estimated from the
+  data (20.7 and 158.9 inhab/ha) and MapBiomas class 24 as urban mask; summary in Portuguese
   (`resumo.md`). Preliminary; the published results above are unchanged.
 
 ### Full rasters
@@ -170,6 +171,9 @@ repository's [Releases](https://github.com/BrunoPerciani/regiao-metropolitana-de
    The same limits are used for both years so they can be compared; they are consistent with
    the densities reported for suburban (up to about 100 inhab/ha) and urban fabrics
    (Pozzi & Small, 2002). See [`CHANGELOG.md`](CHANGELOG.md) for their origin.
+   These are the limits of the GEOINFO 2026 and SBSR 2027 papers. The re-analysis for the journal
+   version uses classes estimated on the IBGE grid (< 20.7, 20.7–158.9 and ≥ 158.9 inhab/ha; see
+   [`docs/methodology.md`](docs/methodology.md), section 9).
    Within each class, Pearson's *r* and Spearman's *ρ* are computed (α = 0.05). The straight
    line in the scatterplots is a descriptive trend, not a causal model.
 5. **LULC**: MapBiomas classes regrouped into native vegetation, agriculture and pasture,
