@@ -37,8 +37,10 @@ Notebook: `notebooks/phase_c/01_transicoes_e_sankey.ipynb`. Funções: `scripts/
 2. **Idas e voltas.** 19,7% do que mudou em 2000–2010 estava de volta à classe original em 2022 (153,6 km²). Pode ser
    rotação real ou erro de classificação; estes dados não separam as duas coisas. Quase tudo (120,9 km²) é entre
    formação natural e agropecuária.
-3. **Silvicultura no Sankey.** Com a regra de 1% (79,5 km²), nenhuma origem da silvicultura aparece sozinha: a expansão
-   dela está em "Outras transições". A legenda da figura precisa dizer isso.
+3. **Silvicultura no Sankey.** Nenhuma origem da silvicultura chega a 1% da RMSP (79,5 km²). Por decisão do Bruno
+   (24/12/2026), os ganhos dela são exceção à regra e aparecem à parte: +83,7 km² em 2000–2010 (46,8 da formação natural
+   e 36,9 da agropecuária) e +61,8 km² em 2010–2022 (30,9 e 30,8). São ganhos brutos; os saldos são +81,6 e +50,6. As
+   demais transições pequenas somam 118,2 e 124,7 km² em "Outras transições". A legenda da figura deve citar a exceção.
 4. **Área urbana de 2022.** O recorte fixo usa as Áreas Urbanizadas do IBGE. A classe 24 de 2022, agora a máscara
    principal da análise NDVI × densidade, não serve aqui: tudo dentro dela termina em "urbana" por definição. Mesmo com o
    IBGE, o recorte escolhe áreas que acabaram urbanas, então ele não mede a perda típica da RMSP. Dentro dele, a

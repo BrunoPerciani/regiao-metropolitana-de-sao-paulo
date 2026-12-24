@@ -16,6 +16,7 @@ COLORS = {"natural": "#008a17", "agropecuaria": "#f2a600", "urbana": "#ec4647",
           "silvicultura": "#6a4ce2", "outras_nao_vegetadas": "#ee7fac", "agua": "#257de0"}
 UPPER = ["natural", "agropecuaria", "urbana"]                       # above the "other transitions" lane
 LOWER = ["silvicultura", "outras_nao_vegetadas", "agua"]            # below it
+OWN_BAND = "silvicultura"                                           # gains always drawn, whatever their size
 TEXT = {
     "pt": {"natural": "Formação natural", "agropecuaria": "Agropecuária", "urbana": "Área urbanizada",
            "silvicultura": "Silvicultura", "outras_nao_vegetadas": "Outras não vegetadas", "agua": "Água",
@@ -53,7 +54,8 @@ def _side(m, axis, threshold):
         for d in order:
             j = T.NAMES.index(d)
             flows[d] = m[i, j] if axis == 0 else m[j, i]
-        major = {d: v for d, v in flows.items() if d != c and v >= threshold}
+        major = {d: v for d, v in flows.items()
+                 if d != c and v > 0 and (v >= threshold or OWN_BAND == (d if axis == 0 else c))}
         pos = order.index(c)
         out[c] = {"up": {d: v for d, v in major.items() if order.index(d) < pos}, "keep": flows[c],
                   "down": {d: v for d, v in major.items() if order.index(d) > pos},
@@ -82,7 +84,8 @@ def _layout(side, top, upper):
 
 def sankey(m1, m2, lang="pt", min_share=0.01):
     """Sankey 2000-2010-2022. Persistence is exactly horizontal; transitions below `min_share` of the
-    area go through one grey lane. Heights are proportional to km2 and flows take the colour of the
+    area go through one grey lane, except the gains of forest plantation, shown in their own colour
+    and labelled with their sum. Heights are proportional to km2 and flows take the colour of the
     class they turn into. Returns the figure and the flows drawn."""
     tx, total = TEXT[lang], m1.sum()
     threshold = min_share * total
@@ -128,13 +131,17 @@ def sankey(m1, m2, lang="pt", min_share=0.01):
             _band(ax, centre + half, x1, yb, b[c]["other"], dst[c]["other"], fc=OTHER, alpha=0.6, zorder=2)
             ya, yb = ya + src[c]["other"], yb + dst[c]["other"]
         ax.add_patch(Rectangle((centre - half, y_lane), 2 * half, grouped, fc=OTHER, alpha=0.6, lw=0, zorder=2))
-        ax.text(centre, y_lane + grouped + 40, f"{tx['other']}: {number(grouped, lang)} {tx['unit']}",
-                ha="center", va="top", fontsize=9, color=INK)
+        ax.text(centre - 0.07, y_lane + grouped + 45, f"{tx['other']}: {number(grouped, lang)} {tx['unit']}",
+                ha="center", va="top", fontsize=9, color=INK, zorder=6,
+                bbox={"fc": "white", "ec": "none", "pad": 0.8, "alpha": 0.9})
         drawn.append({"periodo": f"{years[p]}-{years[p + 1]}", "de": "outras_transicoes", "para": "outras_transicoes",
                       "km2": grouped})
         for c in COLORS:
             for d, v in {**src[c]["up"], **src[c]["down"]}.items():
                 _band(ax, x0, x1, a[c][d], b[d][c], v, fc=COLORS[d], alpha=0.85, zorder=3)
+                drawn.append({"periodo": f"{years[p]}-{years[p + 1]}", "de": c, "para": d, "km2": v})
+                if d == OWN_BAND:
+                    continue
                 f = 0.30 if d == "agropecuaria" else 0.72             # label near the origin or the destination
                 t = np.linspace(0, 1, 200)
                 bx = x0 + (x1 - x0) * (1.5 * t * (1 - t) ** 2 + 1.5 * t ** 2 * (1 - t) + t ** 3)
@@ -142,7 +149,10 @@ def sankey(m1, m2, lang="pt", min_share=0.01):
                 k = np.argmin(abs(bx - (x0 + f * (x1 - x0))))
                 ax.text(bx[k], by[k] + v / 2, number(v, lang), ha="center", va="center", fontsize=9.5, color=INK,
                         zorder=6, bbox={"fc": "white", "ec": "none", "pad": 1.6, "alpha": 0.9})
-                drawn.append({"periodo": f"{years[p]}-{years[p + 1]}", "de": c, "para": d, "km2": v})
+        gains = {**dst[OWN_BAND]["up"], **dst[OWN_BAND]["down"]}
+        ax.text(x1 - 0.075, b[OWN_BAND][next(iter(gains))] - 25, f"+{number(sum(gains.values()), lang)}", ha="right",
+                va="center", fontsize=9.5, color=INK, zorder=6,
+                bbox={"fc": "white", "ec": "none", "pad": 1.6, "alpha": 0.9})
 
     for k, (x, year) in enumerate(zip(xs, years)):
         ax.text(x, -150, str(year), ha="center", va="bottom", fontsize=13, fontweight="bold", color=INK)
