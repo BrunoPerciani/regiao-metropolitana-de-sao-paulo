@@ -86,7 +86,7 @@ def municipality_bars(table):
     ax.set_xlim(-t.loss_pct.max() - 1.5, t.gain_pct.max() + 1.5)
     ax.set_ylim(-0.7, len(t) - 0.3)
     ax.xaxis.set_major_formatter(lambda v, _: f"{abs(v):.0f}")
-    ax.set_xlabel("% of the municipal area without water, 2010–2022", color=INK)
+    ax.set_xlabel("% of the municipal area without water, 2010–2022 (sorted by the net change, gain − loss)", color=INK)
     ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.05), ncol=2)
     _clean(ax)
     ax.tick_params(axis="y", labelcolor=INK, labelsize=9)

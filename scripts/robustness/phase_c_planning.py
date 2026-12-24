@@ -1,7 +1,7 @@
 """Phase C read for urban management: where, how many people and which kind of action.
 
 Nothing here is a new method. It crosses results that already exist: the NDVI change with the C2 threshold,
-the C1 land-cover classes and the 2022 priority grades of Phase A (step 7).
+the C1 land-cover classes and the 2022 priority levels of Phase A (step 7).
 """
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ from phase_c_change_figures import INK, _clean
 from phase_c_hotspot_figures import base
 
 ACTIONS = ["act_first", "old_deficit", "prevent", "maintain"]
-ACTION_LABELS = {"act_first": "Act first: grade 4, NDVI fell", "old_deficit": "Old deficit: grade 4, no loss",
-                 "prevent": "Prevent: grades 1–3, NDVI fell", "maintain": "Maintain: grades 1–3, no loss"}
+ACTION_LABELS = {"act_first": "Act first: priority 4, NDVI fell", "old_deficit": "Old deficit: priority 4, no loss",
+                 "prevent": "Prevent: priorities 1–3, NDVI fell", "maintain": "Maintain: priorities 1–3, no loss"}
 ACTION_COLORS = {"act_first": "#ec4647", "old_deficit": "#6a4ce2", "prevent": "#f2a600", "maintain": "#dcdcdc"}
 DRIVERS = ["became_urban", "already_urban", "natural_lost", "other_land"]
 DRIVER_LABELS = {"became_urban": "Became urban in the period", "already_urban": "Already urban in 2010",
@@ -29,8 +29,8 @@ DRIVER_COLORS = {"became_urban": "#ec4647", "already_urban": "#6a4ce2", "natural
 def priority_cells(path, grid, change_, valid):
     """2022 priority table with the mean NDVI change of each cell (same valid pixels as C2 and C3)."""
     t = pd.read_csv(path, dtype={"CD_MUN": str})
-    grade = next(c for c in t.columns if c == "priority_main" or "0,3" in c)          # English or original name
-    t = t.rename(columns={grade: "grade"})[["ID_UNICO", "CD_MUN", "pop", "grade"]]
+    column = next(c for c in t.columns if c == "priority_main" or "0,3" in c)          # English or original name
+    t = t.rename(columns={column: "priority"})[["ID_UNICO", "CD_MUN", "pop", "priority"]]
     code = t.ID_UNICO.str.extract(r"^200ME(\d+)N(\d+)$").astype(int).to_numpy() * 100
     row, col = (grid["north"] - code[:, 1]) // grid["cell"], (code[:, 0] - grid["west"]) // grid["cell"]
     mean = H.cell_mean(grid, change_, valid)
@@ -38,8 +38,8 @@ def priority_cells(path, grid, change_, valid):
 
 
 def action(cells, limit):
-    """Grade 4 or not x mean NDVI change of the cell below -limit or not. Cells without change: no loss."""
-    top, lost = cells.grade == 4, cells.change < -limit
+    """Priority 4 or not x mean NDVI change of the cell below -limit or not. Cells without change: no loss."""
+    top, lost = cells.priority == 4, cells.change < -limit
     return pd.Series(np.select([top & lost, top, lost], ACTIONS[:3], ACTIONS[3]), cells.index)
 
 

@@ -7,19 +7,19 @@ Notebook: `notebooks/phase_c/04_planning_view.ipynb`. Functions: `scripts/robust
 
 | Group | Rule | Area (km²) | People | % of the people |
 |---|---|---:|---:|---:|
-| Act first | Grade 4 and NDVI fell | 6.4 | 185,593 | 0.9% |
-| Old deficit | Grade 4, no loss | 361.2 | 8,643,117 | 43.5% |
-| Prevent | Grades 1–3 and NDVI fell | 69.3 | 472,027 | 2.4% |
-| Maintain | Grades 1–3, no loss | 1,301.9 | 10,575,347 | 53.2% |
+| Act first | Priority 4 and NDVI fell | 6.4 | 185,593 | 0.9% |
+| Old deficit | Priority 4, no loss | 361.2 | 8,643,117 | 43.5% |
+| Prevent | Priorities 1–3 and NDVI fell | 69.3 | 472,027 | 2.4% |
+| Maintain | Priorities 1–3, no loss | 1,301.9 | 10,575,347 | 53.2% |
 
 "NDVI fell" means that the mean change of the 200 m cell passes the C2 threshold (−0.109). Only inhabited urban cells.
 
-- **The problem of the priority areas is mostly an old deficit.** Of the 8.8 million people in grade 4, 98% live in cells without
+- **The problem of the priority areas is mostly an old deficit.** Of the 8.8 million people in priority 4, 98% live in cells without
   recent loss. They need new trees and green areas; stopping the loss is not enough.
-- **Recent loss is mostly outside grade 4**, in 69.3 km² where prevention still works.
+- **Recent loss is mostly outside priority 4**, in 69.3 km² where prevention still works.
 - **This holds with a lower threshold, but less strongly.** With 2σ of stable forest (0.048), "act first" goes to 33.3 km²
-  and 834,096 people, and the old deficit still has 91% of the people in grade 4.
-- With the Gi\* hot spots in place of the threshold, 3.2 million people in grade 4 live inside a loss hot spot. The fall there is
+  and 834,096 people, and the old deficit still has 91% of the people in priority 4.
+- With the Gi\* hot spots in place of the threshold, 3.2 million people in priority 4 live inside a loss hot spot. The fall there is
   small on average (−0.030), so this is a list to watch, not of proven loss.
   With the core common to all radii, it is 577,172 people in 26.0 km²: a firmer list to look at first.
 
@@ -42,11 +42,11 @@ vegetation, against 19% in the SPMR.
 
 ## Limits
 
-- Grade 4 uses NDVI below 0.3, so a cell that lost vegetation is more likely to be grade 4. The framework describes; it does not prove a cause.
+- Priority 4 uses NDVI below 0.3, so a cell that lost vegetation is more likely to be priority 4. The framework describes; it does not prove a cause.
 - A 200 m cell points to a neighbourhood, not to a street or a plot, and does not say whether there is room to plant.
 - There is no income, park access or land ownership here: the maps show a deficit of vegetation, not inequality.
 
 ## Files (`planning_*`)
 
-`action_framework.csv`, `action_municipalities.csv`, `action_sensitivity.csv`, `action_map.png`, `loss_drivers.csv`,
+`action_framework.csv`, `action_by_priority.csv`, `action_municipalities.csv`, `action_sensitivity.csv`, `action_map.png`, `loss_drivers.csv`,
 `loss_drivers.png`, `urban_growth.csv`.
