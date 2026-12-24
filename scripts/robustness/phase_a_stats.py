@@ -69,7 +69,10 @@ def design(x, psis):
 
 def ols(X, y):
     XtX = X.T @ X
-    beta = np.linalg.solve(XtX, X.T @ y)
+    try:
+        beta = np.linalg.solve(XtX, X.T @ y)
+    except np.linalg.LinAlgError:  # e.g. a breakpoint beyond the data of a small subsample
+        beta = np.linalg.lstsq(X, y, rcond=None)[0]
     resid = y - X @ beta
     return beta, resid, float(resid @ resid), XtX
 
