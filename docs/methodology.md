@@ -135,8 +135,19 @@ the IBGE Urbanized Areas). Phase B, the data extraction, was run on 23 December 
    flag. Cells with fewer than 50% valid pixels are flagged for exclusion (2.3% of the cells, almost
    all water). Checks in [`checks.json`](../results/reanalysis/phase_b/checks.json).
 
-The analyses on this table (correlation by density class, scale test at 1 km, urban mask) have not
-been run yet. Details and the run log: [`scripts/gee/README.md`](../scripts/gee/README.md).
+Details and the run log: [`scripts/gee/README.md`](../scripts/gee/README.md).
+
+**Phase A (analyses on the grid), run on 24 December 2026** →
+[`scripts/robustness/`](../scripts/robustness) and [`notebooks/phase_a/`](../notebooks/phase_a).
+Input: `cells_long.parquet` (release data-v2.0). Base: 200 m cells that are at least 50% urban
+(MapBiomas class 24 in 2010, IBGE Urbanized Areas in 2022), with population and at least 50% valid
+stable pixels. The steps are correlations by density class, tertile and DEGURBA stratum, with
+p-values corrected for spatial autocorrelation (Dutilleul); a search for thresholds (segmented
+regression with block bootstrap, GAM); Moran's I of the residuals and spatial error and lag
+models; and sensitivity tests (urban cut-off, valid pixels, NDVI variant, mask source, 1 km).
+Results and open points: [`results/reanalysis/phase_a/resumo.md`](../results/reanalysis/phase_a/resumo.md)
+(in Portuguese). They are not final: some choices are still under discussion, among them whether
+to keep the 47/95 inhab/ha limits, which do not appear as breaks in the grid data.
 
 ## Software
 
