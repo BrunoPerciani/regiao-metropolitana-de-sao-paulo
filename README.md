@@ -153,6 +153,8 @@ are larger than GitHub allows in a repository. They are published as files attac
 repository's [Releases](https://github.com/BrunoPerciani/regiao-metropolitana-de-sao-paulo/releases)
 (GeoTIFF, EPSG:31983), with a description of each file and SHA-256 checksums:
 
+- **data-v2.1** (re-analysis, English column names): the table per grid cell (`cells_long`) and the
+  IBGE cell polygons with column and class names in English; values identical to data-v2.0.
 - **data-v2.0** (re-analysis for the journal version, in progress): harmonized Landsat NDVI for the
   windows 1998–2002, 2008–2012 and 2020–2024, MapBiomas Collection 11 (1998–2024), the table per
   IBGE grid cell and window, and the IBGE cell polygons and Urbanized Areas.

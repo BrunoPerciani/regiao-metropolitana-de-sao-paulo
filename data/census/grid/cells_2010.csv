@@ -1,4 +1,4 @@
-ID_UNICO,pop,tamanho_celula,frac_rmsp,dp_hab_ha,CD_MUN,classe_degurba,frac_area_urbanizada_2019,frac_area_urbanizada_2022
+ID_UNICO,pop,cell_size_m,frac_spmr,pd_inhab_ha,CD_MUN,degurba_class,frac_urbanized_area_2019,frac_urbanized_area_2022
 200ME56990N86542,0,200,1.0,0.0,3526209,11,0.0,0.0
 200ME56992N86542,0,200,1.0,0.0,3526209,11,0.0,0.0
 200ME56994N86542,0,200,1.0,0.0,3526209,11,0.0,0.0

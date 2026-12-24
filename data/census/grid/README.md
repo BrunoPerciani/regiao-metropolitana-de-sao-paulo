@@ -16,12 +16,12 @@ from files downloaded from IBGE on 22 December 2026 (São Paulo time).
 |---|---|
 | `ID_UNICO` | IBGE cell identifier (`200ME…N…` or `1KME…N…`) |
 | `pop` | Residents in the cell (IBGE field `POP` in 2010, `TOTAL` in 2022) |
-| `tamanho_celula` | Cell side in metres: 200 or 1000 |
-| `frac_rmsp` | Fraction of the cell inside the SPMR (border cells are below 1) |
-| `dp_hab_ha` | PD in inhabitants per hectare: `pop` / 4 ha or 100 ha |
+| `cell_size_m` | Cell side in metres: 200 or 1000 |
+| `frac_spmr` | Fraction of the cell inside the SPMR (border cells are below 1) |
+| `pd_inhab_ha` | PD in inhabitants per hectare: `pop` / 4 ha or 100 ha |
 | `CD_MUN` | Municipality of the cell centre (nearest one when the centre is outside the SPMR) |
-| `classe_degurba` | DEGURBA level 2 in the year of the grid: 11 very low density rural, 12 low density rural, 13 rural cluster, 21 suburban, 22 semi-dense urban cluster, 23 dense urban cluster, 30 urban centre |
-| `frac_area_urbanizada_2019`, `_2022` | Fraction of the cell inside the IBGE Urbanized Areas (dense + sparse; empty subdivisions are left out) |
+| `degurba_class` | DEGURBA level 2 in the year of the grid: 11 very low density rural, 12 low density rural, 13 rural cluster, 21 suburban, 22 semi-dense urban cluster, 23 dense urban cluster, 30 urban centre |
+| `frac_urbanized_area_2019`, `_2022` | Fraction of the cell inside the IBGE Urbanized Areas (dense + sparse; empty subdivisions are left out) |
 
 **Coordinates.** The CSV files have no geometry. The cells are squares in the IBGE Albers
 equal-area projection (SIRGAS 2000; central meridian −54°, latitude of origin −12°, standard

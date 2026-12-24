@@ -19,7 +19,7 @@ Notes
 - The population field is POP in the 2010 grid and TOTAL in the 2022 grid.
 - "Loteamento vazio" (empty subdivision) is a separate density class in the Urbanized Areas
   and is not part of the mask (dense + sparse).
-- frac_rmsp is the fraction of the cell inside the SPMR, so border cells can be filtered.
+- frac_spmr is the fraction of the cell inside the SPMR, so border cells can be filtered.
 """
 import argparse
 import json
@@ -145,12 +145,12 @@ def main():
         g = g[["ID_UNICO", field, "geometry"]].rename(columns={field: "pop"}).to_crs(ALBERS)
         # Vertices rounded to the metre: the cells are exact squares in the grid projection.
         g["geometry"] = shapely.set_precision(g.geometry.values, 1)
-        g["tamanho_celula"] = np.where(g.ID_UNICO.str.startswith("1KM"), 1000, 200)
-        assert g.ID_UNICO.is_unique and np.allclose(g.area, g.tamanho_celula ** 2)
-        fraction_inside(g, mun, "frac_rmsp")
-        g = g[g.frac_rmsp > 0].reset_index(drop=True)
+        g["cell_size_m"] = np.where(g.ID_UNICO.str.startswith("1KM"), 1000, 200)
+        assert g.ID_UNICO.is_unique and np.allclose(g.area, g.cell_size_m ** 2)
+        fraction_inside(g, mun, "frac_spmr")
+        g = g[g.frac_spmr > 0].reset_index(drop=True)
         g["pop"] = g["pop"].astype(int)
-        g["dp_hab_ha"] = g["pop"] / (g.tamanho_celula ** 2 / 1e4)
+        g["pd_inhab_ha"] = g["pop"] / (g.cell_size_m ** 2 / 1e4)
 
         # Municipality of the cell centre (border cells with the centre outside: nearest one)
         c = gpd.GeoDataFrame(geometry=g.centroid, crs=ALBERS)
@@ -164,27 +164,27 @@ def main():
         with rasterio.open(next(src[f"degurba_{year}"].glob("CLASSE_L2_*.tif"))) as d:
             row, col = rasterio.transform.rowcol(d.transform, c.geometry.x, c.geometry.y)
             cls = d.read(1)[np.asarray(row), np.asarray(col)]
-            g["classe_degurba"] = np.where(cls == d.nodata, 0, cls).astype(int)
+            g["degurba_class"] = np.where(cls == d.nodata, 0, cls).astype(int)
         for u_year, u in urban.items():
-            fraction_inside(g, u, f"frac_area_urbanizada_{u_year}")
+            fraction_inside(g, u, f"frac_urbanized_area_{u_year}")
 
         g.to_parquet(args.out / f"cells_{year}.parquet")
         g.drop(columns="geometry").to_csv(args.out / f"cells_{year}.csv", index=False)
         inside = g[centre_inside]
-        size = g.tamanho_celula.value_counts()
+        size = g.cell_size_m.value_counts()
         totals[str(year)] = {
             "cells_200m": int(size[200]), "cells_1km": int(size[1000]),
             "cells_inhabited": int((g["pop"] > 0).sum()),
             "population_cells_touching": int(g["pop"].sum()),
             "population_cells_centre_inside": int(inside["pop"].sum()),
             "cells_by_degurba": {int(k): int(v) for k, v in
-                                 g.classe_degurba.value_counts().sort_index().items()},
-            "urban_cells_200m_ge50pct": int(((g.frac_area_urbanizada_2022 >= .5)
-                                             & (g.tamanho_celula == 200)).sum()),
+                                 g.degurba_class.value_counts().sort_index().items()},
+            "urban_cells_200m_ge50pct": int(((g.frac_urbanized_area_2022 >= .5)
+                                             & (g.cell_size_m == 200)).sum()),
         }
     a, b = (pd.read_csv(args.out / f"cells_{y}.csv") for y in POPULATION)
     both = a.merge(b, on="ID_UNICO", suffixes=("_10", "_22"))
-    both = both[both.tamanho_celula_10 == 200]
+    both = both[both.cell_size_m_10 == 200]
     totals["cells_200m_in_both"] = len(both)
     totals["cells_200m_inhabited_in_both"] = int(((both.pop_10 > 0) & (both.pop_22 > 0)).sum())
     (args.out / "totals.json").write_text(json.dumps(totals, indent=2, ensure_ascii=False))

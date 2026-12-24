@@ -2,6 +2,18 @@
 
 Updates to the data and results of this repository.
 
+## Unreleased: English names
+
+- Column and class names of the re-analysis data are now in English (glossary in
+  `scripts/gee/README.md`): e.g. `janela` → `window`,
+  `ndvi_media_estavel` → `ndvi_mean_stable`, `dp_hab_ha` → `pd_inhab_ha`, `tamanho_celula` →
+  `cell_size_m`; classes `natural`, `forest_plantation`, `farming`, `urban`, `water`,
+  `other_non_vegetated`; scopes `SPMR`, `urban_area_2022`. Changed: `scripts/gee/prepare_ibge.py`,
+  `scripts/gee/build_cell_table.py`, `data/census/grid/cells_*.csv`,
+  `results/reanalysis/phase_b/transitions.csv` and `checks.json`. Values are unchanged.
+- Release **data-v2.1**: `cells_long` and the IBGE cell polygons with the English column names.
+  The rasters and the other files stay in data-v2.0.
+
 ## Unreleased: IBGE Statistical Grid for the re-analysis
 
 - New: `data/census/grid/` with the IBGE Statistical Grid (200 m and 1 km cells) for 2010 and 2022,
