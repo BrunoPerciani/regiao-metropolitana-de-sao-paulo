@@ -21,14 +21,19 @@
  */
 
 // ---------------------------------------------------------------- settings
+// STEP selects which function runs at the end of the script (see the list in the header).
 var STEP = 0;
 var HARMONIZATION = 'local';            // STEP 2: 'local', 'roy' or 'none'
 var DRIVE_FOLDER = 'GEE_RMSP_FaseB';
 
 // OLI = intercept + slope * (TM or ETM+), surface reflectance, ordinary least squares.
+// [intercept, slope] per band. Landsat-5/7 reflectance is multiplied by the slope and the intercept is
+// added, which puts it on the Landsat-8/9 scale before the NDVI is computed.
 var LOCAL = {red: [-0.00139, 0.94126], nir: [-0.00172, 1.03858]};   // from fit_harmonization.py
 var ROY = {red: [0.0061, 0.9047], nir: [0.0412, 0.8462]};   // Roy et al. (2016), Table 2
 
+// Quality rules: an annual composite needs at least MIN_OBS clear observations of the pixel, and a
+// window mean needs at least MIN_YEARS valid annual composites; otherwise the pixel is left empty.
 var MIN_OBS = 3;                        // valid observations per year
 var MIN_YEARS = 3;                      // valid years per window
 var DRY_SEASON = [4, 9];                // April-September (sensitivity test)
@@ -43,6 +48,8 @@ var MAPBIOMAS_COLLECTION = 11;
 var LULC_YEARS = [1998, 2024];
 
 // SPMR (39 municipalities, IBGE 2022) + buffer of at least 1 km, simplified, lon/lat.
+// The buffer keeps the border cells of the IBGE grid complete; the clip to the SPMR itself is done
+// later, per cell, in build_cell_table.py.
 var AOI = ee.Geometry.Polygon([
   [-47.2138,-23.9784],[-47.2200,-23.9672],[-47.2201,-23.9631],[-47.2184,-23.9589],
   [-47.2123,-23.9519],[-47.2135,-23.9441],[-47.2105,-23.9335],[-47.2039,-23.9285],
@@ -183,6 +190,8 @@ var CRS = 'EPSG:31983';
 var TRANSFORM = [30, 0, 15, 0, -30, 25];
 
 // ---------------------------------------------------------------- Landsat
+// Collection 2, Level 2 (surface reflectance) of each sensor. TM and ETM+ ("old": true) have red and
+// NIR in bands 3 and 4; OLI (Landsat-8/9) in bands 4 and 5. Only "old" sensors are harmonized.
 var SENSORS = {
   L5: {id: 'LANDSAT/LT05/C02/T1_L2', red: 'SR_B3', nir: 'SR_B4', old: true},
   L7: {id: 'LANDSAT/LE07/C02/T1_L2', red: 'SR_B3', nir: 'SR_B4', old: true},
@@ -196,6 +205,8 @@ function scenes(sensor, start, end) {   // end is exclusive
 
 // Scaled red and NIR reflectance. Drops fill, dilated cloud, cirrus, cloud, shadow and snow
 // (QA_PIXEL bits 0-5), any saturated band (QA_RADSAT) and reflectance outside [0, 1].
+// 0.0000275 and -0.2 are the USGS scale factor and offset of Collection 2 surface reflectance.
+// bitwiseAnd(63) keeps the first six QA bits; the pixel is used only if all of them are 0.
 function reflectance(sensor) {
   var s = SENSORS[sensor];
   return function (img) {
@@ -207,6 +218,8 @@ function reflectance(sensor) {
   };
 }
 
+// NDVI of one scene; for TM/ETM+ the harmonization is applied to red and NIR first (coef = null
+// means no correction).
 function ndviOf(sensor, coef) {
   var clean = reflectance(sensor);
   return function (img) {
@@ -220,6 +233,7 @@ function ndviOf(sensor, coef) {
   };
 }
 
+// All NDVI scenes of the given sensors between two dates, in one collection.
 function ndviCollection(sensors, start, end, coef) {
   var out = ee.ImageCollection([]);
   sensors.forEach(function (s) {
@@ -228,6 +242,7 @@ function ndviCollection(sensors, start, end, coef) {
   return out;
 }
 
+// List of the years of a window, e.g. [2008, 2009, 2010, 2011, 2012].
 function years(w) {
   var list = [];
   for (var y = w.years[0]; y <= w.years[1]; y++) list.push(y);
@@ -235,6 +250,8 @@ function years(w) {
 }
 
 // Median and number of valid observations; the median is masked below MIN_OBS.
+// The annual value is the median of the clear observations of the year, which is robust to residual
+// clouds and shadows that the QA bits missed.
 function composite(col, name) {
   // An empty image guarantees the band when a sensor has no scenes.
   var safe = col.merge(ee.ImageCollection([ee.Image(0).rename('ndvi').toFloat().selfMask()]));
@@ -243,6 +260,8 @@ function composite(col, name) {
 }
 
 // Mean of the annual medians, and number of valid years.
+// The window value is the mean of the annual medians, so every year weighs the same even if one year
+// has many more clear scenes than another.
 function windowMean(annual, name) {
   var stack = ee.ImageCollection(annual.map(function (img) { return img.rename('v'); }));
   var n = stack.count().unmask(0).rename('years_' + name);
@@ -254,6 +273,7 @@ function mapbiomas() {
   return ee.ImageCollection(MAPBIOMAS).filter(ee.Filter.eq('collection_id', MAPBIOMAS_COLLECTION));
 }
 
+// MapBiomas publishes one image per year; mosaic() joins the tiles of that year into one band.
 function lulc(first, last) {            // one band per year, class_YYYY
   var bands = [];
   for (var y = first; y <= last; y++) {
@@ -269,6 +289,7 @@ function sameClass(first, last) {       // 1 where the class never changed
 }
 
 // ---------------------------------------------------------------- exports
+// Every image is exported on the same 30 m grid (CRS + TRANSFORM), with masked pixels written as nodata.
 function exportImage(img, name, nodata) {
   Export.image.toDrive({
     image: img.clip(AOI).unmask(nodata, false), description: name, fileNamePrefix: name, folder: DRIVE_FOLDER,
@@ -285,6 +306,8 @@ function exportTable(fc, name, columns) {
 }
 
 // ---------------------------------------------------------------- STEP 0
+// STEP 0: lists the scenes of every sensor and window (plus the 2013-2016 calibration period) and
+// prints the native pixel grid and the MapBiomas collections available, to check the settings.
 function inventory() {
   var periods = Object.keys(WINDOWS).map(function (k) {
     return {name: k, years: WINDOWS[k].years, sensors: WINDOWS[k].sensors};
@@ -323,6 +346,8 @@ function inventory() {
 // Random points where the MapBiomas class did not change in 2013-2016.
 function pairs() {
   var grid = ee.Projection(CRS, TRANSFORM);
+  // 4,500 random points (seed 2026) where the class did not change in 2013-2016; "invariant" marks the
+  // points whose class never changed in 1998-2024 (used for the pseudo-invariant check).
   var points = lulc(2015, 2015).rename('class').updateMask(sameClass(2013, 2016))
     .addBands(sameClass(LULC_YEARS[0], LULC_YEARS[1]).unmask(0).rename('invariant'))
     .sampleRegions({
@@ -332,6 +357,9 @@ function pairs() {
   var l7 = scenes('L7', '2013-01-01', '2017-01-10');
   var l8 = scenes('L8', '2013-01-01', '2017-01-01').filter(ee.Filter.inList('WRS_PATH', [218, 219]));
   var empty = ee.Image.constant([0, 0]).toFloat().rename(['red', 'nir']).selfMask();
+  // For every Landsat-8 scene, look for the Landsat-7 scene of the same path/row 8 days before or after
+  // (+/- 1 day of tolerance) and sample both at the points. An empty image is merged so that the bands
+  // exist even when no Landsat-7 scene is found (those points come out empty and are dropped later).
   var samples = ee.FeatureCollection([-8, 8].map(function (offset) {
     return ee.FeatureCollection(l8.map(function (img8) {
       var day7 = img8.date().advance(offset, 'day');
@@ -356,6 +384,8 @@ function pairs() {
 }
 
 // ---------------------------------------------------------------- STEP 2
+// STEP 2: for each window, annual composites, window mean, dry-season window mean (April-September),
+// median of all scenes of the window and the single-year composites; exported as one multiband GeoTIFF.
 function ndvi() {
   var coef = {local: LOCAL, roy: ROY, none: null}[HARMONIZATION];
   if (coef === undefined) throw new Error('HARMONIZATION must be local, roy or none');
@@ -395,6 +425,7 @@ function ndvi() {
 }
 
 // ---------------------------------------------------------------- STEP 3
+// STEP 3: one band per year (class_1998 ... class_2024), 0 = no data, on the MapBiomas grid (degrees).
 function exportMapbiomas() {
   // Exported on its own grid (no resampling); areas are computed later from the pixel latitude.
   var name = 'mapbiomas_c' + MAPBIOMAS_COLLECTION + '_' + LULC_YEARS[0] + '_' + LULC_YEARS[1];
@@ -445,6 +476,8 @@ function pairs1day() {
 }
 
 // ---------------------------------------------------------------- STEP 5 (test TM x ETM+)
+// STEP 5: same design as STEP 1, with Landsat-5 in place of Landsat-8 and the periods 1999-2002 and
+// 2008-2011, to test whether TM and ETM+ can share the same coefficients.
 function pairsTM() {
   var grid = ee.Projection(CRS, TRANSFORM);
   var points = lulc(2015, 2015).rename('class').updateMask(sameClass(LULC_YEARS[0], LULC_YEARS[1]))
@@ -482,4 +515,5 @@ function pairsTM() {
     ['off', 'date_l5', 'path', 'row', 'red7', 'nir7', 'red5', 'nir5', 'class']);
 }
 
+// Run the function chosen in STEP (0 to 5).
 [inventory, pairs, ndvi, exportMapbiomas, pairs1day, pairsTM][STEP]();

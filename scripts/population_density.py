@@ -33,10 +33,14 @@ import rasterio
 from rasterio.features import rasterize
 from rasterio.transform import from_origin, rowcol
 
+# Output grid: 30 m pixels, the same size as the Landsat NDVI used in the papers, so that PD and NDVI
+# can be compared pixel by pixel.
 CELL = 30.0  # output pixel size in metres
 
 
 def main():
+    # --- 1. Command-line arguments (see the module docstring for an example) ---
+    """Read the tract table and polygons, compute PD, rasterize it at 30 m and sample it on the grid."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("tracts", help="census-tract polygons (shapefile, GeoPackage...)")
     ap.add_argument("--table", default="data/census/tracts_2022_population.csv")
@@ -48,10 +52,15 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
+    # --- 2. PD per tract ---
+    # CD_SETOR is read as text: the 15-digit IBGE codes would lose leading zeros or precision as numbers.
+    # PD (inhabitants per hectare) = residents (V0001 by default) / tract area in hectares (AREA_HEC).
     tab = pd.read_csv(args.table, dtype={"CD_SETOR": str})
     tab["PD"] = tab[args.population_column] / tab["AREA_HEC"]
     tab.to_csv(out / "tracts_pd.csv", index=False)
 
+    # --- 3. Join PD to the tract polygons ---
+    # A left join keeps every polygon; tracts with no row in the table get PD = NaN and are reported.
     tracts = gpd.read_file(args.tracts)[["CD_SETOR", "geometry"]]
     tracts["CD_SETOR"] = tracts["CD_SETOR"].astype(str)
     tracts = tracts.merge(tab[["CD_SETOR", "PD"]], on="CD_SETOR", how="left")
@@ -59,6 +68,9 @@ def main():
     if missing:
         print(f"Warning: {missing} tracts without population data (left as no data)")
 
+    # --- 4. Output grid ---
+    # With --reference the 30 m grid covers the extent of that raster (e.g. the NDVI image), so the PD
+    # raster lines up with it; otherwise it covers the bounding box of the tracts.
     if args.reference:
         with rasterio.open(args.reference) as ref:
             left, bottom, right, top = ref.bounds
@@ -66,6 +78,9 @@ def main():
         left, bottom, right, top = tracts.total_bounds
     width, height = int(np.ceil((right - left) / CELL)), int(np.ceil((top - bottom) / CELL))
     transform = from_origin(left, top, CELL, CELL)
+    # Burn each tract's PD into the pixels whose centre falls inside it. Tracts without PD are skipped,
+    # and pixels outside every tract get 0, which is declared as "no data" in the GeoTIFF. Note that a
+    # tract with PD = 0 (no residents) also becomes 0 and is therefore read as "no data" later.
     shapes = ((g, float(v)) for g, v in zip(tracts.geometry, tracts["PD"]) if np.isfinite(v))
     pd_arr = rasterize(shapes, out_shape=(height, width), transform=transform, fill=0, dtype="float32")
     profile = dict(driver="GTiff", width=width, height=height, count=1, dtype="float32",
@@ -73,9 +88,14 @@ def main():
     with rasterio.open(out / "pd_2022_inhab_ha.tif", "w", **profile) as dst:
         dst.write(pd_arr, 1)
 
+    # Summary for the log: number of tracts, total population and the tertiles of tract PD (the 47/95
+    # inhab/ha classes of the published papers came from tertiles like these; see docs/methodology.md).
     print(f"Tracts: {len(tab):,}; total population ({args.population_column}): {tab[args.population_column].sum():,.0f}")
     print(f"Tract PD tertiles: {tab['PD'].quantile([1/3, 2/3]).round(1).tolist()} inhab/ha")
 
+    # --- 5. Optional: sample PD at the grid points used in the papers ---
+    # rowcol converts the coordinates (left, top) of each point into the row and column of the raster;
+    # points outside the raster stay NaN, and PD = 0 (no data) is also stored as NaN.
     if args.grid:
         g = pd.read_csv(args.grid)
         rows, cols = rowcol(transform, g["left"].to_numpy(), g["top"].to_numpy())
