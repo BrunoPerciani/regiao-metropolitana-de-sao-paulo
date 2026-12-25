@@ -13,6 +13,7 @@ import geopandas as gpd
 import rasterio
 from rasterio.features import rasterize
 
+# Map years compared and the two periods of the transition matrices.
 YEARS = (2000, 2010, 2022)
 PERIODS = ((2000, 2010), (2010, 2022))
 # Same grouping of the Collection 11 legend as scripts/gee/build_cell_table.py
@@ -24,12 +25,16 @@ CLASSES = {
     "water": [26, 31, 33],
     "other_non_vegetated": [22, 23, 25, 30, 75, 91],
 }
+# Class names in a fixed order; a class is coded by its position (0-5) in the arrays below.
 NAMES = list(CLASSES)
 K = len(NAMES)
 
 
 def pixel_area_km2(transform, height):
     """Area of one pixel in each row of a geographic grid (GRS80 ellipsoid)."""
+    # GRS80 semi-major axis (km) and squared eccentricity. q is the authalic-latitude function: the area
+    # between two latitudes is proportional to the difference of q, which gives an exact equal-area
+    # pixel size for each row of the latitude/longitude grid.
     a, e2 = 6378.137, 0.00669438002290
     e = np.sqrt(e2)
     s = np.sin(np.radians(transform.f + transform.e * np.arange(height + 1)))
@@ -41,6 +46,8 @@ def load(folder):
     """Classes (0-5) of the three years, municipality, urban mask and area of every SPMR pixel.
 
     A pixel belongs to the SPMR when its centre is inside a municipality."""
+    # Original code -> class position (0-5); 255 marks a code with no group, which stops the run below
+    # so that no pixel is silently dropped.
     lookup = np.full(256, 255, "uint8")
     for i, codes in enumerate(CLASSES.values()):
         lookup[codes] = i
@@ -52,6 +59,8 @@ def load(folder):
         crs = d.crs
     mun_id = rasterize(zip(mun.geometry, range(1, len(mun) + 1)), dtype="uint8", **grid)
     in_urban = rasterize(urban.geometry, dtype="uint8", **grid).astype(bool)
+    # From here on every variable is a flat array with one value per SPMR pixel (same order in all of
+    # them), which keeps the memory small and the counting simple.
     inside = mun_id > 0
     row = np.nonzero(inside)[0]
     pixels = {y: lookup[raw[y][inside]] for y in YEARS}
@@ -64,6 +73,9 @@ def load(folder):
 
 
 def matrix(px, first, last, where=slice(None)):
+    """Transition matrix in km2: each pixel gets the key (class in first year x 6 + class in last year) and
+    bincount adds the pixel areas per key; reshaped to 6 x 6 (rows = from, columns = to).
+    """
     key = px["class"][first][where].astype(int) * K + px["class"][last][where]
     return np.bincount(key, px["km2"][where], K * K).reshape(K, K)
 
@@ -91,6 +103,9 @@ def long_table(mats):
 
 def components(m):
     """Gain, loss, persistence, net change and swap per class (Pontius, Shusas & McEachern 2004), km2."""
+    # Diagonal = area that stayed in the class; row sums = area at the start, column sums = area at the
+    # end. Swap = area that a class gained in one place and lost in another (2 x the smaller of the two),
+    # which a net change of zero would hide.
     keep, start, end = np.diag(m), m.sum(1), m.sum(0)
     gain, loss = end - keep, start - keep
     return pd.DataFrame({"area_start": start, "area_end": end, "persistence": keep, "gain": gain, "loss": loss,
@@ -104,6 +119,10 @@ def intensity(m, years):
     category:   gain / final area and loss / initial area of each class, against the uniform rate S.
     transition: for each class gained n, the rate at which it takes area from each class i, against
                 the uniform rate W_n (gain of n spread over all the area that was not n)."""
+    # Rates are % of area per year. S = uniform rate of change of the whole map; a class whose gain or
+    # loss intensity is above S is "active", below S is "dormant". For transitions, W_n is the rate that
+    # would apply if class n took its gain evenly from every other class; R above W means that n
+    # targets class i.
     keep, start, end = np.diag(m), m.sum(1), m.sum(0)
     gain, loss, total = end - keep, start - keep, m.sum()
     rate = 100 / years
@@ -132,6 +151,8 @@ def original_codes(px, origin, target, first, last):
 def trajectories(px):
     """Area of every 2000-2010-2022 sequence of classes in the SPMR."""
     c = px["class"]
+    # Same counting trick with three years: 6 x 6 x 6 possible sequences. Types: stable (same class all
+    # the time), back and forth (changed and returned), changed once in either period, changed twice.
     key = (c[2000].astype(int) * K + c[2010]) * K + c[2022]
     cube = np.bincount(key, px["km2"], K ** 3).reshape(K, K, K)
     rows = []

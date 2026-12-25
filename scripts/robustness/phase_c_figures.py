@@ -12,6 +12,9 @@ from rasterio.warp import Resampling, calculate_default_transform, reproject
 import phase_c_transitions as T
 
 INK, MUTED, OTHER = "#191919", "#666666", "#9a9a9a"
+# Class colours follow the MapBiomas legend. UPPER classes sit above the grey "other transitions" lane,
+# LOWER classes below it. Forest plantation gains are always drawn in their own colour, even when
+# small, because the published papers grouped plantations with native vegetation.
 COLORS = {"natural": "#008a17", "farming": "#f2a600", "urban": "#ec4647",
           "forest_plantation": "#6a4ce2", "other_non_vegetated": "#ee7fac", "water": "#257de0"}
 UPPER = ["natural", "farming", "urban"]                       # above the "other transitions" lane
@@ -25,6 +28,9 @@ MAP_LABELS = ["Natural vegetation → farming", "Farming → natural vegetation"
 
 def _band(ax, x0, x1, a0, a1, h, **kw):
     """Flow of constant height h from top a0 (at x0) to top a1 (at x1); y grows downwards."""
+    # A flow is a closed shape: an S-curve (cubic Bezier) along the top edge, a vertical edge, the same
+    # S-curve back along the bottom edge. The control points at mid-width make the curve leave and arrive
+    # horizontally.
     xm = (x0 + x1) / 2
     v = [(x0, a0), (xm, a0), (xm, a1), (x1, a1), (x1, a1 + h), (xm, a1 + h), (xm, a0 + h), (x0, a0 + h), (x0, a0)]
     c = [MPath.MOVETO] + [MPath.CURVE4] * 3 + [MPath.LINETO] + [MPath.CURVE4] * 3 + [MPath.CLOSEPOLY]
@@ -39,6 +45,8 @@ def _side(m, axis, threshold):
         for d in order:
             j = T.NAMES.index(d)
             flows[d] = m[i, j] if axis == 0 else m[j, i]
+        # "major" flows (at least `threshold` km2, or a forest plantation gain) are drawn on their own; the
+        # rest of the flows of the class are added up into "other" and go through the grey lane.
         major = {d: v for d, v in flows.items()
                  if d != c and v > 0 and (v >= threshold or OWN_BAND == (d if axis == 0 else c))}
         pos = order.index(c)
@@ -81,6 +89,8 @@ def sankey(m1, m2, min_share=0.01):
     area = [m1.sum(1), m1.sum(0), m2.sum(0)]
 
     # Vertical position of the nodes: the persistence strip has the same height at both ends of a period
+    # Each class is shifted vertically at each date so that its persistence strip enters and leaves the
+    # middle date at the same height, and persistence lines are perfectly horizontal.
     keep_off = lambda s, c: _layout(s[c], 0, c in UPPER)["keep"]
     shift = {c: [0, keep_off(sides[0][0], c) - keep_off(sides[0][1], c)] for c in COLORS}
     for c in COLORS:
@@ -107,6 +117,8 @@ def sankey(m1, m2, min_share=0.01):
         for c in COLORS:
             _band(ax, x0, x1, a[c]["keep"], b[c]["keep"], src[c]["keep"], fc=COLORS[c], alpha=0.22, zorder=1)
         # grouped transitions: one grey lane in the middle of the period
+        # The small transitions of all classes converge into one grey rectangle in the middle of the period
+        # and leave it towards their destination classes.
         grouped = sum(s["other"] for s in src.values())
         centre, half = (x0 + x1) / 2, 0.13
         y_lane = lane_top + 170
@@ -129,6 +141,8 @@ def sankey(m1, m2, min_share=0.01):
                     continue
                 f = 0.30 if d == "farming" else 0.72             # label near the origin or the destination
                 t = np.linspace(0, 1, 200)
+                # Point on the Bezier curve of the flow where the label goes (near the origin for flows into farming,
+                # near the destination for the others), so labels sit on their band.
                 bx = x0 + (x1 - x0) * (1.5 * t * (1 - t) ** 2 + 1.5 * t ** 2 * (1 - t) + t ** 3)
                 by = a[c][d] + (b[d][c] - a[c][d]) * (3 * t ** 2 * (1 - t) + t ** 3)
                 k = np.argmin(abs(bx - (x0 + f * (x1 - x0))))
@@ -176,10 +190,14 @@ def change_map(px, folder, resolution=60):
     for ax, (first, last) in zip(axes, T.PERIODS):
         a, z = px["class"][first], px["class"][last]
         nat, agr, urb, silv = (idx[n] for n in ("natural", "farming", "urban", "forest_plantation"))
+        # Map codes (first rule that applies): 6 urban at both dates, 0 no change (left blank), 1 natural ->
+        # farming, 2 farming -> natural, 3 became urban, 4 became forest plantation, 5 other change.
         code = np.select([(a == urb) & (z == urb), a == z, (a == nat) & (z == agr), (a == agr) & (z == nat), z == urb,
                           z == silv], [6, 0, 1, 2, 3, 4], 5).astype("uint8")
         grid, out = np.zeros((h, w), "uint8"), np.zeros((th, tw), "uint8")
         grid[px["inside"]] = code
+        # Reproject from the MapBiomas grid (degrees) to UTM 23S at 60 m for display only (nearest neighbour,
+        # so no class is invented); all areas are computed on the original grid.
         reproject(grid, out, src_transform=px["transform"], src_crs=px["crs"], dst_transform=tr,
                   dst_crs="EPSG:31983", resampling=Resampling.nearest)
         ax.imshow(np.ma.masked_equal(out, 0), cmap=ListedColormap(colors), vmin=0.5, vmax=6.5, extent=extent,

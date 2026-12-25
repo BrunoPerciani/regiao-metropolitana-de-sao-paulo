@@ -16,6 +16,8 @@ from rasterio.warp import Resampling, reproject
 
 import phase_c_transitions as T
 
+# FLOOR = minimum threshold of NDVI change, whatever sigma is; one Landsat pixel = 900 m2 =
+# 0.0009 km2. FOREST and URBAN are the MapBiomas codes used for class-specific noise tests.
 PERIODS = ((2010, 2022), (2000, 2022), (2000, 2010))     # the third one only supports the reading of the others
 FLOOR = 0.03
 PIXEL_KM2 = 900 / 1e6
@@ -28,6 +30,8 @@ SCOPES = ("SPMR", "urban_area_2022", "outside_urban_area")
 
 def load(folder):
     """One flat array per variable, for the pixels whose centre is inside the SPMR."""
+    # Read the window mean, the dry-season mean and the single-year NDVI of each window (integer x 10,000
+    # in the files).
     bands = {"window": "ndvi_window", "dry": "ndvi_dry"}
     grids = {}
     for y in T.YEARS:
@@ -47,6 +51,9 @@ def load(folder):
           "inside": inside, "transform": transform, "crs": crs}
 
     # MapBiomas classes at the NDVI pixels (nearest neighbour), kept only as what the analysis needs
+    # Running minimum and maximum of the class code over the years: a pixel is "stable" (pseudo-invariant)
+    # when the minimum equals the maximum over 1998-2024, and "changed in the window" when they differ
+    # over the years of that window. The class of 2000, 2010 and 2022 is also kept.
     lo, hi, code = np.full(shape, 255, "uint8"), np.zeros(shape, "uint8"), {}
     window = {y: [lo.copy(), hi.copy()] for y in T.YEARS}
     with rasterio.open(folder / "mapbiomas_c11_1998_2024.tif") as d:
@@ -67,6 +74,8 @@ def load(folder):
     px["changed_in_window"] = {y: (a != b)[inside] for y, (a, b) in window.items()}
 
     # PD class of the Statistical Grid cell under each pixel
+    # PD class of the grid cell under each pixel: 0 = no population, 1 = < 20.7, 2 = 20.7-158.9,
+    # 3 = >= 158.9 inhab/ha; 255 = no cell.
     px["pd_class"] = {}
     for y in (2010, 2022):
         cells = gpd.read_parquet(folder / f"cells_{y}.parquet").to_crs(crs)
@@ -79,6 +88,7 @@ def load(folder):
 def change(px, period, series="window"):
     """NDVI change and the mask of valid pixels (NDVI in both windows, no water in either map)."""
     a, b = period
+    # A pixel is valid only if both windows have an NDVI and it is not water in either year.
     delta = px["ndvi"][series, b] - px["ndvi"][series, a]
     water = T.NAMES.index("water")
     return delta, ~np.isnan(delta) & (px["class"][a] != water) & (px["class"][b] != water)
@@ -86,6 +96,9 @@ def change(px, period, series="window"):
 
 def noise(px, delta, valid):
     """Spread of the change over pseudo-invariant pixels: all together and per original class."""
+    # Pseudo-invariant pixels had the same class for 27 years, so their NDVI change is mostly noise
+    # (sensor, atmosphere, harmonization). Its spread sets how big a change must be to count as real.
+    # The spread is computed for all of them and per original class (classes with >= 1,000 pixels).
     rows, ref = [], valid & px["stable"]
     groups = {"all": ref, **{int(c): ref & (px["code"][2010] == c) for c in np.unique(px["code"][2010][ref])}}
     for name, w in groups.items():
@@ -97,10 +110,12 @@ def noise(px, delta, valid):
 
 
 def threshold(noise_table, group="all", floor=FLOOR):
+    """Threshold = the larger of 2 sigma (of the chosen group) and the floor."""
     return max(float(noise_table.set_index("mapbiomas_class").two_sigma[group]), floor)
 
 
 def scope_mask(px, scope):
+    """True for the pixels of the scope: whole SPMR, inside or outside the IBGE 2022 urban area."""
     return {"SPMR": np.ones(len(px["mun"]), bool), "urban_area_2022": px["urban_2022"],
             "outside_urban_area": ~px["urban_2022"]}[scope]
 
@@ -108,6 +123,7 @@ def scope_mask(px, scope):
 def summary(delta, where, limit, centre=0.0):
     """Area valid, lost and gained (km2 and %) and mean change over the pixels in `where`."""
     x = delta[where].astype("float64")
+    # Loss = change below -limit; gain = change above +limit (after subtracting `centre`, 0 by default).
     n, loss, gain = len(x), (x - centre < -limit).sum(), (x - centre > limit).sum()
     pct = 100 / n if n else np.nan
     return {"valid_area": n * PIXEL_KM2, "loss": loss * PIXEL_KM2, "gain": gain * PIXEL_KM2,
@@ -125,6 +141,8 @@ def sensitivity(px, period, noise_table):
     for s in ("dry", "single_year"):
         d, v = change(px, period, s)
         other[s] = (d, v, threshold(noise(px, d, v)), 0.0)
+    # Each case: (change, valid mask, threshold, centre). The main result must keep its sign under all of
+    # them to be called firm.
     cases = {"main: larger of 2 sigma and 0.03": (delta, valid, main, 0.0),
              "2 sigma only": (delta, valid, threshold(noise_table, floor=0), 0.0),
              "0.03 only": (delta, valid, FLOOR, 0.0),

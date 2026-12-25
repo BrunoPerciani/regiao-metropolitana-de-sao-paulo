@@ -2,6 +2,13 @@
 
 Updates to the data and results of this repository.
 
+## Unreleased: comments in the code
+
+- Every script (`scripts/`, `scripts/gee/`, `scripts/robustness/`) and every notebook of Phases A
+  and C now explains, in comments and docstrings, what each step does and why. Comments only: the
+  code and the saved notebook outputs are unchanged (checked by comparing the parsed code before
+  and after).
+
 ## Unreleased: English names
 
 - Column and class names of the re-analysis data are now in English (glossary in

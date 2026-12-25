@@ -10,11 +10,13 @@ from matplotlib.patches import Patch
 import phase_c_ndvi_change as N
 
 INK, MUTED = "#191919", "#666666"
+# Brown = NDVI loss, teal = NDVI gain, light grey = urban area without significant change.
 LOSS, GAIN, CITY = "#a6611a", "#00897b", "#dcdcdc"
 TEXT = {"loss": "NDVI loss", "gain": "NDVI gain", "city": "Urban area without change (IBGE, 2022)"}
 
 
 def _clean(ax):
+    """Remove the frame lines and ticks that carry no information."""
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.tick_params(length=0, colors=MUTED)
 
@@ -23,6 +25,8 @@ def noise_plot(px, period, limit):
     """Distribution of the change over stable forest and stable urban pixels, with the threshold."""
     delta, valid = N.change(px, period)
     fig, ax = plt.subplots(figsize=(7, 3.6), facecolor="white")
+    # Histogram of the change of pseudo-invariant forest and urban pixels: what "no real change" looks
+    # like. Changes beyond the dashed lines (the threshold) are counted as loss or gain.
     bins = np.arange(-0.3, 0.3001, 0.01)
     for code, color, label in ((N.FOREST, GAIN, "Stable forest"), (N.URBAN, "#6a4ce2", "Stable urban area")):
         x = delta[valid & px["stable"] & (px["code"][2010] == code)]
@@ -50,6 +54,7 @@ def change_map(px, folder, limits):
     fig, axes = plt.subplots(1, 2, figsize=(13, 5.0), facecolor="white")
     for ax, p in zip(axes, N.PERIODS[:2]):
         delta, valid = N.change(px, p)
+        # Map codes: 1 urban area (background), 2 loss, 3 gain; 0 (rest of the SPMR) is left blank.
         code = np.where(px["urban_2022"], 1, 0)
         code[valid & (delta < -limits[p])] = 2
         code[valid & (delta > limits[p])] = 3

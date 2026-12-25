@@ -27,16 +27,21 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+# Pixels whose reflectance differs this much between the two sensors are left out of the fit
+# (likely cloud, shadow or real change between the two dates, which are up to 8 days apart).
 MAX_DIFF = {"red": 0.05, "nir": 0.10}
+# (intercept, slope) of the published ETM+ -> OLI coefficients, used only for comparison.
 ROY = {"red": (0.0061, 0.9047), "nir": (0.0412, 0.8462)}   # Roy et al. (2016), Table 2, OLS
 
 
 def ols(x, y):
+    """Ordinary least squares: y = intercept + slope * x (errors assumed only in y)."""
     slope = np.cov(x, y, bias=True)[0, 1] / x.var()
     return y.mean() - slope * x.mean(), slope
 
 
 def rma(x, y):
+    """Reduced major axis: slope = sd(y) / sd(x), symmetric in x and y (errors in both)."""
     slope = np.sign(np.corrcoef(x, y)[0, 1]) * y.std() / x.std()
     return y.mean() - slope * x.mean(), slope
 
@@ -44,6 +49,8 @@ def rma(x, y):
 def bootstrap(df, band, n, rng):
     """95% interval of (intercept, slope), resampling pairs of dates."""
     x, y = df[f"{band}7"], df[f"{band}8"]
+    # Sums per pair of dates (n, x, y, x2, xy). Resampling whole pairs and adding their sums gives the
+    # OLS fit of each bootstrap sample without touching the pixels again.
     s = pd.DataFrame({"n": 1, "x": x, "y": y, "xx": x * x, "xy": x * y}).groupby(df.pair).sum().values
     fits = []
     for _ in range(n):
@@ -54,27 +61,33 @@ def bootstrap(df, band, n, rng):
 
 
 def ndvi(red, nir):
+    """NDVI = (NIR - red) / (NIR + red)."""
     return (nir - red) / (nir + red)
 
 
 def check(df, name, red, nir):
+    """NDVI difference (corrected Landsat-7 minus Landsat-8): mean bias, spread, RMSE and 5-95% range."""
     d = ndvi(red, nir) - ndvi(df.red8, df.nir8)
     return {"correction": name, "n": len(d), "bias": d.mean(), "sd": d.std(),
             "rmse": np.sqrt((d ** 2).mean()), "p05": d.quantile(.05), "p95": d.quantile(.95)}
 
 
 def main():
+    """Fit the local coefficients, bootstrap their intervals and check the corrected NDVI out of sample."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pairs", type=Path)
     ap.add_argument("--out", type=Path, default=Path("harmonization"))
     ap.add_argument("--bootstrap", type=int, default=2000)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    # Fixed seed: the bootstrap and the folds give the same numbers on every run.
     rng = np.random.default_rng(2026)
 
     df = pd.read_csv(args.pairs).dropna(subset=["red7", "nir7", "red8", "nir8"])
     cols = ["red7", "nir7", "red8", "nir8"]
     df[cols] = df[cols] / 10000                     # exported as integers
+    # A "pair" = one Landsat-8 date, its offset to the Landsat-7 date and the path; all pixels of a pair
+    # share the same atmosphere, so they are not independent.
     df["pair"] = df.off.astype(str) + "_" + df.date_l8.astype(str) + "_" + df.path.astype(str)
     df["keep"] = ((df.red7 - df.red8).abs() < MAX_DIFF["red"]) & ((df.nir7 - df.nir8).abs() < MAX_DIFF["nir"])
     pairs = df.pair.unique()
@@ -84,6 +97,7 @@ def main():
           f"{(df.invariant == 1).sum()} pseudo-invariant pixels; fit on {df.keep.sum()} pixels")
     fit = df[df.keep]
 
+    # --- Fit per band: local OLS (the one used), local RMA and Roy et al. (2016) side by side ---
     rows, coef = [], {}
     for band in ("red", "nir"):
         x, y = fit[f"{band}7"], fit[f"{band}8"]
@@ -102,6 +116,8 @@ def main():
         {**coef, "pixels": len(fit), "pairs_of_dates": int(fit.pair.nunique())}, indent=2))
 
     # Out-of-sample correction: each fold of pairs is corrected with the other pairs.
+    # Each pair of dates goes to one of 10 folds at random; the pixels of a fold are corrected with
+    # the coefficients fitted on the other 9 folds, so the check does not reuse the fitted data.
     fold = df.pair.map(dict(zip(rng.permutation(pairs), np.arange(len(pairs)) % 10)))
     for band in ("red", "nir"):
         df[f"{band}_local"] = np.nan
@@ -110,6 +126,8 @@ def main():
             df.loc[fold == k, f"{band}_local"] = a + b * df.loc[fold == k, f"{band}7"]
         df[f"{band}_roy"] = ROY[band][0] + ROY[band][1] * df[f"{band}7"]
     out = []
+    # Checks for all pixels, for the pseudo-invariant ones and for each MapBiomas class with at least
+    # 500 pixels: no correction, local correction and Roy et al. (2016).
     for group, d in (("all", df), ("pseudo-invariant", df[df.invariant == 1]),
                      *((f"class {c}", g) for c, g in df.groupby("class") if len(g) >= 500)):
         if len(d):
