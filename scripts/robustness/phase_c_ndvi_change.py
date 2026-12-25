@@ -70,7 +70,8 @@ def load(folder):
     px["pd_class"] = {}
     for y in (2010, 2022):
         cells = gpd.read_parquet(folder / f"cells_{y}.parquet").to_crs(crs)
-        k = np.where(cells["pop"] > 0, 1 + np.digitize(cells.dp_hab_ha, PD_LIMITS), 0)
+        density = cells["pd_inhab_ha" if "pd_inhab_ha" in cells else "dp_hab_ha"]      # data-v2.1 or data-v2.0
+        k = np.where(cells["pop"] > 0, 1 + np.digitize(density, PD_LIMITS), 0)
         px["pd_class"][y] = rasterize(zip(cells.geometry, k.tolist()), fill=255, dtype="uint8", **grid)[inside]
     return px
 
