@@ -25,8 +25,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+# Side of the analysis cells in metres.
 CELL = 200.0
 WINDOWS = {2010: "W2010", 2022: "W2022"}
+# NDVI variant -> (column with the NDVI of the cell, column with its share of valid pixels).
+# Both are columns of cells_long (scripts/gee/build_cell_table.py).
 NDVI_COLUMNS = {
     "stable": ("ndvi_mean_stable", "frac_valid_stable"),  # main
     "all": ("ndvi_mean", "frac_valid"),                     # land-use change included
@@ -70,6 +73,7 @@ PT_TO_EN = {
 
 
 def to_english(df: pd.DataFrame) -> pd.DataFrame:
+    """Rename any Portuguese column to its English name; other columns are untouched."""
     return df.rename(columns={k: v for k, v in PT_TO_EN.items() if k in df.columns})
 
 
@@ -83,6 +87,7 @@ def read_cells(path: str | Path) -> pd.DataFrame:
 def read_cells_2010(path: str | Path) -> pd.DataFrame:
     """ID_UNICO and cell size of the 2010 grid (data/census/grid/cells_2010.csv)."""
     head = pd.read_csv(path, nrows=0).columns
+    # Read only the header first to know which name the size column has.
     size = "cell_size_m" if "cell_size_m" in head else "tamanho_celula"
     return to_english(pd.read_csv(path, usecols=["ID_UNICO", size]))
 
@@ -95,6 +100,7 @@ def cell_xy(ids: pd.Series) -> pd.DataFrame:
     tile exactly with the 200 m cells (no overlap with the 200 m cells of 2010, and every 200 m
     cell of 2022 that was 1 km in 2010 falls inside that 1 km cell; checked on 24/12/2026).
     """
+    # Split the ID into size, E and N, e.g. "200ME56990N86542" -> size 200M, E 56990, N 86542.
     p = ids.str.extract(r"^(?P<size>200M|1KM)E(?P<e>\d+)N(?P<n>\d+)$")
     km = (p["size"] == "1KM").to_numpy()
     e, n = p["e"].astype(float).to_numpy(), p["n"].astype(float).to_numpy()
@@ -106,6 +112,7 @@ def cell_xy(ids: pd.Series) -> pd.DataFrame:
 
 def grid_index(x: pd.Series, y: pd.Series, cell: float = CELL):
     """Row and column of each cell centre on a regular grid (row 0 = north)."""
+    # Distance from the westmost / northmost centre divided by the cell size, rounded.
     col = np.rint((x - x.min()) / cell).astype(int)
     row = np.rint((y.max() - y) / cell).astype(int)
     return row.to_numpy(), col.to_numpy()
@@ -126,10 +133,14 @@ def analysis_table(cells: pd.DataFrame, year: int, *, cells_2010: pd.DataFrame |
                  outside the urban area) or "all" (whole RMSP, no urban filter); step 6
     keep_zero    keep cells with population 0 (PD = 0, log PD undefined): sensitivity of step 6
     """
+    # Each step below removes cells; "log" keeps how many are left after each one (filter_log), so
+    # the number of cells lost at every rule can be reported.
     w = cells[cells["window"] == WINDOWS[year]].copy()
     n0 = len(w)
     log = [("cells in the window", n0)]
 
+    # Rule: 200 m cells in both censuses. In 2022 some places that had 1 km cells in 2010 have 200 m
+    # cells; they are left out so that 2010 and 2022 cover the same kind of cells.
     if only_200_both:
         w = w[w["cell_size_m"] == 200]
         if year == 2022 and cells_2010 is not None:
@@ -137,6 +148,7 @@ def analysis_table(cells: pd.DataFrame, year: int, *, cells_2010: pd.DataFrame |
             w = w[w["ID_UNICO"].isin(ids200)]
         log.append(("200 m in both censuses", len(w)))
 
+    # Urban fraction of the cell: MapBiomas class 24 (main) or IBGE Urbanized Areas 2022 (test).
     if urban_source == "mapbiomas":
         frac_urb = w["frac_urban"]
     elif urban_source == "ibge":
@@ -154,6 +166,7 @@ def analysis_table(cells: pd.DataFrame, year: int, *, cells_2010: pd.DataFrame |
     elif area != "all":
         raise ValueError(area)
 
+    # Population rule. log PD is undefined for PD = 0, so zeros are dropped unless keep_zero.
     if keep_zero:
         w = w[w["pop"] >= 0]
         log.append(("population >= 0 (zeros kept)", len(w)))
@@ -161,10 +174,13 @@ def analysis_table(cells: pd.DataFrame, year: int, *, cells_2010: pd.DataFrame |
         w = w[w["pop"] > min_pop]
         log.append(("population > 0", len(w)))
 
+    # Valid-pixel rule: at least valid_min of all pixels AND of the pixels used by the NDVI variant
+    # (e.g. the stable pixels in the main analysis).
     col, frac_col = NDVI_COLUMNS[ndvi]
     w = w[(w["frac_valid"] >= valid_min) & (w[frac_col] >= valid_min)]
     log.append((f"valid pixels >= {valid_min:.0%} ({frac_col})", len(w)))
 
+    # Standard names used by every analysis step: NDVI, PD, log_PD, x, y.
     w["NDVI"] = w[col]
     w["PD"] = w["pd_inhab_ha"].where(w["pop"] > 0, 0.0)
     w = w[np.isfinite(w["NDVI"]) & w["NDVI"].between(-1, 1) & np.isfinite(w["PD"])]
@@ -174,6 +190,7 @@ def analysis_table(cells: pd.DataFrame, year: int, *, cells_2010: pd.DataFrame |
         w["log_PD"] = np.log(w["PD"])
     w[["x", "y"]] = cell_xy(w["ID_UNICO"])
     w = w.reset_index(drop=True)
+    # The table carries its own settings and filter log (pandas .attrs), for the run_info files.
     w.attrs.update(year=year, ndvi=col, valid_min=valid_min, urban_source=urban_source, area=area,
                    urban_min=0.5 if urban_min is None else urban_min, filter_log=log)
     return w
@@ -194,9 +211,11 @@ def aggregate_1km(cells: pd.DataFrame, year: int, *, ndvi: str = "stable", valid
     w = cells[(cells["window"] == WINDOWS[year]) & (cells["cell_size_m"] == 200)].copy()
     col, frac_col = NDVI_COLUMNS[ndvi]
     xy = cell_xy(w["ID_UNICO"])
+    # Index of the 1 km cell that contains each 200 m cell (a 1 km cell holds 5 x 5 = 25 cells).
     w["kx"] = np.floor((xy["x"]) / 1000).astype(int)
     w["ky"] = np.floor((xy["y"]) / 1000).astype(int)
     w["frac_urb"] = w["frac_urbanized_area_2022"] if (year == 2022 and urban_source == "ibge") else w["frac_urban"]
+    # NDVI of the 1 km cell = sum(NDVI x valid share) / sum(valid share) over its 200 m cells.
     w["valid_w"] = w[frac_col].fillna(0)
     w["ndvi_w"] = w[col].fillna(0) * w["valid_w"]
     g = w.groupby(["kx", "ky"]).agg(pop=("pop", "sum"), n=("pop", "size"), frac_urb=("frac_urb", "sum"),
@@ -206,6 +225,8 @@ def aggregate_1km(cells: pd.DataFrame, year: int, *, ndvi: str = "stable", valid
     g["frac_valid"] = g["valid"] / 25
     g["NDVI"] = g["ndvi_w"] / g["valid"].where(g["valid"] > 0)
     g["PD"] = g["pop"] / 100.0
+    # Optional: add the cells that are already 1 km in the census grid (rural areas), unless a 1 km cell
+    # built from 200 m cells already occupies the same place.
     if native_1km:
         k = cells[(cells["window"] == WINDOWS[year]) & (cells["cell_size_m"] == 1000)].copy()
         kxy = cell_xy(k["ID_UNICO"])
@@ -218,6 +239,7 @@ def aggregate_1km(cells: pd.DataFrame, year: int, *, ndvi: str = "stable", valid
         g = pd.concat([g, nat.assign(native=True)], ignore_index=True)
         g["native"] = g["native"].fillna(False).astype(bool)
         g["PD"] = g["pop"] / 100.0
+    # Same urban / rural / all rule as in analysis_table, now on the 1 km cells.
     if area == "urban":
         keep = g["frac_urban_mask"] >= urban_min
     elif area == "rural":

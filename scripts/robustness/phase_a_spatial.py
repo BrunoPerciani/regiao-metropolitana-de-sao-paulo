@@ -25,12 +25,15 @@ CELL = 200.0
 
 def _xcorr(a, b):
     """sum_p a[p] b[p + lag] for every 2-D lag; output centred on lag 0."""
+    # Zero-padding to (2n - 1) avoids wrap-around, so every lag is counted exactly once. The product of
+    # the FFTs computes the sums for all lags at once, much faster than looping over pairs of cells.
     s0 = (a.shape[0] * 2 - 1, a.shape[1] * 2 - 1)
     c = np.fft.irfft2(np.conj(np.fft.rfft2(a, s0)) * np.fft.rfft2(b, s0), s0)
     return np.fft.fftshift(c)
 
 
 def _lag_dist(shape, cell):
+    """Distance (m) of every 2-D lag (row shift, column shift) of the grid."""
     r = np.arange(-(shape[0] - 1), shape[0]) * cell
     c = np.arange(-(shape[1] - 1), shape[1]) * cell
     return np.hypot(*np.meshgrid(r, c, indexing="ij"))
@@ -48,15 +51,20 @@ class Grid:
         self.mask = np.zeros(self.shape)
         self.mask[self.row, self.col] = 1.0
         self.dist = _lag_dist(self.shape, cell)
+        # Number of pairs of cells at each lag: cross-correlating the presence mask with itself.
         self.pairs = np.rint(_xcorr(self.mask, self.mask))
 
     def field(self, v):
+        """Values centred on their mean, placed on the grid (0 where there is no cell)."""
         f = np.zeros(self.shape)
         v = np.asarray(v, dtype=float)
         f[self.row, self.col] = v - v.mean()
         return f
 
     def classes(self, width=None, n_classes=None, max_dist=None):
+        """Distance classes: fixed width (m) or a number of equal classes up to max_dist; returns the edges
+        and the mask of the lags that hold at least one pair.
+        """
         valid = (self.pairs > 0) & (self.dist > 0)
         dmax = self.dist[valid].max() if max_dist is None else max_dist
         if width is not None:
@@ -72,6 +80,8 @@ class Grid:
         n = int(self.mask.sum())
         sx = np.sqrt((fx[self.mask > 0] ** 2).mean())
         sy = np.sqrt((fy[self.mask > 0] ** 2).mean())
+        # For each distance class: sum of the products of centred values over all pairs in the class, divided
+        # by the number of pairs and the two standard deviations (a correlation, like Moran's I).
         prod = _xcorr(fx, fy)
         cls = np.digitize(self.dist, edges[1:-1])
         rows = []
@@ -110,6 +120,9 @@ def modified_ttest(grid: Grid, vx, vy, n_classes=None):
     edges, valid = grid.classes(n_classes=n_classes)
     cx = grid.correlogram(vx, edges, valid)
     cy = grid.correlogram(vy, edges, valid)
+    # The variance of r grows when both variables are autocorrelated at the same distances; N_eff is the
+    # number of independent cells that would give the same variance. A smaller N_eff gives a larger,
+    # more honest p-value than the naive test.
     var_r = (n + float((cx["pairs"] * cx["I"] * cy["I"]).sum())) / n ** 2
     n_eff_raw = 1 + 1 / var_r
     n_eff = min(n_eff_raw, n)  # an effective size above n (negative cross-terms) is capped at n
@@ -139,6 +152,9 @@ def modified_tests_by_group(df, group=None, cell=CELL, min_n=30):
 
 
 def moran_table(coords, variables: dict, k=8, band=500.0, permutations=999, seed=0):
+    """Moran's I of each variable with two neighbour definitions: the 8 nearest cells (main) and all cells
+    within 500 m. Weights are row-standardised; the permutation p-value uses 999 random relabellings.
+    """
     from esda.moran import Moran
     from libpysal.weights import KNN, DistanceBand
     np.random.seed(seed)
@@ -156,6 +172,10 @@ def moran_table(coords, variables: dict, k=8, band=500.0, permutations=999, seed
 
 
 def spatial_regression(y, x, w):
+    """Slope of NDVI on log PD in three models: plain OLS, a spatial error model (correlated errors between
+    neighbours) and a spatial lag model (NDVI of neighbours enters the model). If the slope holds in the
+    spatial models, it is not an artefact of spatial autocorrelation.
+    """
     import spreg
     Y, X = np.asarray(y).reshape(-1, 1), np.asarray(x).reshape(-1, 1)
     models = [("OLS", spreg.OLS(Y, X, w=w, name_x=["log_pd"])),

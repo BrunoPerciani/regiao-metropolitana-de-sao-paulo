@@ -11,6 +11,7 @@ from matplotlib.patches import Patch
 import phase_c_hotspots as H
 from phase_c_change_figures import GAIN, INK, LOSS
 
+# CORE (dark brown) marks loss hot spots found with every radius; DENSITY is the colour ramp of the kernel map.
 NEUTRAL, CORE = "#ececec", "#4f2a05"
 DENSITY = LinearSegmentedColormap.from_list("loss", ["#f7f3ee", "#e3c39b", "#c98a4b", "#a6611a", "#5e2f05"])
 
@@ -18,6 +19,7 @@ DENSITY = LinearSegmentedColormap.from_list("loss", ["#f7f3ee", "#e3c39b", "#c98
 def base(n, grid, folder, titles, size):
     """`n` panels side by side with the municipal boundaries, scale bar and north arrow (IBGE Albers, km)."""
     mun = gpd.read_file(folder / "municipalities_2022.gpkg").to_crs(H.ALBERS)
+    # Coordinates divided by 1,000: the maps are drawn in km.
     mun = mun.assign(geometry=mun.scale(0.001, 0.001, origin=(0, 0)))
     x0, y1, (h, w) = grid["west"] / 1000, grid["north"] / 1000, grid["shape"]
     extent = (x0, x0 + w * grid["cell"] / 1000, y1 - h * grid["cell"] / 1000, y1)
@@ -42,6 +44,7 @@ def hotspot_map(classes, grid, folder, core, labels=None, gains=False):
     Gain hot spots are weak in the severe test, so they are drawn only when `gains` is True (supplement)."""
     fig, axes, extent = base(len(classes), grid, folder, classes, (6.5 * len(classes), 5.0))
     for ax, (title, a) in zip(axes, classes.items()):
+        # Main maps show losses only; the common core is coded -2 so it gets the darker colour.
         a = a if gains else np.where(a == H.GAIN, H.NOT_SIGNIFICANT, a)
         a = np.where((a == H.LOSS) & (core[title] == H.LOSS), -2, a)
         ax.imshow(np.ma.masked_invalid(a), cmap=ListedColormap([CORE, LOSS, NEUTRAL, GAIN]), vmin=-2.5, vmax=1.5,
@@ -62,6 +65,7 @@ def hotspot_map(classes, grid, folder, core, labels=None, gains=False):
 def kernel_map(densities, grid, folder, foci=None, vmax=None):
     """`densities`: {title: % of the land that lost NDVI}. `foci`: {title: Gi* classes}, drawn as outlines."""
     fig, axes, extent = base(len(densities), grid, folder, densities, (6.5 * len(densities), 5.2))
+    # Same colour scale for every panel: up to the 99.5th percentile, rounded up to a multiple of 5%.
     vmax = vmax or np.ceil(max(np.nanpercentile(d, 99.5) for d in densities.values()) / 5) * 5
     for ax, (title, d) in zip(axes, densities.items()):
         im = ax.imshow(np.ma.masked_invalid(d), cmap=DENSITY, vmin=0, vmax=vmax, extent=extent)

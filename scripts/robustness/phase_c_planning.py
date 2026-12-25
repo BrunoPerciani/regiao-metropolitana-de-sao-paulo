@@ -17,6 +17,8 @@ import phase_c_transitions as T
 from phase_c_change_figures import INK, _clean
 from phase_c_hotspot_figures import base
 
+# Five groups of the action framework, from the 2022 priority level of the cell and whether its NDVI
+# fell above the C2 threshold in 2010-2022. Labels and colours are used in tables and maps.
 ACTIONS = ["recent_loss", "old_deficit", "moderate_deficit", "prevent", "maintain"]
 ACTION_LABELS = {"recent_loss": "Priority 4 with recent loss", "old_deficit": "Old deficit: priority 4, no loss",
                  "moderate_deficit": "Moderate deficit: priority 3, no loss",
@@ -25,6 +27,8 @@ ACTION_COLORS = {"recent_loss": "#ec4647", "old_deficit": "#6a4ce2", "moderate_d
                  "maintain": "#dcdcdc"}
 OTHER_CELLS = "#e2e2e2"
 PANEL_COLORS = {**ACTION_COLORS, "moderate_deficit": "#a08fee"}        # a little darker, to stand out from the grey
+# What was behind each pixel that lost NDVI, from its land-cover classes at the start and end of the
+# period; each group points to a different policy tool.
 DRIVERS = ["became_urban", "already_urban", "natural_lost", "other_land"]
 DRIVER_LABELS = {"became_urban": "Became urban in the period", "already_urban": "Already urban in 2010",
                  "natural_lost": "Natural vegetation replaced by other uses (not urban)", "other_land": "Other land"}
@@ -34,8 +38,12 @@ DRIVER_COLORS = {"became_urban": "#ec4647", "already_urban": "#6a4ce2", "natural
 def priority_cells(path, grid, change_, valid):
     """2022 priority table with the mean NDVI change of each cell (same valid pixels as C2 and C3)."""
     t = pd.read_csv(path, dtype={"CD_MUN": str})
+    # Column with the main priority level (NDVI rule 0.3); the name changed with the translation, so both
+    # the English and the earlier name are accepted.
     column = next(c for c in t.columns if c == "priority_main" or "0,3" in c)          # English or original name
     t = t.rename(columns={column: "priority"})[["ID_UNICO", "CD_MUN", "pop", "priority"]]
+    # Position of each 200 m cell on the C3 lattice from its IBGE code: E and N are in units of 100 m
+    # (west and north edges of the cell).
     code = t.ID_UNICO.str.extract(r"^200ME(\d+)N(\d+)$").astype(int).to_numpy() * 100
     row, col = (grid["north"] - code[:, 1]) // grid["cell"], (code[:, 0] - grid["west"]) // grid["cell"]
     mean = H.cell_mean(grid, change_, valid)
@@ -44,12 +52,16 @@ def priority_cells(path, grid, change_, valid):
 
 def action(cells, limit):
     """Priority level x mean NDVI change of the cell below -limit or not. Cells without a valid change: no loss."""
+    # Order matters in np.select: the first rule that applies wins. Priority 4 with loss -> recent_loss;
+    # other priority 4 -> old_deficit; priority 3 without loss -> moderate_deficit; any other cell with
+    # loss -> prevent; the rest (priorities 1-2 without loss) -> maintain.
     lost = cells.change < -limit
     top, third = cells.priority == 4, cells.priority == 3
     return pd.Series(np.select([top & lost, top, third & ~lost, lost], ACTIONS[:4], ACTIONS[4]), cells.index)
 
 
 def action_table(cells, by):
+    """Cells, area (km2), population and their shares for each group in `by`."""
     t = cells.groupby(by).agg(cells=("pop", "size"), population=("pop", "sum"))
     t.insert(1, "area_km2", t.cells * (H.CELL / 1000) ** 2)
     return t.assign(pct_area=100 * t.area_km2 / t.area_km2.sum(), pct_population=100 * t.population / t.population.sum())
@@ -100,6 +112,8 @@ def action_map(cells, grid, folder):
 
 def drivers(px, period):
     """Which land-cover history each pixel had in the period: the four groups point to different tools."""
+    # The first rule that applies wins: became urban; was already urban; natural vegetation replaced by a
+    # non-urban use; any other land (mostly farming and plantations).
     a, b = (px["class"][y] for y in period)
     urban, natural = T.NAMES.index("urban"), T.NAMES.index("natural")
     return np.select([(a != urban) & (b == urban), a == urban, (a == natural) & (b != natural)], [0, 1, 2], 3)
@@ -108,6 +122,7 @@ def drivers(px, period):
 def loss_by_driver(px, lost, driver):
     """NDVI loss (km2) by municipality and driver."""
     k = len(DRIVERS)
+    # Count the lost pixels per (municipality, driver) and convert to km2 (one pixel = 0.0009 km2).
     m = np.bincount(px["mun"][lost].astype(int) * k + driver[lost], minlength=len(px["mun_names"]) * k).reshape(-1, k)
     return pd.DataFrame(m * N.PIXEL_KM2, pd.Index(px["mun_names"], name="municipality"), DRIVERS)
 

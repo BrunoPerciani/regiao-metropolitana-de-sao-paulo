@@ -25,12 +25,16 @@ from matplotlib.patches import FancyArrow, Patch, Rectangle
 from shapely.geometry import box
 
 UTM = "EPSG:31983"  # SIRGAS 2000 / UTM zone 23S
+# Colour of each priority level (green = low ... red = highest), as in the published figures.
 PRIORITY_COLORS = {1: "#2ecc40", 2: "#f1e740", 3: "#f39c12", 4: "#d7191c"}
 PRIORITY_NAMES = {1: "Priority 1 (low)", 2: "Priority 2", 3: "Priority 3", 4: "Priority 4 (highest)"}
 SEA = "#91bbe9"
 
 
 def load_layers(cells_geom: Path, municipalities: Path, state: Path | None = None):
+    """Read the cell polygons, the municipalities and (optionally) the state, all in UTM 23S (metres),
+    so that distances on the map and the scale bar are in metres.
+    """
     cells = gpd.read_parquet(cells_geom)[["ID_UNICO", "geometry"]].to_crs(UTM)
     mun = gpd.read_file(municipalities).to_crs(UTM)
     st = gpd.read_file(state).to_crs(UTM) if state is not None else None
@@ -38,10 +42,12 @@ def load_layers(cells_geom: Path, municipalities: Path, state: Path | None = Non
 
 
 def _decorate(ax, extent, mun, st, rmsp):
+    """Common map layout: sea, boundaries, coordinate grid every 60 km, north arrow and scale bar."""
     x0, y0, x1, y1 = extent
     frame = box(x0, y0, x1, y1)
     if st is not None:
         land = st.union_all() if hasattr(st, "union_all") else st.unary_union
+        # The sea is drawn as the part of the map frame that is not land of the state.
         sea = frame.difference(land)
         gpd.GeoSeries([sea], crs=UTM).plot(ax=ax, color=SEA, edgecolor="#4d6f99", lw=0.4, zorder=0)
         st.boundary.plot(ax=ax, color="#555555", lw=0.3, zorder=1)
@@ -74,6 +80,7 @@ def _decorate(ax, extent, mun, st, rmsp):
 def priority_maps(levels: pd.DataFrame, level_col: str, cells, mun, st, out_prefix: Path,
                   title_all: str, title_top: str, source: str):
     """Two figures: all levels (Figure 6 layout) and priority 4 only (Figure 7 layout)."""
+    # Only cells with a priority level are drawn; the rest of the map stays white ("not analysed").
     g = cells.merge(levels[["ID_UNICO", level_col]], on="ID_UNICO", how="inner")
     rmsp = mun.union_all() if hasattr(mun, "union_all") else mun.unary_union
     xa, ya, xb, yb = rmsp.bounds
@@ -112,6 +119,8 @@ def municipal_shares(levels: pd.DataFrame, level_col: str, cells, mun) -> pd.Dat
     """Area of priority 3 and priority 4 cells in each municipality (cells cut by the municipal
     boundary), as a share of the municipal area (IBGE AREA_KM2) and of its analysed urban area."""
     g = cells.merge(levels[["ID_UNICO", level_col, "pop"]], on="ID_UNICO", how="inner")
+    # Cut the cells by the municipal boundaries, so a cell on a border is split between municipalities.
+    # The population of each piece is proportional to its area (a full 200 m cell = 0.04 km2).
     inter = gpd.overlay(g, mun[["CD_MUN", "NM_MUN", "AREA_KM2", "geometry"]], how="intersection", keep_geom_type=True)
     inter["km2"] = inter.area / 1e6
     inter["pop_part"] = inter["pop"] * inter["km2"] / 0.04
@@ -123,8 +132,10 @@ def municipal_shares(levels: pd.DataFrame, level_col: str, cells, mun) -> pd.Dat
         row["priority4_pop"] = d.loc[d[level_col] == 4, "pop_part"].sum()
         rows.append(row)
     s = pd.DataFrame(rows)
+    # Start from all 39 municipalities, so those with no priority cells appear with 0 instead of missing.
     s = mun[["CD_MUN", "NM_MUN", "AREA_KM2"]].rename(columns={"NM_MUN": "municipality", "AREA_KM2": "area_km2"}).merge(
         s.drop(columns=["municipality", "area_km2"]), on="CD_MUN", how="left").fillna(0)
+    # Two denominators: the whole municipal area (IBGE AREA_KM2) and the urban area analysed.
     s["pct_area_priority4"] = 100 * s.priority4_km2 / s.area_km2
     s["pct_area_priority3"] = 100 * s.priority3_km2 / s.area_km2
     s["pct_urban_priority4"] = 100 * s.priority4_km2 / s.analysed_urban_km2.where(s.analysed_urban_km2 > 0)
@@ -182,10 +193,13 @@ def municipal_ranking_chart(s: pd.DataFrame, path: Path, title: str, top: int | 
 def concentration_curve(t: pd.DataFrame, level_col: str, path: Path, title: str, marks=(10, 50, 100)):
     """Cumulative population reached by acting on the priority 4 cells, densest first
     (cells sorted by population). A reading of the existing map, with no new threshold."""
+    # All cells have the same area (0.04 km2), so sorting by population is the same as sorting by PD.
+    # The curve shows how much of the priority-4 population is reached by acting on the first km2.
     c = t.loc[t[level_col] == 4, ["pop"]].sort_values("pop", ascending=False)
     area = np.arange(1, len(c) + 1) * 0.04
     cum = c["pop"].cumsum().to_numpy()
     tot4, tot = cum[-1], t["pop"].sum()
+    # Values at the marked areas (10, 50 and 100 km2), read on the curve by linear interpolation.
     rows = [{"area_km2": m, "population": float(np.interp(m, area, cum)),
              "pct_priority4_population": 100 * np.interp(m, area, cum) / tot4,
              "pct_urban_population": 100 * np.interp(m, area, cum) / tot} for m in marks if m <= area[-1]]
@@ -212,6 +226,7 @@ def concentration_curve(t: pd.DataFrame, level_col: str, path: Path, title: str,
 def robustness_map(t: pd.DataFrame, rule_cols: list[str], cells, mun, st, path: Path, title: str, source: str):
     """Priority 4 cells by how many NDVI rules (0.3, 0.2, tertiles) put them in priority 4.
     The strictest core (all rules) is the same as the NDVI < 0.2 rule, because the rules are nested."""
+    # For each cell, how many of the NDVI rules put it in priority 4 (0 to 3).
     n4 = sum((t[c] == 4).astype(int) for c in rule_cols)
     d = t.assign(n_rules=n4)[["ID_UNICO", "n_rules"]]
     g = cells.merge(d[d.n_rules > 0], on="ID_UNICO", how="inner")
@@ -245,6 +260,8 @@ def municipal_sheet(shares: pd.DataFrame, cells_all: pd.DataFrame, robust: pd.Da
     """One line per municipality: total population (Statistical Grid 2022), analysed urban area,
     priority 4 area, population and shares. NDVI loss and gain are joined later by CD_MUN
     (they come from the land-use change analysis, Phase C)."""
+    # Total population of each municipality from all grid cells (not only the analysed ones), used as
+    # the denominator of the share of the population in priority 4.
     pop = cells_all.groupby("CD_MUN")["pop"].sum().rename("population_2022")
     s = shares.copy()
     s["CD_MUN"] = s["CD_MUN"].astype(str)

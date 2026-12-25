@@ -22,6 +22,10 @@ import phase_a_stats as S
 
 # --------------------------------------------------------------------------- joint model
 def joint_design(x, d, psis):
+    """Columns: intercept, year dummy d (0 = 2010, 1 = 2022), x, d*x, and for each common breakpoint the
+    hinge u = max(x - psi, 0) and d*u. So each year has its own line and slope changes, but the
+    breakpoints psi are shared.
+    """
     cols = [np.ones_like(x), d, x, d * x]
     for p in psis:
         u = np.maximum(x - p, 0)
@@ -30,6 +34,7 @@ def joint_design(x, d, psis):
 
 
 def joint_rss(x, y, d, psis):
+    """Residual sum of squares of the joint model for given breakpoints."""
     return S.ols(joint_design(x, d, psis), y)[2]
 
 
@@ -43,6 +48,8 @@ def fit_joint(x, y, d, psi0=None, grid=None):
                 if r < best_rss:
                     best, best_rss = (a, b), r
         psi0 = best
+    # Nelder-Mead refines the grid start; breakpoints outside the 1-99% range of x, or closer than 0.05
+    # in log PD, get a huge penalty so the search stays in a meaningful region.
     lo, hi = np.quantile(x, [0.01, 0.99])
 
     def f(p):
@@ -69,6 +76,9 @@ def joint_vs_separate(x, y, d, fit_joint_, psi_sep):
     """F test of common vs year-specific breakpoints (naive: treats cells as independent)."""
     rss_c = fit_joint_["rss"]
     rss_s = sum(S.ols(S.design(x[d == t], psi_sep[t]), y[d == t])[2] for t in (0, 1))
+    # Counting parameters: the common model has the same line terms but shares the two breakpoints, so
+    # the separate model has q = 2 more parameters. The p-value is "naive" because neighbouring cells are
+    # not independent; the block bootstrap below is the main comparison.
     n, p_s = len(y), 2 * (2 + 2 + 2)  # per year: intercept, slope, 2 changes, 2 breakpoints
     q = 2                              # 2 extra breakpoints in the separate model
     F = ((rss_c - rss_s) / q) / (rss_s / (n - p_s))
@@ -83,6 +93,7 @@ def bootstrap_joint(x, y, d, blocks, psi_joint, psi_sep, B=999, rng=None):
     rows = []
     for b in range(B):
         idx = np.concatenate([members[i] for i in rng.integers(0, nb, nb)])
+        # A block holds the cells of both years, so a replicate keeps 2010 and 2022 of the same places together.
         xb, yb, db = x[idx], y[idx], d[idx]
         j = fit_joint(xb, yb, db, psi0=psi_joint)["psi"]
         s = separate_fits(xb, yb, db, psi_sep)
@@ -108,6 +119,9 @@ def cv_2_vs_1(x, y, blocks, psi1, psi2, folds=5, rng=None):
 
 
 def stability(x, y, blocks, psi1, psi2, B=199, rng=None):
+    """Share of block-bootstrap replicates in which the 2-breakpoint model predicts held-out blocks better
+    than the 1-breakpoint model ("two_beats_one").
+    """
     rng = rng or np.random.default_rng(0)
     members = S._block_members(blocks)
     nb = len(members)
@@ -133,6 +147,8 @@ def split_sample(df, blocks, thresholds_fixed=(47.0, 95.0), repeats=50, rng=None
     x, y = df["log_PD"].to_numpy(), df["NDVI"].to_numpy()
     rows = []
     for r in range(repeats):
+        # Half of the blocks (chosen at random) estimate the breakpoints, the other half test the classes;
+        # repeated `repeats` times. The same test cells are also classified with 47/95, for comparison.
         half = rng.permutation(nb) < nb // 2
         est, test = half[blocks], ~half[blocks]
         psi = S.muggeo(x[est], y[est], psi2_start)

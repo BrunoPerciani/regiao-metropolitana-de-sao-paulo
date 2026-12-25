@@ -13,7 +13,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+# Root of the repository (this file is in scripts/robustness/).
 REPO = Path(__file__).resolve().parents[2]
+# Packages whose versions are written to run_info_*.json, so every result says what produced it.
 PACKAGES = ["numpy", "pandas", "scipy", "statsmodels", "pygam", "libpysal", "esda", "spreg", "pyarrow"]
 
 
@@ -23,6 +25,8 @@ def paths():
     cells_2022.parquet and municipalities_2022.gpkg, Release data-v2.0), RMSP_STATE (optional:
     municipalities of the state of Sao Paulo, IBGE, for the map background and the sea) and
     RMSP_PHASE_A_OUT."""
+    # Defaults point inside the repository; the large inputs (Release files) can live anywhere and be
+    # pointed to with the environment variables.
     phase_b = Path(os.environ.get("RMSP_PHASE_B", REPO / "data" / "phase_b"))
     out = Path(os.environ.get("RMSP_PHASE_A_OUT", REPO / "results" / "reanalysis" / "phase_a"))
     out.mkdir(parents=True, exist_ok=True)
@@ -50,6 +54,7 @@ def cached(path: Path, fn, *args, refresh=False, **kwargs):
 
 
 def versions() -> dict:
+    """Python, operating system and package versions of the current run."""
     v = {"python": sys.version.split()[0], "platform": platform.platform()}
     for p in PACKAGES:
         try:
@@ -60,6 +65,7 @@ def versions() -> dict:
 
 
 def write_run_info(out: Path, stage: str, params: dict) -> None:
+    """Write run_info_<stage>.json: when the stage ran, with which parameters and package versions."""
     info = {"stage": stage, "run_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "params": params, "versions": versions()}
     (Path(out) / f"run_info_{stage}.json").write_text(json.dumps(info, indent=2, ensure_ascii=False, default=str),
@@ -67,10 +73,12 @@ def write_run_info(out: Path, stage: str, params: dict) -> None:
 
 
 def fint(n) -> str:
+    """Integer with "." as thousands separator (Brazilian style), for text and tables."""
     return f"{int(n):,}".replace(",", ".")
 
 
 def fmt(x, nd: int = 3) -> str:
+    """Number with nd decimals, "," as decimal mark and "." for thousands; "n/d" when missing."""
     if x is None or (isinstance(x, (float, np.floating)) and not np.isfinite(x)):
         return "n/d"
     return f"{x:,.{nd}f}".replace(",", "X").replace(".", ",").replace("X", ".")
@@ -84,6 +92,7 @@ def fp(p) -> str:
 
 
 def md_table(df: pd.DataFrame, floatfmt: str = ".4g") -> str:
+    """Markdown table of a DataFrame (used in the summaries); missing numbers appear as "n/d"."""
     cols = list(df.columns)
 
     def cell(v):
