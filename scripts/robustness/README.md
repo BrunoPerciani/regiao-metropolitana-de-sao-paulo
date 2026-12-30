@@ -17,6 +17,7 @@ The functions they call are here:
 | [`phase_a_spatial.py`](phase_a_spatial.py) | Correlograms by FFT on the grid; range of autocorrelation; Dutilleul modified t-test; Moran's I; spatial error and lag models (GMM) |
 | [`phase_a_breaks.py`](phase_a_breaks.py) | Joint 2010+2022 segmented model, stability of 2 vs 1 breakpoints, split-sample check (step 5) |
 | [`priority_figures.py`](priority_figures.py) | Step 7: priority maps in the layout of the published figures, municipal shares, ranking, concentration curve, robustness map, municipal sheet |
+| [`priority_income.py`](priority_income.py) | Step 8: income of each cell from the 2022 census tracts and the income split of priority 4 |
 | [`phase_a_cuts.py`](phase_a_cuts.py) | Step 6: the main analysis repeated in three cuts (whole RMSP, urban area only, outside the urban area) |
 | [`common.py`](common.py) | Paths, cache, run log, number formatting |
 
@@ -43,6 +44,14 @@ Steps 6 and 7 (24/12/2026):
   `cells_2022.parquet` and `municipalities_2022.gpkg` (Release data-v2.0) in `data/ibge/` or
   `RMSP_IBGE`; `RMSP_STATE` (IBGE municipalities of the state) adds the background and the sea,
   and `RMSP_PHASE_C` points to `C2_municipalities.csv` for the NDVI loss and gain per municipality.
+- `08_priority4_income` splits priority 4 by income, with no new level: "Priority 4, low income"
+  (median householder income of the census tract, V06006, in the lower third of the analysed urban
+  cells, weighted by population), "Priority 4, other" and "Priority 4, no income data". Each cell
+  takes the tract that covers most of its area (area-weighted mean = test); median, lower quartile and
+  V06004 (mean) are tests. Inputs: `A7_priority_2022_cells.csv` (notebook 07), the IBGE table
+  `Agregados_por_setores_renda_responsavel_BR.csv` (Census 2022, *Rendimento do Responsável*,
+  `RMSP_INCOME`) and the 2022 census tracts of the state, `SP_setores_CD2022.zip` (`RMSP_TRACTS`);
+  default folder `data/census/income/`.
 
 Column names: the data-v2.0 tables use Portuguese column names. `phase_a_data.read_cells` renames
 them to the English names of the repository glossary (`PT_TO_EN`), so the notebooks run with
