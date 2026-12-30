@@ -1,11 +1,14 @@
 {
   "stage": "A8",
-  "run_at_utc": "2026-12-30T12:55:06+00:00",
+  "run_at_utc": "2026-12-30T12:57:43+00:00",
   "params": {
     "income_file": "income_householder_tracts_2022_spmr.csv",
     "income_sha256": "853964cd2ae04796d2ba4572d9780af54de9a8a13fb917812ad59f3cf0ea5c0b",
     "tracts_file": "SP_setores_CD2022.zip",
     "tracts_sha256": "8896aabba6c2ee140b25e05253638cc467b977005c8a3a16e61b199e2de50aa7",
+    "favelas_file": "favelas_comunidades_urbanas_2022_spmr.gpkg",
+    "favelas_sha256": "1557a745248a83729b931da541ebf8a5fcc071e2e1b1ee11c01b3ded746c5bf0",
+    "favelas_total_km2": 130.51588241299777,
     "tracts_url": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/censo_2022/setores/shp/UF/SP_setores_CD2022.zip",
     "income": "V06006 (V06004 test)",
     "link": "largest tract (area-weighted test)",

@@ -98,8 +98,10 @@ Comunidades Urbanas*, FCU) of the 39 SPMR municipalities in the IBGE Demographic
 `40131c9e32d015fc583ba79e0fa1eb18f5b4079a31da6401c2d44ab943aed8e6`). Columns: `cd_fcu`, `nm_fcu`,
 `cd_mun`, `nm_mun`, `setorizado` (`SIM` = tract-based, `NAO` = not); SIRGAS 2000 (EPSG:4674).
 
-Context layer only: it is drawn as an outline on the income figure of step 8 and is not used in any
-number. Public IBGE data, not covered by this repository's license; cite the IBGE (Demographic
+It does not change any classification. It is drawn as an outline on the income figures of step 8 and
+is crossed with the already classified cells (area of favela inside each 200 m cell, measured in the
+Albers equal-area projection of the Statistical Grid) to describe each priority level and income
+group (`scripts/robustness/priority_favelas.py`; `A8_favelas_*.csv`). Public IBGE data, not covered by this repository's license; cite the IBGE (Demographic
 Census 2022) when reusing them.
 
 ## IBGE Statistical Grid (`census/grid/`)

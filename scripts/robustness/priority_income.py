@@ -171,7 +171,7 @@ def income_maps_pair(t: pd.DataFrame, group: pd.Series, cells, mun, st, path: Pa
     for k in ("other", "none", "low"):
         g[g.group == k].plot(ax=ax[1], color=GROUP_COLORS[k], lw=0, zorder=2.5)
     if favelas is not None:
-        favelas.boundary.plot(ax=ax[1], color="#e66101", lw=0.18, zorder=5)
+        favelas.boundary.plot(ax=ax[1], color="#e66101", lw=0.12, zorder=5)
     for a, (title, letter) in zip(ax, zip(titles, "ab")):
         _decorate(a, extent, mun, st, rmsp)
         a.set_title(f"({letter}) {title}", fontsize=11, loc="left", pad=18)

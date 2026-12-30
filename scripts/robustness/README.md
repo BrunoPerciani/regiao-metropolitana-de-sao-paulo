@@ -18,6 +18,7 @@ The functions they call are here:
 | [`phase_a_breaks.py`](phase_a_breaks.py) | Joint 2010+2022 segmented model, stability of 2 vs 1 breakpoints, split-sample check (step 5) |
 | [`priority_figures.py`](priority_figures.py) | Step 7: priority maps in the layout of the published figures, municipal shares, ranking, concentration curve, robustness map, municipal sheet |
 | [`priority_income.py`](priority_income.py) | Step 8: income of each cell from the 2022 census tracts and the income split of priority 4 |
+| [`priority_favelas.py`](priority_favelas.py) | Step 8: area of favelas and urban communities (IBGE 2022) in each cell, by priority level and income group (no effect on the classification) |
 | [`phase_a_cuts.py`](phase_a_cuts.py) | Step 6: the main analysis repeated in three cuts (whole RMSP, urban area only, outside the urban area) |
 | [`common.py`](common.py) | Paths, cache, run log, number formatting |
 

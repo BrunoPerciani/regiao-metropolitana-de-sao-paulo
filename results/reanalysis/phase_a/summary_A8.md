@@ -42,3 +42,17 @@ This is the income of the householder, summarised by census tract. It is not the
 ## Files
 
 `A8_priority4_income_split.csv`, `A8_priority4_income_sensitivity.csv`, `A8_priority4_income_municipalities.csv`, `A8_priority4_income_cells.csv`, `A8_priority4_income_map.png`, `A8_priority4_income_maps_pair.png` (figure for the main text: (a) all priority 4, (b) priority 4 by income with the outline of the favelas and urban communities of the 2022 Census, IBGE, as a context layer only), `A8_priority4_income_maps_pair_zoom.png` (main-text version, zoomed on the urban core with a location map: (a) all priority 4, (b) only priority 4 low income with the favela outline; 79 priority 4 cells, 3.2 km² and 60,909 people, fall outside the frame, and (b) leaves out 5,571 cells: 5,480 not of low income and 91 with no income data), `run_info_A8.json`.
+
+## Favelas and urban communities by priority level and income group
+
+Validated by Bruno on 30/12/2026. `scripts/robustness/priority_favelas.py`, section 7 of notebook 08. The favela polygons (FCU, IBGE, Census 2022, 2,836 in the SPMR) are repaired and merged, and their area inside each analysed urban cell is measured in the Albers equal-area projection of the Statistical Grid. Two readings: cells that **touch** a favela, and cells that are **at least 50% favela** (≥ 0.02 km² of a 0.04 km² cell). The layer does not change any classification. 112.7 km² of favela lie inside the analysed urban cells.
+
+| Group | Cells | km² | % of the area that is favela | % of urban favela area | % of cells touching | Cells ≥ 50% favela | Population in touching cells |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Priority 4, low income | 3,619 | 144.8 | 26.3 | 33.7 | 66.1 | 797 | 2,516,184 |
+| Priority 4, other | 5,480 | 219.2 | 5.8 | 11.3 | 29.5 | 111 | 1,560,441 |
+| Priority 4, all | 9,190 | 367.6 | 13.9 | 45.4 | 44.0 | 913 | 4,114,006 |
+| Not priority 4 | 34,281 | 1,371.2 | 4.5 | 54.6 | 17.4 | 1,079 | 2,497,358 |
+| All analysed urban cells | 43,471 | 1,738.8 | 6.5 | 100 | 23.0 | 1,992 | 6,611,364 |
+
+Priority 4 is 21% of the urban area but holds 45% of the favela area inside it. Two thirds of the low-income priority 4 cells (66%) touch a favela. Of the 1,992 cells that are at least half favela, 913 (46%) are priority 4. "Population in touching cells" is the population of cells that overlap a favela, not the population living inside favelas. Full tables: `A8_favelas_by_priority.csv` and `A8_favelas_by_income_group.csv`, which also has priority 4 with no income data, high PD with NDVI ≥ 0.3 and the low-income cells outside priority 4.
