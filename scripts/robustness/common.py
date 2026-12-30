@@ -25,7 +25,7 @@ def paths():
     cells_2022.parquet and municipalities_2022.gpkg, Release data-v2.0), RMSP_STATE (optional:
     municipalities of the state of Sao Paulo, IBGE, for the map background and the sea) and
     RMSP_PHASE_A_OUT. Step 8 (income) also reads RMSP_INCOME (IBGE table of income by census tract,
-    Census 2022, "Rendimento do Responsavel") and RMSP_TRACTS (census tracts 2022 of the state, IBGE)."""
+    Census 2022, "Rendimento do Responsavel"; default: the SPMR extract in data/census/income/) and RMSP_TRACTS (census tracts 2022 of the state, IBGE)."""
     # Defaults point inside the repository; the large inputs (Release files) can live anywhere and be
     # pointed to with the environment variables.
     phase_b = Path(os.environ.get("RMSP_PHASE_B", REPO / "data" / "phase_b"))
@@ -39,8 +39,9 @@ def paths():
             "phase_c": Path(os.environ.get("RMSP_PHASE_C", REPO / "results" / "reanalysis" / "phase_c")),
             "state": Path(os.environ["RMSP_STATE"]) if os.environ.get("RMSP_STATE") else None,
             "cells_2010": REPO / "data" / "census" / "grid" / "cells_2010.csv",
+            # SPMR extract in the repository; the national IBGE table also works (RMSP_INCOME).
             "income": Path(os.environ.get("RMSP_INCOME", REPO / "data" / "census" / "income" /
-                                          "Agregados_por_setores_renda_responsavel_BR.csv")),
+                                          "income_householder_tracts_2022_spmr.csv")),
             "tracts": Path(os.environ.get("RMSP_TRACTS", REPO / "data" / "census" / "income" / "SP_setores_CD2022.zip")),
             "out": out, "cache": out / "cache"}
 

@@ -1,7 +1,12 @@
 {
   "stage": "A8",
-  "run_at_utc": "2026-12-30T12:12:38+00:00",
+  "run_at_utc": "2026-12-30T12:16:31+00:00",
   "params": {
+    "income_file": "income_householder_tracts_2022_spmr.csv",
+    "income_sha256": "853964cd2ae04796d2ba4572d9780af54de9a8a13fb917812ad59f3cf0ea5c0b",
+    "tracts_file": "SP_setores_CD2022.zip",
+    "tracts_sha256": "8896aabba6c2ee140b25e05253638cc467b977005c8a3a16e61b199e2de50aa7",
+    "tracts_url": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/censo_2022/setores/shp/UF/SP_setores_CD2022.zip",
     "income": "V06006 (V06004 test)",
     "link": "largest tract (area-weighted test)",
     "threshold": "population-weighted lower third of the analysed urban cells",

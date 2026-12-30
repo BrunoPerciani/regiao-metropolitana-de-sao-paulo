@@ -51,6 +51,41 @@ IBGE 2022 Demographic Census (*Agregados por setores censitários – básico*).
 
 PD = `v0001` / `AREA_HEC`. Total residents: 20,731,920.
 
+## Householder income by census tract, 2022 (`census/income/`)
+
+`income_householder_tracts_2022_spmr.csv`: the 46,461 census tracts of the 39 SPMR municipalities
+in the IBGE table *Agregados por setores censitários – Rendimento do Responsável* (Demographic
+Census 2022, published 08/05/2026), in the original format (separator `;`, decimal point `.`). It is
+the SPMR part of `Agregados_por_setores_renda_responsavel_BR_20260508_csv.zip`, from
+<https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios_Rendimento_do_Responsavel/>
+(dictionary: `dicionario_de_dados_renda_responsavel_20260508.xlsx`, same folder). Used by step 8 of
+the Phase A re-analysis (income split of priority 4).
+
+| Column | Description |
+|---|---|
+| `CD_SETOR` | IBGE code of the census tract (the first 7 digits are the municipality) |
+| `V06001` | Householders in permanent private occupied households |
+| `V06002` | Residents in those households |
+| `V06003` | Variance of the number of residents |
+| `V06004` | Mean nominal monthly income of the householders with income, R$ (test) |
+| `V06005` | Variance of that income |
+| `V06006` | Median nominal monthly income of the householders with income, R$ (**main**) |
+
+`X` = value suppressed by the IBGE; `.` = no value. 832 SPMR tract polygons are not in the table.
+
+**Limitation:** the income is that of the householder (*responsável pelo domicílio*), summarised by
+census tract. It is not the income of the whole family.
+
+These are public IBGE data, not covered by this repository's license. Cite the IBGE (Demographic
+Census 2022) when reusing them.
+
+**Tract polygons (not in the repository, 80 MB):** step 8 also needs the 2022 census tracts of the
+state of São Paulo, `SP_setores_CD2022.zip`, from
+<https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/censo_2022/setores/shp/UF/SP_setores_CD2022.zip>
+(Last-Modified 12/11/2024; SHA-256
+`8896aabba6c2ee140b25e05253638cc467b977005c8a3a16e61b199e2de50aa7`, also recorded in
+`results/reanalysis/phase_a/run_info_A8.json`). Save it in `data/census/income/` or set `RMSP_TRACTS`.
+
 ## IBGE Statistical Grid (`census/grid/`)
 
 Cells of the IBGE Statistical Grid (200 m and 1 km) for 2010 and 2022, with population, PD,

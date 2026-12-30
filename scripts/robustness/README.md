@@ -48,10 +48,10 @@ Steps 6 and 7 (24/12/2026):
   (median householder income of the census tract, V06006, in the lower third of the analysed urban
   cells, weighted by population), "Priority 4, other" and "Priority 4, no income data". Each cell
   takes the tract that covers most of its area (area-weighted mean = test); median, lower quartile and
-  V06004 (mean) are tests. Inputs: `A7_priority_2022_cells.csv` (notebook 07), the IBGE table
-  `Agregados_por_setores_renda_responsavel_BR.csv` (Census 2022, *Rendimento do Responsável*,
-  `RMSP_INCOME`) and the 2022 census tracts of the state, `SP_setores_CD2022.zip` (`RMSP_TRACTS`);
-  default folder `data/census/income/`.
+  V06004 (mean) are tests. Inputs: `A7_priority_2022_cells.csv` (notebook 07), the SPMR extract of the IBGE
+  table *Rendimento do Responsável* (Census 2022), `data/census/income/income_householder_tracts_2022_spmr.csv`
+  (`RMSP_INCOME`), and the 2022 census tracts of the state, `SP_setores_CD2022.zip` (`RMSP_TRACTS`;
+  download link and SHA-256 in [`data/README.md`](../../data/README.md)).
 
 Column names: the data-v2.0 tables use Portuguese column names. `phase_a_data.read_cells` renames
 them to the English names of the repository glossary (`PT_TO_EN`), so the notebooks run with
