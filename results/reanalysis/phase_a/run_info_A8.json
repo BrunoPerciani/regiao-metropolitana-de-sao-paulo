@@ -1,6 +1,6 @@
 {
   "stage": "A8",
-  "run_at_utc": "2026-12-30T12:32:33+00:00",
+  "run_at_utc": "2026-12-30T12:35:58+00:00",
   "params": {
     "income_file": "income_householder_tracts_2022_spmr.csv",
     "income_sha256": "853964cd2ae04796d2ba4572d9780af54de9a8a13fb917812ad59f3cf0ea5c0b",
@@ -10,7 +10,18 @@
     "income": "V06006 (V06004 test)",
     "link": "largest tract (area-weighted test)",
     "threshold": "population-weighted lower third of the analysed urban cells",
-    "threshold_brl": 1800.0
+    "threshold_brl": 1800.0,
+    "zoom_figure": {
+      "cells_outside": 79,
+      "km2_outside": 3.16,
+      "population_outside": 60909.0,
+      "frame": [
+        300888.21353473264,
+        7367765.821250402,
+        374674.0494099658,
+        7413773.3402681295
+      ]
+    }
   },
   "versions": {
     "python": "3.13.18",

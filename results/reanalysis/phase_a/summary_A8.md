@@ -41,4 +41,4 @@ This is the income of the householder, summarised by census tract. It is not the
 
 ## Files
 
-`A8_priority4_income_split.csv`, `A8_priority4_income_sensitivity.csv`, `A8_priority4_income_municipalities.csv`, `A8_priority4_income_cells.csv`, `A8_priority4_income_map.png`, `A8_priority4_income_maps_pair.png` (figure for the main text: (a) all priority 4, (b) priority 4 by income with the outline of the favelas and urban communities of the 2022 Census, IBGE, as a context layer only), `run_info_A8.json`.
+`A8_priority4_income_split.csv`, `A8_priority4_income_sensitivity.csv`, `A8_priority4_income_municipalities.csv`, `A8_priority4_income_cells.csv`, `A8_priority4_income_map.png`, `A8_priority4_income_maps_pair.png` (figure for the main text: (a) all priority 4, (b) priority 4 by income with the outline of the favelas and urban communities of the 2022 Census, IBGE, as a context layer only), `A8_priority4_income_maps_pair_zoom.png` (same figure zoomed on the urban core, with a location map; 79 priority 4 cells, 3.2 km² and 60,909 people, fall outside the frame), `run_info_A8.json`.
