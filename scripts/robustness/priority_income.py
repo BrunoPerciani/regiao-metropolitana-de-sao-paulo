@@ -217,11 +217,11 @@ def income_maps_pair_zoom(t: pd.DataFrame, group: pd.Series, cells, mun, st, pat
     fig.subplots_adjust(left=0.03, right=0.99, top=0.9, bottom=0.17, wspace=0.06)
     # Left: every priority 4 cell in the light pink of "Priority 4, other" (Bruno, 30/12/2026).
     g.plot(ax=ax[0], color=GROUP_COLORS["other"], lw=0, zorder=2.5)
-    # Right: only the low-income cells (Bruno, 30/12/2026); the favela outline is drawn on top, thick
-    # enough to read at print size (about 17 cm wide) and without fill, so the cells stay visible.
+    # Right: only the low-income cells (Bruno, 30/12/2026); the favela outline is drawn on top, thin and
+    # without fill, so the low-income cells stay visible.
     g[g.group == "low"].plot(ax=ax[1], color=GROUP_COLORS["low"], lw=0, zorder=2.5)
     if favelas is not None:
-        favelas.boundary.plot(ax=ax[1], color="#ff7f00", lw=0.7, zorder=5)
+        favelas.boundary.plot(ax=ax[1], color="#e66101", lw=0.12, zorder=5)
     for a, (title, letter) in zip(ax, zip(titles, "ab")):
         _decorate(a, (x0, y0, x1, y1), mun, st, rmsp)
         a.set_title(f"({letter}) {title}", fontsize=11, loc="left", pad=18)
@@ -243,7 +243,7 @@ def income_maps_pair_zoom(t: pd.DataFrame, group: pd.Series, cells, mun, st, pat
                loc="lower left", bbox_to_anchor=(0.17, 0.06), frameon=False, fontsize=9, title="(a)", alignment="left")
     right = [Patch(facecolor=GROUP_COLORS["low"], edgecolor="none", label=GROUPS["low"])]
     if favelas is not None:
-        right.append(Patch(facecolor="none", edgecolor="#ff7f00", lw=1.2, label="Favelas and urban communities (IBGE, 2022)"))
+        right.append(Patch(facecolor="none", edgecolor="#e66101", lw=0.8, label="Favelas and urban communities (IBGE, 2022)"))
     fig.legend(handles=right, loc="lower left", bbox_to_anchor=(0.52, 0.05), frameon=False, fontsize=9, ncol=2,
                title="(b)", alignment="left")
     n_out, pop_out = int(outside.sum()), float(g.loc[outside, "pop"].sum())

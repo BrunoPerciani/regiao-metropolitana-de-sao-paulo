@@ -1,6 +1,6 @@
 {
   "stage": "A8",
-  "run_at_utc": "2026-12-30T12:44:13+00:00",
+  "run_at_utc": "2026-12-30T12:55:06+00:00",
   "params": {
     "income_file": "income_householder_tracts_2022_spmr.csv",
     "income_sha256": "853964cd2ae04796d2ba4572d9780af54de9a8a13fb917812ad59f3cf0ea5c0b",
