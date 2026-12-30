@@ -157,10 +157,10 @@ def municipal_chart(s: pd.DataFrame, path: Path, title: str):
         if a3 >= 2.5:
             ax.text(a4 + a3 / 2, yi, f"{a3:.1f}", va="center", ha="center", fontsize=7, color="black")
         if a4 + a3 > 0:
-            ax.text(a4 + a3 + 0.4, yi, f"3 + 4 = {a4 + a3:.1f}%", va="center", fontsize=7.5, color="0.25")
+            ax.text(a4 + a3 + 0.4, yi, f"{a4 + a3:.1f}%", va="center", fontsize=7.5, color="0.25")
     ax.set_yticks(y); ax.set_yticklabels(s.municipality, fontsize=8.5)
     ax.set_xlabel("Share of the municipal area (%)  [numbers inside the bars: share of each level; "
-                  "at the end: sum of priorities 3 and 4]", fontsize=8.5)
+                  "next to the bar: total of priorities 3 and 4]", fontsize=8.5)
     ax.set_xlim(0, (s.pct_area_priority4 + s.pct_area_priority3).max() * 1.22)
     ax.legend(loc="lower right", frameon=False)
     ax.set_title(title, fontsize=11, loc="left")
