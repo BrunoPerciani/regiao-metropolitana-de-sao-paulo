@@ -59,7 +59,7 @@ Census 2022, published 08/05/2026), in the original format (separator `;`, decim
 the SPMR part of `Agregados_por_setores_renda_responsavel_BR_20260508_csv.zip`, from
 <https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios_Rendimento_do_Responsavel/>
 (dictionary: `dicionario_de_dados_renda_responsavel_20260508.xlsx`, same folder). Used by step 8 of
-the Phase A re-analysis (income split of priority 4).
+the Phase A re-analysis (income split of Priority 4).
 
 | Column | Description |
 |---|---|

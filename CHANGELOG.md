@@ -6,8 +6,14 @@ Updates to the data and results of this repository.
 
 - 30 Dec 2026: the author validated the method and the results of Phases A and C (journal
   version); the "preliminary" notes are removed from the README and `docs/methodology.md`. The
-  urban mask of the correlations stays MapBiomas class 24 in 2010 and 2022. Still open: how to
-  report the net change of natural vegetation in C1, which depends on the MapBiomas collection.
+  urban mask of the correlations stays MapBiomas class 24 in 2010 and 2022. In C1, the net loss of
+  natural vegetation (−307 km², Collection 11) is reported with its dependence on the MapBiomas
+  collection as a limitation (author's decision, 30 Dec 2026).
+- Phase A, step 8 (validated 30 Dec 2026): Priority 4 split by householder income (IBGE Census
+  2022, V06006, lower third = R$ 1,800) and crossed with the favelas and urban communities of the
+  2022 Census (`summary_A8.md`, notebook 08, `priority_income.py`, `priority_favelas.py`). New data
+  in `data/census/income/` (SPMR extract of the IBGE income table) and `data/census/favelas/`; the
+  2022 tract polygons are downloaded from the IBGE (link and SHA-256 in `data/README.md`).
 - Figures revised after the review (presentation only, no number changed): "Priority X" in labels.
 
 ## Unreleased: comments in the code
