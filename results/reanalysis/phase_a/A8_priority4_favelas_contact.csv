@@ -1,0 +1,7 @@
+group,contact,cells,cells_total,pct_cells,population
+"Priority 4, low income",half or more of the cell is favela,797,3619,22.02265819287096,969085.0
+"Priority 4, low income",less than half is favela,1594,3619,44.04531638574192,1547099.0
+"Priority 4, low income",no favela in the cell,1228,3619,33.932025421387124,1048747.0
+"Priority 4, other",half or more of the cell is favela,111,5480,2.0255474452554747,145959.0
+"Priority 4, other",less than half is favela,1504,5480,27.44525547445256,1414482.0
+"Priority 4, other",no favela in the cell,3865,5480,70.52919708029196,3601576.0

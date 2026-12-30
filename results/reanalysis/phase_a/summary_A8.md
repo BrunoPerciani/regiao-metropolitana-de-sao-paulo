@@ -56,3 +56,10 @@ Validated by Bruno on 30/12/2026. `scripts/robustness/priority_favelas.py`, sect
 | All analysed urban cells | 43,471 | 1,738.8 | 6.5 | 100 | 23.0 | 1,992 | 6,611,364 |
 
 Priority 4 is 21% of the urban area but holds 45% of the favela area inside it. Two thirds of the low-income priority 4 cells (66%) touch a favela. Of the 1,992 cells that are at least half favela, 913 (46%) are priority 4. "Population in touching cells" is the population of cells that overlap a favela, not the population living inside favelas. Full tables: `A8_favelas_by_priority.csv` and `A8_favelas_by_income_group.csv`, which also has priority 4 with no income data, high PD with NDVI ≥ 0.3 and the low-income cells outside priority 4.
+
+Supplementary figure `A8_priority4_favelas_overlap.png`: (a)–(c) the three 7 km windows with the largest area of low-income priority 4 inside favelas (windows on a 500 m grid, at least 12 km apart along one axis; all three fall in São Paulo; they show where the overlap is strongest and do not represent the whole SPMR), with the part of each cell inside a favela in purple and the part outside in light pink; (d) contact of the priority 4 cells with favelas, table in `A8_priority4_favelas_contact.csv`:
+
+| Group | Half or more of the cell is favela | Less than half | No favela |
+|---|---|---|---|
+| Priority 4, low income (3,619 cells) | 797 (22%) | 1,594 (44%) | 1,228 (34%) |
+| Priority 4, other (5,480 cells) | 111 (2%) | 1,504 (27%) | 3,865 (71%) |
