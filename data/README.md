@@ -86,6 +86,22 @@ state of São Paulo, `SP_setores_CD2022.zip`, from
 `8896aabba6c2ee140b25e05253638cc467b977005c8a3a16e61b199e2de50aa7`, also recorded in
 `results/reanalysis/phase_a/run_info_A8.json`). Save it in `data/census/income/` or set `RMSP_TRACTS`.
 
+## Favelas and urban communities, 2022 (`census/favelas/`)
+
+`favelas_comunidades_urbanas_2022_spmr.gpkg`: the 2,836 favelas and urban communities (*Favelas e
+Comunidades Urbanas*, FCU) of the 39 SPMR municipalities in the IBGE Demographic Census 2022
+(*Favelas e comunidades urbanas – Resultados do universo*), from
+<https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Favelas_e_comunidades_urbanas_Resultados_do_universo/arquivos_vetoriais/>:
+2,473 tract-based polygons from `poligonos_FCUs_shp.zip` (Last-Modified 08/11/2024; SHA-256
+`db65c89c2fd90b67df6d8726a920bb73eaffe59a1cccc7ac963ac4422c5bc2d9`) and 363 non-tract-based ones from
+`FCUs_nao_setorizadas_shp_20260410.zip` (Last-Modified 10/04/2026; SHA-256
+`40131c9e32d015fc583ba79e0fa1eb18f5b4079a31da6401c2d44ab943aed8e6`). Columns: `cd_fcu`, `nm_fcu`,
+`cd_mun`, `nm_mun`, `setorizado` (`SIM` = tract-based, `NAO` = not); SIRGAS 2000 (EPSG:4674).
+
+Context layer only: it is drawn as an outline on the income figure of step 8 and is not used in any
+number. Public IBGE data, not covered by this repository's license; cite the IBGE (Demographic
+Census 2022) when reusing them.
+
 ## IBGE Statistical Grid (`census/grid/`)
 
 Cells of the IBGE Statistical Grid (200 m and 1 km) for 2010 and 2022, with population, PD,

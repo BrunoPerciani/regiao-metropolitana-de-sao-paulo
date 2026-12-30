@@ -144,3 +144,48 @@ def income_map(t: pd.DataFrame, group: pd.Series, cells, mun, st, path: Path, ti
     fig.savefig(path, dpi=300)
     plt.close(fig)
     return path
+
+
+def read_favelas(path: str | Path) -> gpd.GeoDataFrame:
+    """Favelas and urban communities (Favelas e Comunidades Urbanas, IBGE, Census 2022) of the SPMR,
+    tract-based and non-tract-based ones together, in UTM 23S. Context layer only."""
+    return gpd.read_file(path).to_crs(UTM)
+
+
+def income_maps_pair(t: pd.DataFrame, group: pd.Series, cells, mun, st, path: Path, titles: tuple[str, str],
+                     source: str, favelas: gpd.GeoDataFrame | None = None):
+    """Figure for the main text: two maps side by side, in the layout of the published Figure 7.
+    Left: all priority 4 cells. Right: priority 4 split by income, with the outline of the favelas and
+    urban communities (thin line, no fill) as context."""
+    g = cells.merge(t.assign(group=group.to_numpy())[["ID_UNICO", "group"]], on="ID_UNICO", how="inner")
+    g = g[g.group != ""]
+    rmsp = mun.union_all() if hasattr(mun, "union_all") else mun.unary_union
+    x0, y0, x1, y1 = mun.total_bounds
+    pad = 0.04 * (x1 - x0)
+    extent = (x0 - pad, y0 - pad, x1 + pad, y1 + pad)
+    fig, ax = plt.subplots(1, 2, figsize=(16, 6.6))
+    fig.subplots_adjust(left=0.03, right=0.99, top=0.86, bottom=0.2, wspace=0.06)
+    # Left: every priority 4 cell in one colour (as in the published Figure 7).
+    g.plot(ax=ax[0], color="#9400d3", lw=0, zorder=2.5)
+    # Right: the income groups; low income drawn last, on top.
+    for k in ("other", "none", "low"):
+        g[g.group == k].plot(ax=ax[1], color=GROUP_COLORS[k], lw=0, zorder=2.5)
+    if favelas is not None:
+        favelas.boundary.plot(ax=ax[1], color="#e66101", lw=0.18, zorder=5)
+    for a, (title, letter) in zip(ax, zip(titles, "ab")):
+        _decorate(a, extent, mun, st, rmsp)
+        a.set_title(f"({letter}) {title}", fontsize=11, loc="left", pad=18)
+    common = [Patch(facecolor="white", edgecolor="black", lw=1.6, label="SPMR boundary"),
+              Patch(facecolor="white", edgecolor="#222222", lw=0.5, label="SPMR municipalities")]
+    fig.legend(handles=common + [Patch(facecolor="#9400d3", edgecolor="none", label="Priority 4: high PD and low NDVI")],
+               loc="lower left", bbox_to_anchor=(0.03, 0.06), frameon=False, fontsize=9, ncol=1, title="(a)",
+               alignment="left")
+    right = [Patch(facecolor=GROUP_COLORS[k], edgecolor="none", label=GROUPS[k]) for k in GROUPS]
+    if favelas is not None:
+        right.append(Patch(facecolor="none", edgecolor="#e66101", lw=0.8, label="Favelas and urban communities (IBGE, 2022)"))
+    fig.legend(handles=right, loc="lower left", bbox_to_anchor=(0.52, 0.04), frameon=False, fontsize=9, ncol=2,
+               title="(b)", alignment="left")
+    fig.text(0.03, 0.005, source, fontsize=7.5, va="bottom", wrap=True)
+    fig.savefig(path, dpi=300)
+    plt.close(fig)
+    return path

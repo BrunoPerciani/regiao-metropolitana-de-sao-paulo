@@ -1,6 +1,6 @@
 # Phase A, step 8: income split of priority 4 (2022)
 
-Notebook `notebooks/phase_a/08_priority4_income.ipynb`. Decision of Bruno (30/12/2026): priority 4 is split by income, with no priority 5. Results not yet validated.
+Notebook `notebooks/phase_a/08_priority4_income.ipynb`. Decision of Bruno (30/12/2026): priority 4 is split by income, with no priority 5. Numbers validated by Bruno on 30/12/2026.
 
 **Data:** IBGE, Demographic Census 2022, aggregates by census tract, *Rendimento do Responsável*. V06006 is the median nominal monthly income of the householders with income (main); V06004, the mean, is a test. In the SPMR there are 47,293 tract polygons. 832 are missing from the income table, and 498 tracts have no V06006 value ("X" = suppressed; "." = no value).
 
@@ -41,4 +41,4 @@ This is the income of the householder, summarised by census tract. It is not the
 
 ## Files
 
-`A8_priority4_income_split.csv`, `A8_priority4_income_sensitivity.csv`, `A8_priority4_income_municipalities.csv`, `A8_priority4_income_cells.csv`, `A8_priority4_income_map.png`, `run_info_A8.json`.
+`A8_priority4_income_split.csv`, `A8_priority4_income_sensitivity.csv`, `A8_priority4_income_municipalities.csv`, `A8_priority4_income_cells.csv`, `A8_priority4_income_map.png`, `A8_priority4_income_maps_pair.png` (figure for the main text: (a) all priority 4, (b) priority 4 by income with the outline of the favelas and urban communities of the 2022 Census, IBGE, as a context layer only), `run_info_A8.json`.

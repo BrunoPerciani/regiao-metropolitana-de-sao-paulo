@@ -42,6 +42,8 @@ def paths():
             # SPMR extract in the repository; the national IBGE table also works (RMSP_INCOME).
             "income": Path(os.environ.get("RMSP_INCOME", REPO / "data" / "census" / "income" /
                                           "income_householder_tracts_2022_spmr.csv")),
+            "favelas": Path(os.environ.get("RMSP_FAVELAS", REPO / "data" / "census" / "favelas" /
+                                           "favelas_comunidades_urbanas_2022_spmr.gpkg")),
             "tracts": Path(os.environ.get("RMSP_TRACTS", REPO / "data" / "census" / "income" / "SP_setores_CD2022.zip")),
             "out": out, "cache": out / "cache"}
 
