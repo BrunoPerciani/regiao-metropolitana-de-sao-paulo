@@ -141,17 +141,19 @@ What is in this repository ([`data/README.md`](data/README.md) describes every c
 - **Re-analysis, Phase A** (`results/reanalysis/phase_a/`): correlations, thresholds, spatial
   autocorrelation and sensitivity tests on the IBGE grid, with density classes estimated from the
   data (20.7 and 158.9 inhab/ha) and MapBiomas class 24 as urban mask (`summary.md`, `summary_A5.md`);
-  three cuts (whole SPMR, urban area, outside it) and the 2022 priority map with priority 4
+  three cuts (whole SPMR, urban area, outside it) and the 2022 priority map with Priority 4
   (PD ≥ 158.9 inhab/ha and NDVI < 0.3), with ranking, concentration curve, robustness map and a sheet
-  per municipality (`summary_A6.md`). Preliminary; the published results above are unchanged.
+  per municipality (`summary_A6.md`). Validated by the author on 30 Dec 2026; the published results
+  above are unchanged.
 - **Re-analysis, Phase C1** (`results/reanalysis/phase_c/`): MapBiomas Collection 11 land-cover
   transitions 2000–2010–2022 in six classes (matrices, intensity analysis, municipalities, Sankey),
-  summary in `summary_C1.md`. Preliminary.
+  summary in `summary_C1.md`. Validated by the author on 30 Dec 2026; how to report the net change of
+  natural vegetation is still open, because it depends on the MapBiomas collection.
 - **Re-analysis, Phase C2 and C3** (`results/reanalysis/phase_c/`): NDVI change 2000–2022 and
   2010–2022 above the noise of the harmonized series (`summary_C2.md`), hot spots of NDVI loss and
   gain with Getis-Ord Gi\* and a kernel map of the losses (`summary_C3.md`), and a reading for urban
   management that crosses the 2022 priority map with the NDVI change (`summary_planning.md`).
-  Preliminary, still under review by the author.
+  Validated by the author on 30 Dec 2026.
 
 ### Full rasters
 
