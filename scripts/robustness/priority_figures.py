@@ -143,17 +143,25 @@ def municipal_shares(levels: pd.DataFrame, level_col: str, cells, mun) -> pd.Dat
 
 
 def municipal_chart(s: pd.DataFrame, path: Path, title: str):
-    """Horizontal bars: share of the municipal area in priority 4 and priority 3 (stacked)."""
+    """Horizontal bars: share of the municipal area in priority 4 and priority 3 (stacked).
+    Each segment carries its own share; the label at the end of the bar is the sum of the two."""
     s = s.sort_values(["pct_area_priority4", "pct_area_priority3"])
-    fig, ax = plt.subplots(figsize=(9, 11), constrained_layout=True)
+    fig, ax = plt.subplots(figsize=(9.5, 11), constrained_layout=True)
     y = np.arange(len(s))
     ax.barh(y, s.pct_area_priority4, color=PRIORITY_COLORS[4], label="Priority 4 (highest priority)")
     ax.barh(y, s.pct_area_priority3, left=s.pct_area_priority4, color=PRIORITY_COLORS[3], label="Priority 3")
-    for yi, (a4, a3, km2) in enumerate(zip(s.pct_area_priority4, s.pct_area_priority3, s.priority4_km2)):
-        ax.text(a4 + a3 + 0.4, yi, f"{a4:.1f}% ({km2:.1f} km²)", va="center", fontsize=7.5)
+    for yi, (a4, a3) in enumerate(zip(s.pct_area_priority4, s.pct_area_priority3)):
+        # A share is written inside its segment only when the segment is wide enough to hold it.
+        if a4 >= 2.5:
+            ax.text(a4 / 2, yi, f"{a4:.1f}", va="center", ha="center", fontsize=7, color="white")
+        if a3 >= 2.5:
+            ax.text(a4 + a3 / 2, yi, f"{a3:.1f}", va="center", ha="center", fontsize=7, color="black")
+        if a4 + a3 > 0:
+            ax.text(a4 + a3 + 0.4, yi, f"3 + 4 = {a4 + a3:.1f}%", va="center", fontsize=7.5, color="0.25")
     ax.set_yticks(y); ax.set_yticklabels(s.municipality, fontsize=8.5)
-    ax.set_xlabel("Share of the municipal area (%)")
-    ax.set_xlim(0, (s.pct_area_priority4 + s.pct_area_priority3).max() * 1.25)
+    ax.set_xlabel("Share of the municipal area (%)  [numbers inside the bars: share of each level; "
+                  "at the end: sum of priorities 3 and 4]", fontsize=8.5)
+    ax.set_xlim(0, (s.pct_area_priority4 + s.pct_area_priority3).max() * 1.22)
     ax.legend(loc="lower right", frameon=False)
     ax.set_title(title, fontsize=11, loc="left")
     for sp in ("top", "right"):
@@ -164,30 +172,33 @@ def municipal_chart(s: pd.DataFrame, path: Path, title: str):
 
 
 # --------------------------------------------------------------------------- reading for managers
-def municipal_ranking_chart(s: pd.DataFrame, path: Path, title: str, top: int | None = None):
-    """Three measures side by side for each municipality: share of the municipal area, km² and
-    population in priority 4. Sorted by population in priority 4 (the share alone misleads:
-    a municipality with much forest looks fine even with a critical centre)."""
-    s = s[s.priority4_km2 >= 0.05].sort_values("priority4_pop", ascending=True)  # municipalities with priority 4
-    if top:
-        s = s.tail(top)
-    fig, ax = plt.subplots(1, 3, figsize=(14, 0.28 * len(s) + 1.8), sharey=True, constrained_layout=True)
+def municipal_ranking_chart(sheet: pd.DataFrame, path: Path, title: str, min_km2: float = 0.05) -> pd.DataFrame:
+    """Ranking of the municipalities with priority 4, sorted by the share of the municipal population
+    living in priority 4 cells (denominator: total population of the municipality in the 2022
+    Statistical Grid, column population_2022 of the municipal sheet). Two more panels give the
+    population and the area in priority 4. The share of the municipal area is in municipal_chart.
+    Returns the table drawn."""
+    s = sheet[sheet.priority4_km2 >= min_km2].sort_values("pct_population_priority4", ascending=True)
+    s = s[["CD_MUN", "municipality", "population_2022", "priority4_pop", "pct_population_priority4",
+           "priority4_km2", "pct_area_priority4"]]
+    fig, ax = plt.subplots(1, 3, figsize=(13, 0.3 * len(s) + 2.0), sharey=True, constrained_layout=True,
+                           gridspec_kw={"width_ratios": [1.4, 1, 1]})
     y = np.arange(len(s))
-    for a, col, lab, fmt in ((ax[0], "pct_area_priority4", "Share of the municipal area (%)", "{:.1f}"),
-                             (ax[1], "priority4_km2", "Area (km²)", "{:.1f}"),
-                             (ax[2], "priority4_pop", "Population (thousands)", "{:.0f}")):
-        v = s[col] / (1000 if col == "priority4_pop" else 1)
-        a.barh(y, v, color=PRIORITY_COLORS[4])
+    for a, col, lab, fmt, scale in ((ax[0], "pct_population_priority4", "Share of the municipal population (%)", "{:.1f}%", 1),
+                                    (ax[1], "priority4_pop", "Population in priority 4 (thousands)", "{:,.0f}", 1000),
+                                    (ax[2], "priority4_km2", "Area in priority 4 (km²)", "{:.1f}", 1)):
+        v = s[col] / scale
+        a.barh(y, v, color=PRIORITY_COLORS[4] if a is ax[0] else "#e8898a")
         for yi, vi in zip(y, v):
-            a.text(vi, yi, " " + fmt.format(vi), va="center", fontsize=7)
-        a.set_xlabel(lab); a.set_xlim(0, v.max() * 1.22)
+            a.text(vi, yi, " " + fmt.format(vi), va="center", fontsize=7.5)
+        a.set_xlabel(lab, fontsize=9); a.set_xlim(0, v.max() * 1.25)
         for sp in ("top", "right"):
             a.spines[sp].set_visible(False)
-    ax[0].set_yticks(y); ax[0].set_yticklabels(s.municipality, fontsize=8)
-    fig.suptitle(title, fontsize=11, x=0.01, ha="left")
+    ax[0].set_yticks(y); ax[0].set_yticklabels(s.municipality, fontsize=8.5)
+    fig.suptitle(title, fontsize=10.5, x=0.01, ha="left")
     fig.savefig(path, dpi=300)
     plt.close(fig)
-    return path
+    return s.sort_values("pct_population_priority4", ascending=False).reset_index(drop=True)
 
 
 def concentration_curve(t: pd.DataFrame, level_col: str, path: Path, title: str, marks=(10, 50, 100)):
