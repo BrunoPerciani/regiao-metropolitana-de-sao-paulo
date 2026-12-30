@@ -1,0 +1,61 @@
+{
+  "stage": "A8",
+  "run_at_utc": "2026-12-30T13:30:04+00:00",
+  "params": {
+    "income_file": "income_householder_tracts_2022_spmr.csv",
+    "income_sha256": "853964cd2ae04796d2ba4572d9780af54de9a8a13fb917812ad59f3cf0ea5c0b",
+    "tracts_file": "SP_setores_CD2022.zip",
+    "tracts_sha256": "8896aabba6c2ee140b25e05253638cc467b977005c8a3a16e61b199e2de50aa7",
+    "favelas_file": "favelas_comunidades_urbanas_2022_spmr.gpkg",
+    "favelas_sha256": "1557a745248a83729b931da541ebf8a5fcc071e2e1b1ee11c01b3ded746c5bf0",
+    "favelas_total_km2": 130.51588241299777,
+    "overlap_windows": [
+      [
+        3380744.02176261,
+        5737400.0,
+        8684400.0
+      ],
+      [
+        3140525.972089212,
+        5772400.0,
+        8686900.0
+      ],
+      [
+        2416803.9683749243,
+        5747400.0,
+        8708400.0
+      ]
+    ],
+    "tracts_url": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/censo_2022/setores/shp/UF/SP_setores_CD2022.zip",
+    "income": "V06006 (V06004 test)",
+    "link": "largest tract (area-weighted test)",
+    "threshold": "population-weighted lower third of the analysed urban cells",
+    "threshold_brl": 1800.0,
+    "zoom_figure": {
+      "cells_outside": 79,
+      "km2_outside": 3.16,
+      "population_outside": 60909.0,
+      "cells_not_in_b_other": 5480,
+      "cells_not_in_b_no_income": 91,
+      "frame": [
+        300888.21353473264,
+        7367765.821250402,
+        374674.0494099658,
+        7413773.3402681295
+      ]
+    }
+  },
+  "versions": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.16.3",
+    "statsmodels": "0.15.0",
+    "pygam": "0.12.0",
+    "libpysal": "4.15.1",
+    "esda": "2.10.0",
+    "spreg": "1.9.2",
+    "pyarrow": "27.0.0"
+  }
+}
