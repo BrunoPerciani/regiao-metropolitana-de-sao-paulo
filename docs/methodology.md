@@ -152,14 +152,14 @@ p-values corrected for spatial autocorrelation (Dutilleul); a search for thresho
 regression with block bootstrap, GAM); Moran's I of the residuals and spatial error and lag
 models; and sensitivity tests (urban cut-off, valid pixels, NDVI variant, mask source, 1 km).
 Results and open points: [`results/reanalysis/phase_a/summary.md`](../results/reanalysis/phase_a/summary.md)
-and [`summary_A5.md`](../results/reanalysis/phase_a/summary_A5.md). They are preliminary until the
-journal manuscript is closed.
+and [`summary_A5.md`](../results/reanalysis/phase_a/summary_A5.md). Validated by the author on
+30 December 2026.
 
 **Phase A, steps 6 and 7 (cuts and 2022 priority map)** → notebooks
 [`06_city_and_countryside`](../notebooks/phase_a/06_city_and_countryside.ipynb) and
 [`07_priority_map_2022`](../notebooks/phase_a/07_priority_map_2022.ipynb). The same method is run
 on 200 m cells in three cuts: the whole SPMR, the urban area (at least 50% of the cell in MapBiomas
-class 24 of the year) and the land outside it. The 2022 priority map adds a fourth level, priority 4
+class 24 of the year) and the land outside it. The 2022 priority map adds a fourth level, Priority 4
 (PD ≥ 158.9 inhab/ha and NDVI < 0.3); NDVI 0.2 and PD tertiles are sensitivity tests. Results by
 municipality (share of area and population in priority) and a robustness map:
 [`summary_A6.md`](../results/reanalysis/phase_a/summary_A6.md). `scripts/priority_map.py` stays as
@@ -168,14 +168,16 @@ used in the published papers (47/95, three levels).
 **Phase C, step 1 (land-cover transitions), run on 24 December 2026** →
 [`scripts/robustness/phase_c_*.py`](../scripts/robustness) and
 [`notebooks/phase_c/`](../notebooks/phase_c). MapBiomas Collection 11 regrouped into six classes
-(natural formation, silviculture, farming, urbanized area, water, other non-vegetated), crossed pixel
+(natural vegetation, forest plantation, farming, urban area, water, other non-vegetated), crossed pixel
 by pixel for 2000–2010 and 2010–2022 over the whole SPMR (7,946.92 km²): transition matrices, gains,
 losses and swaps, intensity analysis, trajectories 2000–2010–2022, results per municipality and a
-Sankey diagram. Silviculture is kept apart from native vegetation, which the published papers grouped
+Sankey diagram. Forest plantation is kept apart from native vegetation, which the published papers grouped
 together. Results and cautions (MapBiomas mosaic class 21, back-and-forth changes):
 [`results/reanalysis/phase_c/summary_C1.md`](../results/reanalysis/phase_c/summary_C1.md).
+Validated by the author on 30 December 2026. Caution: the net change of natural vegetation depends
+on the MapBiomas collection used, so how to report it is still open.
 
-**Phase C, steps 2 and 3 (NDVI change and hot spots), 24 December 2026; preliminary, under review** →
+**Phase C, steps 2 and 3 (NDVI change and hot spots), 24 December 2026; validated on 30 December** →
 notebooks [`02_ndvi_change`](../notebooks/phase_c/02_ndvi_change.ipynb) and
 [`03_loss_hotspots`](../notebooks/phase_c/03_loss_hotspots.ipynb). C2 compares the harmonized mean
 NDVI of the 5-year windows at 30 m and counts only changes larger than the greater of 2σ of

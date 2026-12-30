@@ -2,6 +2,14 @@
 
 Updates to the data and results of this repository.
 
+## Unreleased: re-analysis results validated
+
+- 30 Dec 2026: the author validated the method and the results of Phases A and C (journal
+  version); the "preliminary" notes are removed from the README and `docs/methodology.md`. The
+  urban mask of the correlations stays MapBiomas class 24 in 2010 and 2022. Still open: how to
+  report the net change of natural vegetation in C1, which depends on the MapBiomas collection.
+- Figures revised after the review (presentation only, no number changed): "Priority X" in labels.
+
 ## Unreleased: comments in the code
 
 - Every script (`scripts/`, `scripts/gee/`, `scripts/robustness/`) and every notebook of Phases A
