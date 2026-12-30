@@ -14,7 +14,7 @@ from matplotlib.lines import Line2D
 import phase_c_hotspots as H
 import phase_c_ndvi_change as N
 import phase_c_transitions as T
-from phase_c_change_figures import INK, _clean
+from phase_c_change_figures import INK, LOSS, _clean
 from phase_c_hotspot_figures import base
 
 # Five groups of the action framework, from the 2022 priority level of the cell and whether its NDVI
@@ -128,19 +128,32 @@ def loss_by_driver(px, lost, driver):
 
 
 def driver_bars(table):
-    """Stacked bars, km2 of NDVI loss, largest total first."""
+    """Two panels, one row per municipality, largest total loss first.
+
+    Left: share of each driver in the loss of the municipality (bars of 100%). Right: total loss in km2."""
     t = table[DRIVERS].assign(total=table[DRIVERS].sum(axis=1)).sort_values("total")
-    fig, ax = plt.subplots(figsize=(8.5, 9), facecolor="white")
+    fig, (ax, total) = plt.subplots(1, 2, figsize=(11, 10), facecolor="white", sharey=True, width_ratios=(3, 1.3))
     left = np.zeros(len(t))
     for k in DRIVERS:
-        ax.barh(t.index, t[k], left=left, color=DRIVER_COLORS[k], height=0.74, label=DRIVER_LABELS[k], ec="white", lw=0.8)
-        left += t[k].to_numpy()
-    for i, v in enumerate(left):
-        ax.text(v + 0.5, i, f"{v:.1f}", va="center", fontsize=8, color=INK)
-    ax.set_xlabel("NDVI loss above the threshold, 2010–2022 (km²)", color=INK)
+        share = (100 * t[k] / t.total).to_numpy()
+        ax.barh(t.index, share, left=left, color=DRIVER_COLORS[k], height=0.76, label=DRIVER_LABELS[k], ec="white", lw=0.8)
+        for i, v in enumerate(share):
+            if v >= 6:                                              # smaller parts have no room for the number
+                ax.text(left[i] + v / 2, i, f"{v:.0f}%", ha="center", va="center", fontsize=8,
+                        color=INK if k == "other_land" else "white")
+        left += share
+    ax.set_xlim(0, 100)
     ax.set_ylim(-0.7, len(t) - 0.3)
-    ax.legend(frameon=False, loc="lower right", fontsize=10)
-    _clean(ax)
-    ax.tick_params(axis="y", labelcolor=INK, labelsize=9)
-    fig.tight_layout()
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+    ax.set_title("What happened to the land: share of the municipality's NDVI loss", fontsize=10.5, color=INK, loc="left")
+    total.barh(t.index, t.total, color=LOSS, height=0.76)
+    for i, v in enumerate(t.total):
+        total.text(v + 1, i, f"{v:.1f} km²", va="center", fontsize=8, color=INK)
+    total.set_xlim(0, t.total.max() * 1.25)
+    total.set_title("Total NDVI loss, 2010–2022 (km²)", fontsize=10.5, color=INK, loc="left")
+    for a in (ax, total):
+        _clean(a)
+        a.tick_params(axis="y", labelcolor=INK, labelsize=9)
+    fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False, fontsize=10)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
     return fig

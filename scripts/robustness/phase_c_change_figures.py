@@ -79,20 +79,29 @@ def change_map(px, folder, limits):
 
 
 def municipality_bars(table):
-    """Loss (left) and gain (right) as % of each municipality, sorted by the net change."""
-    t = table.assign(net=table.gain_pct - table.loss_pct).sort_values("net", ascending=False)
-    fig, ax = plt.subplots(figsize=(8, 8.6), facecolor="white")
+    """Loss (left) and gain (right) of each municipality, as % of its area and in km2.
+
+    Sorted by the net change as % of the area (gain minus loss), written in a column at the right:
+    the municipality with the worst balance is at the top."""
+    t = table.assign(net_pct=table.gain_pct - table.loss_pct).sort_values("net_pct", ascending=False)
+    fig, ax = plt.subplots(figsize=(9.5, 10), facecolor="white")
     ax.barh(t.municipality, -t.loss_pct, color=LOSS, height=0.72, label=TEXT["loss"])
     ax.barh(t.municipality, t.gain_pct, color=GAIN, height=0.72, label=TEXT["gain"])
-    for i, (a, b) in enumerate(zip(t.loss_pct, t.gain_pct)):
-        ax.text(-a - 0.15, i, f"{a:.1f}", ha="right", va="center", fontsize=8, color=INK)
-        ax.text(b + 0.15, i, f"{b:.1f}", ha="left", va="center", fontsize=8, color=INK)
+    left, right = -t.loss_pct.max() - 5.6, t.gain_pct.max() + 7.5     # room for the labels
+    for i, r in enumerate(t.itertuples()):
+        ax.text(-r.loss_pct - 0.15, i, f"{r.loss_pct:.1f}% ({r.loss:.1f} km²)", ha="right", va="center", fontsize=8, color=INK)
+        ax.text(r.gain_pct + 0.15, i, f"{r.gain_pct:.1f}% ({r.gain:.1f} km²)", ha="left", va="center", fontsize=8, color=INK)
+        ax.text(right + 2.6, i, f"{r.net_pct:+.1f}% ({r.net:+.1f} km²)".replace("-", "−"), ha="right", va="center", fontsize=8,
+                color=INK)
+    ax.text(right + 2.6, len(t) - 0.2, "Net change\n(gain − loss)", ha="right", va="bottom", fontsize=9, color=INK)
     ax.axvline(0, color=INK, lw=0.8)
-    ax.set_xlim(-t.loss_pct.max() - 1.5, t.gain_pct.max() + 1.5)
+    ax.set_xlim(left, right + 2.7)
     ax.set_ylim(-0.7, len(t) - 0.3)
-    ax.xaxis.set_major_formatter(lambda v, _: f"{abs(v):.0f}")
-    ax.set_xlabel("% of the municipal area without water, 2010–2022 (sorted by the net change, gain − loss)", color=INK)
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.05), ncol=2)
+    ax.set_xticks(range(-15, 11, 5))
+    ax.xaxis.set_major_formatter(lambda v, _: f"{abs(v):.0f}%")
+    ax.set_xlabel("Share of the municipal area without water, 2010–2022 (area in km² in brackets)", color=INK)
+    ax.set_title("Sorted by net change as % of the area, from the largest net loss to the largest net gain", fontsize=10, color=INK, loc="left", pad=36)
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
     _clean(ax)
     ax.tick_params(axis="y", labelcolor=INK, labelsize=9)
     fig.tight_layout()
