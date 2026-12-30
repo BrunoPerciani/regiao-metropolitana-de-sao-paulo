@@ -165,6 +165,20 @@ municipality (share of area and population in priority) and a robustness map:
 [`summary_A6.md`](../results/reanalysis/phase_a/summary_A6.md). `scripts/priority_map.py` stays as
 used in the published papers (47/95, three levels).
 
+**Phase A, step 8 (income of Priority 4 and favelas), 30 December 2026; validated** → notebook
+[`08_priority4_income`](../notebooks/phase_a/08_priority4_income.ipynb),
+[`scripts/robustness/priority_income.py`](../scripts/robustness/priority_income.py) and
+[`priority_favelas.py`](../scripts/robustness/priority_favelas.py). Priority 4 is split by income,
+with no new level. Each 200 m cell takes the 2022 census tract that covers most of its area and
+that tract's median income of the householders (IBGE, V06006; the mean V06004 and an area-weighted
+link are tests). "Priority 4, low income" is the lower third of the urban cells, weighted by
+population (R$ 1,800); the median and the lower quartile are tests. Limitation: this is the income
+of the householder, summarised by census tract, not the income of the whole family. The favelas and
+urban communities of the 2022 Census (IBGE) are then crossed with the classified cells (area of
+favela per cell, measured in the equal-area projection of the grid); they do not change any
+classification. Data sources in [`data/README.md`](../data/README.md); results in
+[`summary_A8.md`](../results/reanalysis/phase_a/summary_A8.md).
+
 **Phase C, step 1 (land-cover transitions), run on 24 December 2026** →
 [`scripts/robustness/phase_c_*.py`](../scripts/robustness) and
 [`notebooks/phase_c/`](../notebooks/phase_c). MapBiomas Collection 11 regrouped into six classes
@@ -174,8 +188,9 @@ losses and swaps, intensity analysis, trajectories 2000–2010–2022, results p
 Sankey diagram. Forest plantation is kept apart from native vegetation, which the published papers grouped
 together. Results and cautions (MapBiomas mosaic class 21, back-and-forth changes):
 [`results/reanalysis/phase_c/summary_C1.md`](../results/reanalysis/phase_c/summary_C1.md).
-Validated by the author on 30 December 2026. Caution: the net change of natural vegetation depends
-on the MapBiomas collection used, so how to report it is still open.
+Validated by the author on 30 December 2026. Limitation: natural vegetation lost 307 km² net from
+2000 to 2022 in Collection 11, the only collection used; the value depends on the MapBiomas
+collection (a test with Collection 9, not in this repository, gave −10.4 km²).
 
 **Phase C, steps 2 and 3 (NDVI change and hot spots), 24 December 2026; validated on 30 December** →
 notebooks [`02_ndvi_change`](../notebooks/phase_c/02_ndvi_change.ipynb) and

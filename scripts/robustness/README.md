@@ -17,7 +17,7 @@ The functions they call are here:
 | [`phase_a_spatial.py`](phase_a_spatial.py) | Correlograms by FFT on the grid; range of autocorrelation; Dutilleul modified t-test; Moran's I; spatial error and lag models (GMM) |
 | [`phase_a_breaks.py`](phase_a_breaks.py) | Joint 2010+2022 segmented model, stability of 2 vs 1 breakpoints, split-sample check (step 5) |
 | [`priority_figures.py`](priority_figures.py) | Step 7: priority maps in the layout of the published figures, municipal shares, ranking, concentration curve, robustness map, municipal sheet |
-| [`priority_income.py`](priority_income.py) | Step 8: income of each cell from the 2022 census tracts and the income split of priority 4 |
+| [`priority_income.py`](priority_income.py) | Step 8: income of each cell from the 2022 census tracts and the income split of Priority 4 |
 | [`priority_favelas.py`](priority_favelas.py) | Step 8: area of favelas and urban communities (IBGE 2022) in each cell, by priority level and income group, and the supplementary overlap figure (three 7 km windows + contact of the cells with favelas) (no effect on the classification) |
 | [`phase_a_cuts.py`](phase_a_cuts.py) | Step 6: the main analysis repeated in three cuts (whole RMSP, urban area only, outside the urban area) |
 | [`common.py`](common.py) | Paths, cache, run log, number formatting |
@@ -37,15 +37,15 @@ Steps 6 and 7 (24/12/2026):
   urban area only (main base) and outside the urban area. All three use 200 m cells. The cells
   that are 1 km in the census grid (rural area, 0.4% of the 2010 population) are left out, and a
   1 km analysis is a sensitivity test.
-- `07_priority_map_2022` builds the 2022 priority map with a new priority 4 (PD ≥ 158.9 inhab/ha
+- `07_priority_map_2022` builds the 2022 priority map with a new Priority 4 (PD ≥ 158.9 inhab/ha
   and NDVI < 0.3) on the urban base, with NDVI < 0.2 and the NDVI terciles as sensitivity tests.
   It draws the maps in the layout of Figures 6 and 7 of the published papers, the share of each
-  municipality's area in priority 4, a ranking of municipalities, a concentration curve, a
+  municipality's area in Priority 4, a ranking of municipalities, a concentration curve, a
   robustness map and a municipal sheet ([`priority_figures.py`](priority_figures.py)). It needs
   `cells_2022.parquet` and `municipalities_2022.gpkg` (Release data-v2.0) in `data/ibge/` or
   `RMSP_IBGE`; `RMSP_STATE` (IBGE municipalities of the state) adds the background and the sea,
   and `RMSP_PHASE_C` points to `C2_municipalities.csv` for the NDVI loss and gain per municipality.
-- `08_priority4_income` splits priority 4 by income, with no new level: "Priority 4, low income"
+- `08_priority4_income` splits Priority 4 by income, with no new level: "Priority 4, low income"
   (median householder income of the census tract, V06006, in the lower third of the analysed urban
   cells, weighted by population), "Priority 4, other" and "Priority 4, no income data". Each cell
   takes the tract that covers most of its area (area-weighted mean = test); median, lower quartile and
