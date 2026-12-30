@@ -202,9 +202,10 @@ def zoom_extent(g: gpd.GeoDataFrame, q: float = 0.005, pad_m: float = 2000.0):
 
 def income_maps_pair_zoom(t: pd.DataFrame, group: pd.Series, cells, mun, st, path: Path, titles: tuple[str, str],
                           source: str, favelas: gpd.GeoDataFrame | None = None, q: float = 0.005):
-    """Same figure as income_maps_pair, zoomed on the urban core (same frame in both maps), with a small
-    location map of the SPMR and a thinner favela outline. Returns the number of priority 4 cells
-    (and their population) that fall outside the frame, for the figure note."""
+    """Figure for the main text, zoomed on the urban core (same frame in both maps), with a small location
+    map of the SPMR. (a) all priority 4 cells in light pink; (b) only the low-income priority 4 cells,
+    with the outline of the favelas and urban communities on top (no fill). Returns the number of
+    priority 4 cells outside the frame and of those not shown in (b), for the figure note."""
     g = cells.merge(t.assign(group=group.to_numpy())[["ID_UNICO", "group", "pop"]], on="ID_UNICO", how="inner")
     g = g[g.group != ""]
     rmsp = mun.union_all() if hasattr(mun, "union_all") else mun.unary_union
@@ -214,32 +215,45 @@ def income_maps_pair_zoom(t: pd.DataFrame, group: pd.Series, cells, mun, st, pat
     w, h = x1 - x0, y1 - y0
     fig, ax = plt.subplots(1, 2, figsize=(16, 16 * 0.46 * h / w + 2.2))
     fig.subplots_adjust(left=0.03, right=0.99, top=0.9, bottom=0.17, wspace=0.06)
-    g.plot(ax=ax[0], color="#9400d3", lw=0, zorder=2.5)
-    for k in ("other", "none", "low"):
-        g[g.group == k].plot(ax=ax[1], color=GROUP_COLORS[k], lw=0, zorder=2.5)
+    # Left: every priority 4 cell in the light pink of "Priority 4, other" (Bruno, 30/12/2026).
+    g.plot(ax=ax[0], color=GROUP_COLORS["other"], lw=0, zorder=2.5)
+    # Right: only the low-income cells (Bruno, 30/12/2026); the favela outline is drawn on top, thick
+    # enough to read at print size (about 17 cm wide) and without fill, so the cells stay visible.
+    g[g.group == "low"].plot(ax=ax[1], color=GROUP_COLORS["low"], lw=0, zorder=2.5)
     if favelas is not None:
-        favelas.boundary.plot(ax=ax[1], color="#e66101", lw=0.12, zorder=5)
+        favelas.boundary.plot(ax=ax[1], color="#ff7f00", lw=0.7, zorder=5)
     for a, (title, letter) in zip(ax, zip(titles, "ab")):
         _decorate(a, (x0, y0, x1, y1), mun, st, rmsp)
         a.set_title(f"({letter}) {title}", fontsize=11, loc="left", pad=18)
+        # Write the unit with the last number of the scale bar ("20 km"), so it does not sit on the
+        # boundaries to the right of the bar.
+        for txt in list(a.texts):
+            if txt.get_text() == "km":
+                txt.remove()
+            elif txt.get_text() == "20":
+                txt.set_text("20 km")
+                txt.set_bbox(dict(facecolor="white", edgecolor="none", pad=0.5, alpha=0.8))
     # Location map: the SPMR and the frame of the two maps.
     loc = fig.add_axes([0.03, 0.02, 0.12, 0.12])
     gpd.GeoSeries([rmsp], crs=UTM).plot(ax=loc, color="#eeeeee", edgecolor="black", lw=0.6)
     loc.plot([x0, x1, x1, x0, x0], [y0, y0, y1, y1, y0], color="red", lw=1)
     loc.set_xticks([]); loc.set_yticks([]); loc.set_xlabel(""); loc.set_ylabel(""); loc.set_aspect("equal"); loc.set_title("SPMR and map frame", fontsize=7)
     fig.legend(handles=[Patch(facecolor="white", edgecolor="#222222", lw=0.5, label="Municipalities"),
-                        Patch(facecolor="#9400d3", edgecolor="none", label="Priority 4: high PD and low NDVI")],
+                        Patch(facecolor=GROUP_COLORS["other"], edgecolor="none", label="Priority 4: high PD and low NDVI")],
                loc="lower left", bbox_to_anchor=(0.17, 0.06), frameon=False, fontsize=9, title="(a)", alignment="left")
-    right = [Patch(facecolor=GROUP_COLORS[k], edgecolor="none", label=GROUPS[k]) for k in GROUPS]
+    right = [Patch(facecolor=GROUP_COLORS["low"], edgecolor="none", label=GROUPS["low"])]
     if favelas is not None:
-        right.append(Patch(facecolor="none", edgecolor="#e66101", lw=0.8, label="Favelas and urban communities (IBGE, 2022)"))
+        right.append(Patch(facecolor="none", edgecolor="#ff7f00", lw=1.2, label="Favelas and urban communities (IBGE, 2022)"))
     fig.legend(handles=right, loc="lower left", bbox_to_anchor=(0.52, 0.05), frameon=False, fontsize=9, ncol=2,
                title="(b)", alignment="left")
     n_out, pop_out = int(outside.sum()), float(g.loc[outside, "pop"].sum())
+    n_other, n_none = int((g.group == "other").sum()), int((g.group == "none").sum())
     note = (f"{source} Map frame: urban core; {n_out} priority 4 cells ({n_out * 0.04:.1f} km², "
-            f"{pop_out:,.0f} people) are outside the frame.")
+            f"{pop_out:,.0f} people) are outside the frame. Map (b) leaves out {n_other + n_none:,} of the "
+            f"{len(g):,} priority 4 cells: {n_other:,} not of low income and {n_none} with no income data.")
     fig.text(0.17, 0.005, note, fontsize=7.5, va="bottom", wrap=True)
     fig.savefig(path, dpi=300)
     plt.close(fig)
     return {"cells_outside": n_out, "km2_outside": n_out * 0.04, "population_outside": pop_out,
+            "cells_not_in_b_other": n_other, "cells_not_in_b_no_income": n_none,
             "frame": (x0, y0, x1, y1)}
